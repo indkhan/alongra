@@ -404,10 +404,14 @@ All three:
 
 **Recommendation:** C. What you say and what you read match word for word.
 
-**Decision (2026-12-06): A · Two panes, together with the shape above.**
-- **Where it lives:** Settings is a page in the app, with a menu on the left (Accounts · Watching · Offers & quiet · Models · Memory · Backups · Shortcuts · Changes) and one group's settings on the right.
+**Decision (2026-12-06): C · Plain sentences, together with the shape above.** (A was picked first, then changed to C.)
+- **Where it lives:** Settings is one page in the app.
+  - Each group is one or two sentences that say what alongra does, e.g. "alongra stays quiet every day 23:00–08:00, and whenever Windows is on Do not disturb."
+  - The groups are Accounts, Watching, Offers, Quiet, Models, Memory, Backups and Shortcuts.
+  - Every underlined value is clickable.
+  - Long lists are cut short as "+3 more", which opens the full list.
 - **How it changes:** the box at the top changes anything you say. Saying it anywhere else (Alt+Space, the thread) works too, and the pill confirms in one line with Undo.
-- **What shows a change:** the changed row is highlighted with "just now · you said it · Undo". The Changes page lists every change with Undo.
+- **What shows a change:** the changed sentence is highlighted with "just now · you said it · Undo". "All changes" lists every change with Undo.
 - **What's underneath:** `settings.toml` is the single source. The page is generated from it, the orchestrator edits it through `settings.get` / `settings.set`, and hand edits are checked on save.
 - **Guardrails:** settings change only on your own words, and loosening privacy needs one OK.
 - **The pill** keeps only Pause.
