@@ -18,7 +18,7 @@ An always-on AI layer on my laptop. It sees what I'm doing, knows me, offers to 
 ## Docs
 - [Spec](docs/spec.md) — how it works, components, interfaces, build plan
 - [Decisions (ADRs)](docs/adr/README.md) — why it's built this way
-- UX — how it looks and feels *(next)*
+- [UX](docs/ux.md) — how it looks and feels (in progress)
 
 ## Status
 Design phase.
