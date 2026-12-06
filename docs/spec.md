@@ -188,6 +188,7 @@ name: outreach
 kind: crew                 # resident | crew | task
 model: default             # role name or explicit model id
 environments: [box-browser, none]
+workspace: own-desktop+chrome   # none | terminal | own-desktop | own-desktop+chrome (ADR 0021; asked for by the agent and approved by you, or set by you)
 tools: [web, gmail.read, gmail.draft, gmail.send, notion.read]
 triggers:
   - on: email.received

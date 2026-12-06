@@ -538,7 +538,16 @@ Source files: [design/11-onboarding/project/](design/11-onboarding/project/)
 - **Watching is on at the end of the wizard,** after the privacy sentence and the never-watch list. Offers can come from every app on day 1.
 - **First read after setup:** 30 days of mail (Sent mail for how you write, plus open threads), the next 14 days of calendar, promises in both directions, and all of Notion as context.
 
-**Proposed (awaiting OK): how agents use tools.** Code execution with MCP ("code mode"), done provider-neutrally:
+**Decisions (2026-12-07), continued:**
+- **Tools ([ADR 0022](adr/0022-tools-direct-and-code-mode.md)):** direct calls for single actions, code mode for search, filter and bulk work. The orchestrator chooses. The proposal below was accepted in this form.
+- **Brain routes were checked ([ADR 0020](adr/0020-brains-and-routing.md)):**
+  - Claude plan → Claude Agent SDK.
+  - ChatGPT plan → `codex app-server`.
+  - Google AI plan → the official `agy` binary (the Antigravity SDK needs an API key).
+  - API keys → each provider's API, or OpenRouter.
+- **A Crew member's own workspace ([ADR 0021](adr/0021-environments-on-demand.md)):** a Crew member can get its own persistent virtual desktop, with or without its own Chrome, or terminal only. This happens when it asks and you approve, or when you set it up that way.
+
+**Proposal as written (accepted with the change above): how agents use tools.** Code execution with MCP ("code mode"), done provider-neutrally:
 - alongra exposes one MCP server with a small, always-loaded core:
   - `ask`, `commit.request`, `memory.read`/`write`, `task.post`;
   - plus `tools.search` and `tools.run_code`.

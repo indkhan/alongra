@@ -11,10 +11,11 @@ alongra is a personal app. You download it and use it yourself, and nobody else 
   - **Subscriptions:** for each provider, alongra uses **the best official way for our use case**, under your own login.
     - An SDK, app-server or agent protocol made for embedding comes before a coding CLI. A CLI harness is used only when it is the only option.
     - We don't copy what coding tools do. For example, T3 Code drives Claude Code because it is a coding tool.
-    - Today's best fits:
-      - Claude: the Claude Agent SDK.
-      - ChatGPT: `codex app-server` with Sign in with ChatGPT.
-      - Google AI: Antigravity's official agent interface. Google's terms were updated on 1 Dec 2026 to allow harnesses that call agy unmodified.
+    - Checked on 2026-12-07:
+      - **Claude plan → Claude Agent SDK.** It has in-process custom tools over MCP, hooks (where the gate plugs in), sessions you can resume or fork, and subagents. That gives more control than running `claude -p`.
+      - **ChatGPT plan → `codex app-server`.** It has streamed events, history and approval round-trips, and Sign in with ChatGPT is supported for local apps. The TypeScript Codex SDK wraps `codex exec` and never sees approval events, so it doesn't fit.
+      - **Google AI plan → the official `agy` binary** in headless/agent mode. The Antigravity SDK needs a Gemini API key, so for a subscription the binary is the only official route. Every ACP wrapper is third-party. Google's terms were updated on 1 Dec 2026 to allow harnesses that call agy unmodified.
+      - **Gemini API key →** the Antigravity SDK or the Gemini API directly.
     - Re-check these when providers ship something better.
   - **APIs:** OpenRouter, provider keys (Anthropic, OpenAI, Gemini), and OpenCode as a harness on API keys.
   - alongra never extracts or reuses login tokens outside the official route.

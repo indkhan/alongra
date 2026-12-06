@@ -25,3 +25,4 @@ One file per decision. Format: Context → Decision → Consequences. To change 
 | [0019](0019-crew-model.md) | Crew model: alongra owns the relationship, Crew owns the work; direct talk, quiet Crew, rehearsal | Accepted |
 | [0020](0020-brains-and-routing.md) | Brains via official harnesses or APIs; strong orchestrator, implementer pool, mostly deterministic watcher | Accepted |
 | [0021](0021-environments-on-demand.md) | Environments on demand; agents may use the laptop terminal under trust and the gate | Accepted |
+| [0022](0022-tools-direct-and-code-mode.md) | Tools: direct calls for single actions, code mode for bulk; orchestrator chooses | Accepted |
