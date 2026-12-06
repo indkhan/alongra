@@ -8,7 +8,7 @@
   - Read-only commands run freely.
   - Changes follow the agent's trust (ask / do-and-tell / do-silently).
   - Deleting, installing, changing system settings and pushing go through the gate when an agent decides to do them on its own, unless you have trusted that agent for that kind of action.
-  - **When you told it to do it** ("go and install X", "delete those"), your instruction is the approval, and it just does it.
+  - **When you told it to do it** ("go and install X", "delete those"), your instruction is the approval, and it just does it. If the order turns out much bigger than you probably meant ("clean up Downloads" = 300 files), it shows one line first: "300 files, 4.2 GB · Go".
 - **Setup gives access; agents decide when to use it.** During setup, alongra enables WSL and installs its virtual-desktop helper in the background.
 - **Agent workspaces are made on demand.** Agents create as many virtual desktops, Chrome profiles and WSL workspaces as a task needs. There is no single fixed "desktop 2".
 - New env kind: `host-terminal`. The existing kinds stay: `box-terminal` (WSL), `box-browser` (its own Chrome, on a virtual desktop it creates), and `host-app` (borrows your screen with a lock).

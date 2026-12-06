@@ -533,6 +533,11 @@ Source files: [design/11-onboarding/project/](design/11-onboarding/project/)
 - **WhatsApp:** stays with normal WhatsApp Web in the agents' Chrome (ADR 0016).
   - wacrawl ([issue #2](https://github.com/indkhan/alongra/issues/2)) reads only the macOS WhatsApp Desktop database and can't send, so the issue is closed.
 
+**Decisions (2026-12-07):**
+- **Broad orders:** an exact order ("delete report_old.pdf") just runs. When an order turns out much bigger than you probably meant ("clean up my Downloads" = 300 files), alongra shows one line first: "300 files, 4.2 GB · Go".
+- **Watching is on at the end of the wizard,** after the privacy sentence and the never-watch list. Offers can come from every app on day 1.
+- **First read after setup:** 30 days of mail (Sent mail for how you write, plus open threads), the next 14 days of calendar, promises in both directions, and all of Notion as context.
+
 **Proposed (awaiting OK): how agents use tools.** Code execution with MCP ("code mode"), done provider-neutrally:
 - alongra exposes one MCP server with a small, always-loaded core:
   - `ask`, `commit.request`, `memory.read`/`write`, `task.post`;
