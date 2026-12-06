@@ -17,8 +17,9 @@ One file per decision. Format: Context → Decision → Consequences. To change 
 | [0011](0011-coding-delegation.md) | Coding is delegated to T3 Code / Claude Code / Codex | Accepted |
 | [0012](0012-model-agnostic-brains.md) | Provider-agnostic models ("brains") | Accepted |
 | [0013](0013-memory.md) | Markdown self-model + SQLite logs, distilled on completion | Accepted |
-| [0014](0014-crew.md) | Crew: user-owned persistent agents as markdown files | Accepted |
+| [0014](0014-crew.md) | Crew: user-owned persistent agents as markdown files | Accepted (amended by 0019) |
 | [0015](0015-local-execution-cloud-models.md) | Local execution, cloud models, no data restrictions by default | Accepted |
 | [0016](0016-whatsapp-web.md) | WhatsApp via WhatsApp Web in the agent browser | Accepted |
 | [0017](0017-prompt-injection-minimal.md) | Prompt injection: minimal mitigation in v1 | Accepted |
 | [0018](0018-offer-timing-coworker.md) | Offer timing: at the source, plus confident taps; one reminder, then retire | Accepted |
+| [0019](0019-crew-model.md) | Crew model: alongra owns the relationship, Crew owns the work; direct talk, quiet Crew, rehearsal | Accepted |

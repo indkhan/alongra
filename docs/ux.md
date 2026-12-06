@@ -169,4 +169,29 @@ Source files: [design/walkthrough/project/](design/walkthrough/project/)
 
 Ten clickable steps: quiet while writing → offer at the source (Ali's chat) → silent T3 work + one confident tap (calendar clash) → elastic card → gate card → receipt and "1 ready" → stack (ask with default, ready result) → return to source with the next step → hand me the wheel (library login) → Alt+Space quick answer.
 
-## 7. Agents & Crew (definition, trust, longer conversations) — *later*
+## 7. Agents & Crew
+
+Architecture first, design after. See [ADR 0019](adr/0019-crew-model.md).
+
+Market looked at: Grok Bot, OpenAI Dots, Meta Muse, Gemini Spark, OpenClaw, Hermes Agent, OpenDots. We kept only what fits one person with a co-worker next to them. GPT-6.2 Sol gave an independent plan twice.
+
+**Decision (2026-12-06): alongra owns the relationship; Crew owns the work.**
+- **Who has an identity:** only Crew members (name, look, status). Task helpers stay invisible.
+- **Jobs:** every piece of work is one job record with exactly one owner.
+- **Two ways to talk:**
+  - Through alongra (main): from the pill, routed to the job's owner.
+  - Directly: `@name` or a click on the wall opens the Crew member's page from the pill (instructions, jobs, a box to talk to it).
+  - Both read and write the same job, so there is no chat list.
+- **Creating:** "Handle this next time" on a good result, or "New Crew member" from scratch. Both end in the same four-question card: what it does · when it starts · what it can look at · when it involves me.
+- **Rehearsal (v1):** before its triggers go live, it shows real recent moments when it would have acted, including a near miss. I fix the boundary.
+- **Teaching:** correct a result. That fixes the job now, and alongra offers to make it a standing rule. Lessons show on the card and can be removed.
+- **"Bring updates to me":**
+  - **On:** results come via alongra (ADR 0018 rules).
+  - **Off:** fully quiet, even for urgent finds. The only exception is conditions I set myself. Results, asks and approvals wait on its page.
+- **Unchanged:** trust per agent and the gate on anything outward.
+- **Pause / Retire.** Retiring keeps past results and commitments.
+- **Overlap:** after I redirect a job, alongra offers "always use <name> for this".
+- **Models:** all model calls go to cloud models; none run locally.
+- **Later:** teach by demonstration, [issue #1](https://github.com/indkhan/alongra/issues/1).
+
+Design options: *next*.

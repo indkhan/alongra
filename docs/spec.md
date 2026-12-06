@@ -198,6 +198,9 @@ trust:
   gmail.send: ask          # ask | do-and-tell | do-silently
   notion.write: do-and-tell
   default: ask
+reports: bring             # bring | quiet (ADR 0019)
+report_conditions: []      # quiet only: user-set exceptions, e.g. "ride under €20"
+rehearsal: { state: passed, last_run: 2026-12-06 }
 ---
 ## Charter
 Find the right people at target companies, draft personal outreach, send on my approval, follow up after 5 days.
@@ -240,9 +243,38 @@ interface ExternalAgent {
 - **Codex**: `codex exec`.
 - The prompt always includes: the goal, the context alongra gathered, file paths it prepared, and "do not push; report what you did, tests run, and the diff summary". Push happens after commit approval (or per trust).
 
-### 8.5 Crew (ADR 0014)
-- Created from plain language, from **"Keep doing this"** on a finished task, or proposed by the orchestrator.
-- Heartbeat: Crew agents can schedule their own wake-ups (`schedule.wake(at, reason)`).
+### 8.5 Crew (ADR 0014, 0019)
+- **Roles:** alongra owns the relationship (main conversation, routing, offers). A Crew member owns one standing job. Only Crew have an identity.
+- **Jobs:** table `jobs(id, owner, status, request, result_ref, pending_ask, pending_commit, facts_json, created_at, updated_at)`.
+  - Exactly one owner per job.
+  - The orchestrator checks for an existing owner before starting work. On a redirect it offers "always use <name> for this" and stores a routing preference.
+- **Talking:**
+  - Through alongra: the pill, then routing to the owner.
+  - Directly: `@name` opens the Crew page.
+  - Both append to the same job. A message can also become a new job or a standing instruction.
+- **Memory:**
+  - The Crew file keeps standing instructions, `## Lessons` and examples.
+  - Job facts live in `jobs.facts_json`.
+  - Shared "about me" memory gets a fact only when I approve it.
+  - A correction applies to the job now, then `lesson.propose` asks before saving it to the file.
+- **Creating:**
+  - "Handle this next time" (that result becomes the example);
+  - "New Crew member" (from words);
+  - orchestrator proposal (as an offer).
+  - All produce the same draft card: what it does · when it starts · what it can look at · when it involves me.
+- **Rehearsal:**
+  - `crew.rehearse(draft)` replays the last ~2 weeks of sensor and connector events against the draft triggers, without acting.
+  - It returns would-act moments plus near misses. My corrections rewrite the trigger text.
+  - With too few events, triggers stay off and only direct requests work.
+  - Any change that makes it act more often re-runs rehearsal.
+- **Reporting:**
+  - `reports: bring`: offers and results go through the ADR 0018 pipeline.
+  - `reports: quiet`: no outbound messages except matches on `report_conditions`. Asks, commits and results wait on job cards. Expired items are summarised on the next open.
+- **Heartbeat:** Crew agents can schedule their own wake-ups (`schedule.wake(at, reason)`).
+- **Pause:** no new jobs. **Retire:**
+  - disables triggers, stops active jobs and cancels pending asks/commits;
+  - keeps results and receipts;
+  - can move lessons to another Crew member.
 
 ## 9. Environments (ADR 0010)
 
