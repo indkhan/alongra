@@ -194,4 +194,19 @@ Market looked at: Grok Bot, OpenAI Dots, Meta Muse, Gemini Spark, OpenClaw, Herm
 - **Models:** all model calls go to cloud models; none run locally.
 - **Later:** teach by demonstration, [issue #1](https://github.com/indkhan/alongra/issues/1).
 
-Design options: *next*.
+### Design options
+
+Canvas: https://claude.ai/artifact/QQ2uRctGa8UHGgNpM41Cic
+Source files: [design/07-crew/project/](design/07-crew/project/)
+
+Scenario: Ride Finder (quiet: bus or car share to Munich, Fri after 18:30) and Mara (reports back: client call briefs). Each option shows talking directly to a Crew member, plus creating one with rehearsal.
+
+| Option | Idea |
+|---|---|
+| **A · Roster + chat per bot** (market: Grok Bot) | A roster window from the pill; open a bot to get its chat; created with a form |
+| **B · Responsibility card with rules** (market: Dots, Spark) | A card with a responsibility, four rule buckets and an activity log; created by an interview |
+| **C · Faces in the pill** | Crew live in the pill as faces, shown on hover. Filled ring = reports back, hollow = quiet, with a count. Click a face and its page grows: real results plus one talk line |
+| **D · The work is the conversation** (clickable) | The page is the live result. You talk by writing on the work, and the note becomes a lesson you scope. Rehearsal replays your real week: flip a moment and the rule rewrites |
+| **E · The office on desktop 2** | Each Crew member has a desk: a live tile of the screen it drives. Quiet desks are frosted. You go there on purpose |
+
+**Recommendation:** C + D. You reach Crew through faces in the pill (C). Each page is its live result, you talk by changing the work, and lessons are scoped on the spot (D). Rehearsal is a week replay (D). E's live screen stays as the hover peek on the agent wall (section 2).
