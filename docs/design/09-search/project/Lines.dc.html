@@ -18,16 +18,17 @@ button{font-family:Inter,sans-serif;cursor:pointer}
 <div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
 <h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">B · One line, one verb</h1>
-<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">New: Alt+Space stays a calm ask. After a short pause it shows at most 3 strong matches, each one line with one verb that takes you back into the work. The board uses the same rows under four lenses, with the quiet Today line on top.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">Chosen for Alt+Space: one box with two tabs. <b>Do</b> is the default and handles anything: a task, a question, and matching things from alongra and your apps underneath. Pick <b>Find</b> when you only want to look something up, so nothing gets started. Each match is one line with one action. The board uses the same rows under four lenses, with the quiet Today line on top.</p>
 </div>
 
-<span style="font-size: 13px; font-weight: 600; color: #44403C">Alt+Space · "kestrel", after a short pause</span>
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Alt+Space · Do (default) · "kestrel prep for friday": Enter starts the task, and matches show underneath</span>
 <div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
 <div style="position: absolute; left: 40px; top: 30px; width: 520px; height: 300px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15)">
 <div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Thesis draft</div>
 </div>
 <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
 <div style="position: absolute; right: 22px; bottom: 56px; width: 460px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #3A2A1E"><span style="font-size: 10px; font-weight: 600; letter-spacing: 0.05em; color: #FDBA74; width: 62px">ENTER</span><span style="flex: 1; font-size: 13px; color: #F4F4F5">Prepare a brief for the Kestrel interview, Fri 14:30</span><span style="font-size: 11px; color: #A1A1AA">task</span></div>
 <sc-for list="{{hits}}" as="h" hint-placeholder-count="3">
 <div style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #26262A">
 <span style="font-size: 10px; font-weight: 600; letter-spacing: 0.05em; color: {{h.c}}; width: 62px">{{h.k}}</span>
@@ -35,7 +36,7 @@ button{font-family:Inter,sans-serif;cursor:pointer}
 <button style="background: #2E2E33; color: #FDBA74; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 12px; white-space: nowrap">{{h.v}}</button>
 </div>
 </sc-for>
-<div style="display: flex; align-items: center; gap: 8px; background: #2E2E33; border-radius: 10px; padding: 9px 12px"><span style="font-size: 14px; color: #F4F4F5; flex: 1">kestrel</span><span style="font-size: 11px; color: #A1A1AA">Enter asks · Show all ↗</span></div>
+<div style="display: flex; align-items: center; gap: 8px; background: #2E2E33; border-radius: 10px; padding: 7px 8px 7px 12px"><span style="font-size: 14px; color: #F4F4F5; flex: 1">kestrel prep for friday</span><span style="display: flex; background: #1C1C1F; border-radius: 8px; padding: 2px"><span style="font-size: 12px; font-weight: 600; background: #FB923C; color: #1C1C1F; border-radius: 6px; padding: 4px 10px">Do</span><span style="font-size: 12px; color: #A1A1AA; padding: 4px 10px">Find</span></span></div>
 </div>
 </div>
 
