@@ -65,7 +65,7 @@ Shared scenario: 2 tasks need me (Mistral outreach — 8 drafts; Aurora CMS — 
 - Board and Wall: clicking a task opens a **full view**, not a drawer — large live preview of its terminal/T3 or its browser on desktop 2 with **Take over**, steps, sources (open in app), and a chat box scoped to the task. Decisions/receipts get the same full page.
 - The quick in-stack detail stays for Level 1.
 
-**Decision:** pending prototype review.
+**Decision (2026-12-06): accepted — prototype v2 (`Flow.dc.html`) is the design.** Running tasks open the full view by default, with "Go to desktop 2 ↗" to jump to the real window.
 ## 3. Answer surfaces (glance · card · live · in place) — *later*
 ## 4. Commit approvals & receipts — *later*
 ## 5. Agents & Crew (definition, trust) — *later*
