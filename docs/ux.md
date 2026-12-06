@@ -162,4 +162,11 @@ Built from the pattern of earlier decisions: no side panels, chat panels, modals
 - While working: silent. When done: the result waits — click the pill, open the result, or return to the source.
 - Ignored offers come back once at the source, then retire. No missed list, ribbon or catch-up deck (A, D, E dropped).
 - Reviewed with a second opinion (GPT-6.2 Sol): agreed on few interruptions and the one-reminder limit.
+## Walkthrough — a day with alongra (sections 1–6 together)
+
+Canvas: https://claude.ai/artifact/N1rQoc6tVrGLf62WCeRS4v
+Source files: [design/walkthrough/project/](design/walkthrough/project/)
+
+Ten clickable steps: quiet while writing → offer at the source (Ali's chat) → silent T3 work + one confident tap (calendar clash) → elastic card → gate card → receipt and "1 ready" → stack (ask with default, ready result) → return to source with the next step → hand me the wheel (library login) → Alt+Space quick answer.
+
 ## 7. Agents & Crew (definition, trust, longer conversations) — *later*

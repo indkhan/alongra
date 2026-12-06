@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A day with alongra</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font-family:Inter,sans-serif}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1360px; height: 920px; box-sizing: border-box; padding: 20px 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 6px">
+<span style="font-size: 13px; font-weight: 700; color: #18181B; margin-right: 8px">A day with alongra</span>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="10"><button onClick="{{s.go}}" aria-label="Step {{s.n}}" style="width: 30px; height: 30px; border-radius: 15px; border: 0; font-size: 12px; font-weight: 600; background: {{s.bg}}; color: {{s.fg}}">{{s.n}}</button></sc-for>
+<button onClick="{{back}}" style="margin-left: auto; background: #E7E5E4; color: #1C1917; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 13px">← Back</button>
+<button onClick="{{next}}" style="background: #1C1C1F; color: #F4F4F5; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600">Next →</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; min-height: 64px">
+<span style="font-size: 18px; font-weight: 700; color: #18181B">{{scene.title}}</span>
+<span style="font-size: 14px; line-height: 1.5; color: #57534E">{{scene.note}}</span>
+</div>
+
+<div style="position: relative; width: 1280px; height: 720px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 60px; top: 40px; width: 820px; height: 560px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 36px; flex-shrink: 0; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">{{winTitle}}</div>
+<sc-if value="{{isNotion}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 28px 40px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 24px; font-weight: 700; color: #1C1917">Chapter 3 — Method</span>
+<p style="margin: 0; font-size: 14px; line-height: 1.7; color: #44403C; max-width: 640px">The case study draws on three supplier interviews and the firm's public filings. Interviews were semi-structured and lasted 15–40 minutes…</p>
+<div style="height: 10px; width: 600px; border-radius: 5px; background: #EEEDEB"></div>
+<div style="height: 10px; width: 660px; border-radius: 5px; background: #EEEDEB"></div>
+<div style="height: 10px; width: 520px; border-radius: 5px; background: #EEEDEB"></div>
+</div>
+</sc-if>
+<sc-if value="{{isChat}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; min-height: 0">
+<div style="width: 220px; border-right: 1px solid #E7E5E4; display: flex; flex-direction: column">
+<div style="padding: 12px; background: #F5F5F4; border-bottom: 1px solid #F0EFED; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600; color: #1C1917">Ali Rahman</span><span style="font-size: 11px; color: #57534E">{{chatLast}}</span></div>
+<div style="padding: 12px; border-bottom: 1px solid #F0EFED; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600; color: #1C1917">Seminar group</span><span style="font-size: 11px; color: #57534E">Lena: moved to Friday</span></div>
+</div>
+<div style="flex: 1; background: #EFEAE2; padding: 18px; display: flex; flex-direction: column; gap: 8px; justify-content: flex-end">
+<span style="align-self: flex-start; background: #FFFFFF; border-radius: 10px; padding: 8px 10px; font-size: 13px; color: #1C1917">Here's the interview recording, sorry it's long</span>
+<div style="align-self: flex-start; background: #FFFFFF; border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; width: 300px">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="#57534E"></path></svg>
+<div style="flex: 1; display: flex; align-items: center; gap: 2px; height: 22px"><sc-for list="{{wave}}" as="w" hint-placeholder-count="36"><span style="width: 3px; border-radius: 2px; background: #A8A29E; height: {{w}}"></span></sc-for></div>
+<span style="font-size: 11px; color: #57534E">15:02</span>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+
+<sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; right: 24px; bottom: 56px; background: #1C1C1F; border-radius: 999px; padding: 8px 14px; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span><span style="font-size: 12px; color: #F4F4F5">alongra</span></div>
+</sc-if>
+
+<sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 24px; bottom: 56px; width: 420px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 11px; color: #A1A1AA">Because you opened Ali's chat</span>
+<span style="font-size: 15px; font-weight: 600; color: #F4F4F5">Ali's interview — summary ready</span>
+<div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.5; color: #E4E4E7"><span>· One supplier holds the key contract until 2028.</span><span>· Dual-sourcing in 2024 doubled costs.</span></div>
+<span style="font-size: 13px; color: #D4D4D8">I can write the report card in the seminar repo (T3, ~10 min).</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><button onClick="{{next}}" style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600">Yes, take it over</button><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px">Not now</button><button style="background: #2E2E33; color: #FDBA74; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px">Summary ↗</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 24px; bottom: 56px; width: 420px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end">
+<div style="width: 420px; box-sizing: border-box; background: #1C1C1F; border-radius: 16px; box-shadow: 0 18px 44px rgba(0,0,0,0.35); overflow: hidden">
+<div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; color: #A1A1AA">Calendar · Lena moved the seminar</span>
+<span style="font-size: 14px; color: #F4F4F5">Fri 14:00 seminar now clashes with your Kestrel interview at 14:30. Reschedule email drafted.</span>
+<div style="display: flex; gap: 6px"><button onClick="{{next}}" style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 600">Review</button><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 6px 11px; font-size: 12px">Not now</button></div>
+</div>
+<div style="height: 3px; background: #2E2E33"><div style="width: 60%; height: 3px; background: #FB923C"></div></div>
+</div>
+<div style="background: #1C1C1F; border-radius: 999px; padding: 8px 14px; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #60A5FA"></span><span style="font-size: 12px; color: #F4F4F5">1 running</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s4}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 24px; bottom: 56px; width: 460px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; color: #A1A1AA">Reschedule · Kestrel AI interview</span>
+<div style="background: #F5F5F4; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 11px; color: #57534E">To: Jana (Kestrel AI recruiting) · Subject: Friday's interview</span>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #1C1917">Hi Jana, could we move Friday's interview to 16:00? Something came up at 14:00. Thanks a lot!</p>
+</div>
+<span style="font-size: 12px; color: #A1A1AA">You're free Fri 16:00–17:30.</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><button onClick="{{next}}" style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600">Send…</button><button style="background: #2E2E33; color: #FDBA74; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px">Edit in Gmail ↗</button></div>
+<div style="background: #26262A; border-radius: 10px; padding: 9px 12px; font-size: 12px; color: #A1A1AA">Change something… (“make it 15:30”)</div>
+</div>
+</sc-if>
+
+<sc-if value="{{s5}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 24px; bottom: 56px; width: 440px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span><span style="font-size: 12px; color: #FDBA74">Needs you</span></div>
+<span style="font-size: 16px; font-weight: 600; color: #F4F4F5">Send 1 email from your Gmail</span>
+<div style="display: grid; grid-template-columns: 52px 1fr; gap: 6px 10px; font-size: 12px"><span style="color: #A1A1AA">To</span><span style="color: #E4E4E7">Jana · Kestrel AI</span><span style="color: #A1A1AA">When</span><span style="color: #E4E4E7">Now</span><span style="color: #A1A1AA">Undo</span><span style="color: #E4E4E7">Once sent, it can't be unsent.</span></div>
+<div style="display: flex; gap: 6px"><button onClick="{{next}}" style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 600">Hold to send</button><button style="background: #2E2E33; color: #FDBA74; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 12px">Open in Gmail ↗</button></div>
+<div style="border-top: 1px solid #2E2E33; padding-top: 8px; display: flex; gap: 6px; font-size: 11px; color: #A1A1AA"><span>Reschedule emails, next time:</span><span style="background: #3F3F46; color: #F4F4F5; border-radius: 999px; padding: 1px 8px">ask me</span><span>just tell me</span><span>don't tell me</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s6}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 24px; bottom: 56px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end">
+<div style="background: #1C1C1F; border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 10px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #4ADE80"></span><span style="font-size: 12px; color: #E4E4E7">Sent to Kestrel · 14:31 · can't be unsent</span><span style="font-size: 12px; color: #FDBA74">Gmail Sent ↗</span></div>
+<button onClick="{{next}}" style="background: #1C1C1F; border: 0; border-radius: 999px; padding: 8px 14px; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #4ADE80"></span><span style="font-size: 12px; color: #F4F4F5">1 ready · 1 needs you</span></button>
+</div>
+</sc-if>
+
+<sc-if value="{{s7}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 24px; bottom: 56px; width: 440px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 12px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px"><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">alongra</span><span style="margin-left: auto; font-size: 11px; color: #A1A1AA">Show running ○</span><span style="font-size: 11px; color: #FDBA74">Open board</span></div>
+<span style="font-size: 11px; font-weight: 600; color: #FDBA74; padding: 0 4px">Needs you</span>
+<div style="background: #26262A; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; color: #F4F4F5">Find transcript: which file is the transcript?</span>
+<div style="display: flex; gap: 6px"><button style="background: #2E2E33; color: #F4F4F5; border: 1px solid #FB923C; border-radius: 8px; padding: 6px 10px; font-size: 12px">Transcript…pdf · 14 p</button><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 12px">Notes (draft).docx</button></div>
+<span style="font-size: 11px; color: #A1A1AA">If you don't answer: I'll use the PDF at 16:40</span>
+</div>
+<span style="font-size: 11px; font-weight: 600; color: #86EFAC; padding: 0 4px">Ready</span>
+<div style="background: #26262A; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; color: #F4F4F5">Seminar case — report card written (T3)</span>
+<div style="display: flex; gap: 6px"><button style="background: #2E2E33; color: #FDBA74; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 12px">Open report ↗</button><button style="background: #2E2E33; color: #FDBA74; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 12px">Open in T3 ↗</button></div>
+</div>
+<div style="background: #26262A; border-radius: 10px; padding: 9px 12px; font-size: 12px; color: #A1A1AA">Ask or hand off… · Alt+Space</div>
+</div>
+</sc-if>
+
+<sc-if value="{{s8}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 24px; bottom: 56px; width: 420px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 11px; color: #A1A1AA">Back in Ali's chat · the report is done</span>
+<span style="font-size: 14px; color: #F4F4F5">Send Ali a thank-you with the 3 key points from his interview?</span>
+<div style="background: #F5F5F4; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.5; color: #1C1917">Thanks Ali! Super helpful. Main takeaways for the case: the 2028 contract, the dual-sourcing cost…</div>
+<div style="display: flex; gap: 6px"><button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600">Send…</button><button style="background: #2E2E33; color: #FDBA74; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px">Report ↗</button><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px">Not now</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s9}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 40px; top: 60px; width: 480px; border: 3px solid #FB923C; border-radius: 14px; box-shadow: 0 0 0 6px rgba(251,146,60,0.18), 0 24px 60px rgba(0,0,0,0.35); overflow: hidden; background: #FFFFFF; display: flex; flex-direction: column">
+<div style="height: 36px; background: #1C1C1F; display: flex; align-items: center; gap: 8px; padding: 0 12px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span><span style="font-size: 12px; color: #F4F4F5">Agent's browser · university library</span><span style="margin-left: auto; font-size: 11px; color: #FDBA74">You have the wheel</span></div>
+<div style="padding: 22px 36px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 18px; font-weight: 700; color: #1C1917">Library sign-in</span>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #57534E">University ID<input style="height: 34px; border: 2px solid #FB923C; border-radius: 8px; padding: 0 10px; font-size: 13px" value=""></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #57534E">Password<input type="password" style="height: 34px; border: 1px solid #D6D3D1; border-radius: 8px; padding: 0 10px; font-size: 13px" value=""></label>
+</div>
+<div style="padding: 10px 12px; background: #1C1C1F; display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; color: #E4E4E7; flex: 1">alongra isn't watching what you type.</span><button onClick="{{next}}" style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 600">Done — hand it back</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s10}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 24px; bottom: 56px; width: 470px; background: #1C1C1F; border-radius: 16px; box-shadow: 0 18px 44px rgba(0,0,0,0.35); overflow: hidden">
+<div style="padding: 10px 14px 0; font-size: 12px; color: #A1A1AA">When is my seminar with Lena?</div>
+<div style="padding: 8px 14px 12px; display: flex; align-items: center; gap: 10px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span><span style="font-size: 14px; color: #F4F4F5"><b>Fri 14:00–15:30</b> · B2.14 — moved from Thu</span><span style="margin-left: auto; font-size: 12px; color: #FDBA74">Calendar ↗</span></div>
+<div style="height: 3px; background: #2E2E33"><div style="width: 62%; height: 3px; background: #FB923C"></div></div>
+</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":920}}'>
+class Component extends DCLogic {
+renderVals() {
+const scenes = [
+{ bg: 'notion', title: '1 · You’re writing. Ali’s voice note arrives in WhatsApp.', note: 'alongra notices it but isn’t sure it’s worth interrupting you, so it stays quiet and prepares a summary in the background. The pill is just a dot.' },
+{ bg: 'chat', title: '2 · You open Ali’s chat — the offer is right there.', note: 'At the source it offers right away, leading with what’s ready. One click hands the big part to T3. (Section 1 pill + Section 6 timing)' },
+{ bg: 'notion', title: '3 · Back to writing. It works silently — and taps you once, because it’s sure.', note: 'The T3 job runs with no progress pop-ups (blue dot). Lena’s move created a clash; you’ve fixed every clash so far, so it’s confident enough to tap you mid-work. Fades in ~12 s.' },
+{ bg: 'notion', title: '4 · Review grows the pill into a card.', note: 'The elastic answer surface: the real draft, a follow-up box, and Open in Gmail ↗. Nothing has been sent. (Section 3)' },
+{ bg: 'notion', title: '5 · Sending goes through the gate card.', note: 'One honest sentence: what, to whom, when, can it be undone. Irreversible = hold to send. Trust can be raised right here. (Section 4)' },
+{ bg: 'notion', title: '6 · Receipt — and the T3 report finished quietly.', note: 'The receipt says it can’t be unsent and links to Gmail Sent. The finished report didn’t pop up: the pill just shows “1 ready”. Click the pill.' },
+{ bg: 'notion', title: '7 · Clicking the pill opens the stack.', note: 'Needs you on top (an ask with a default), Ready below, running hidden behind a toggle, and the chat box to the orchestrator. Open board leads to columns / wall. (Sections 2 + 5)' },
+{ bg: 'chat', title: '8 · Later you open Ali’s chat again — the next thing is waiting there.', note: 'Return to source: the done report is shown where it started, with the natural next step. Ignore it and it won’t come back again.' },
+{ bg: 'notion', title: '9 · Something only your hands can do: the library login.', note: 'The agent’s real browser window comes to you, framed at the exact field. You sign in, hand it back, it continues. (Section 5)' },
+{ bg: 'notion', title: '10 · Any time: Alt+Space and ask.', note: 'Quick answers are a glance from the pill that fades; bigger answers grow into a card or a full view. (Section 3)' }
+];
+const i = this.state.i ?? 0;
+const sc = scenes[i];
+const flags = {};
+for (let n = 0; n < scenes.length; n++) flags['s' + (n + 1)] = n === i;
+const h = [6, 12, 18, 10, 22, 14, 8, 16, 20, 12, 6, 14, 22, 18, 10, 8, 12, 20, 16, 10, 6, 14, 18, 22, 12, 8, 16, 10, 20, 14, 6, 12, 18, 10, 8, 14];
+return {
+...flags,
+scene: sc,
+isNotion: sc.bg === 'notion',
+isChat: sc.bg === 'chat',
+winTitle: sc.bg === 'notion' ? 'Notion — Thesis draft' : 'WhatsApp',
+chatLast: i >= 7 ? 'You: thanks, listening now' : 'Voice message (15:02)',
+wave: h.map((x) => x + 'px'),
+steps: scenes.map((_, n) => ({ n: n + 1, bg: n === i ? '#FB923C' : n < i ? '#44403C' : '#E7E5E4', fg: n === i ? '#1C1C1F' : n < i ? '#FAFAF9' : '#57534E', go: () => this.setState({ i: n }) })),
+next: () => this.setState({ i: (i + 1) % scenes.length }),
+back: () => this.setState({ i: (i + scenes.length - 1) % scenes.length })
+};
+}
+}
+</script>
+</body>
+</html>
