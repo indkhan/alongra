@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option D — Decision deck</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1360px; height: 980px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">D · Decision deck</h1>
+<p style="margin: 0; font-size: 15px; color: #57534E">New: most of what you do is decide. One thing that needs you at a time, with everything needed to decide, keyboard-first. Running and done work stay as a thin strip.</p>
+</div>
+<div style="position: relative; width: 1280px; height: 800px; border-radius: 14px; overflow: hidden; background: #141416; display: flex; flex-direction: column">
+<div style="height: 56px; flex-shrink: 0; display: flex; align-items: center; gap: 14px; padding: 0 24px">
+<span style="width: 10px; height: 10px; border-radius: 5px; background: #FB923C"></span>
+<span style="font-size: 14px; font-weight: 600; color: #F4F4F5">Needs you</span>
+<span style="font-size: 13px; color: #A1A1AA">1 of 2</span>
+<div style="display: flex; gap: 5px"><span style="width: 22px; height: 4px; border-radius: 2px; background: #FB923C"></span><span style="width: 22px; height: 4px; border-radius: 2px; background: #3F3F46"></span></div>
+<span style="margin-left: auto; font-size: 12px; color: #A1A1AA">Esc · back to work</span>
+</div>
+<div style="flex: 1; position: relative; min-height: 0">
+<div style="position: absolute; left: 250px; right: 250px; top: 28px; height: 560px; background: #1F1F23; border-radius: 18px"></div>
+<div style="position: absolute; left: 225px; right: 225px; top: 14px; height: 580px; background: #232327; border-radius: 18px"></div>
+<div style="position: absolute; left: 200px; right: 200px; top: 0; bottom: 70px; background: #1C1C1F; border: 1px solid #34343B; border-radius: 18px; padding: 22px 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="font-size: 20px; font-weight: 600; color: #F4F4F5">Outreach to Mistral</span>
+<span style="background: #2E2E33; color: #D4D4D8; border-radius: 999px; padding: 3px 9px; font-size: 11px">Crew · outreach</span>
+<span style="margin-left: auto; font-size: 12px; color: #A1A1AA">You asked Tue 16:20</span>
+</div>
+<span style="font-size: 14px; color: #D4D4D8">8 personal emails drafted in Gmail. 2 addresses are guessed, not verified.</span>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; flex: 1; min-height: 0">
+<div style="background: #232327; border-radius: 12px; padding: 8px; display: flex; flex-direction: column">
+<sc-for list="{{people}}" as="p" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; background: {{p.bg}}">
+<div style="display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0"><span style="font-size: 13px; color: #F4F4F5">{{p.name}}</span><span style="font-size: 11px; color: #A1A1AA">{{p.role}}</span></div>
+<span style="font-size: 11px; border-radius: 999px; padding: 2px 8px; background: {{p.badgeBg}}; color: {{p.badgeFg}}">{{p.badge}}</span>
+</div>
+</sc-for>
+<span style="font-size: 12px; color: #A1A1AA; padding: 8px">+2 more</span>
+</div>
+<div style="background: #232327; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; color: #A1A1AA">To: Sofia Marin &lt;verified address&gt;</span>
+<span style="font-size: 14px; font-weight: 600; color: #F4F4F5">European AI infrastructure — 20 minutes for a student project?</span>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #D4D4D8">Hi Sofia, I'm working on a seminar case about how European AI labs secure compute. Your public work on inference efficiency was the clearest take I found. Would you have 20 minutes in the next two weeks to share how Mistral thinks about it? …</p>
+<div style="margin-top: auto; display: flex; gap: 8px"><button style="background: #2E2E33; color: #FDBA74; border: 0; border-radius: 7px; padding: 6px 10px; font-size: 12px">Open draft in Gmail ↗</button><button style="background: #2E2E33; color: #E4E4E7; border: 0; border-radius: 7px; padding: 6px 10px; font-size: 12px">Next draft →</button></div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid #2E2E33; padding-top: 14px">
+<sc-for list="{{actions}}" as="a" hint-placeholder-count="5">
+<button style="background: {{a.bg}}; color: {{a.fg}}; border: 0; border-radius: 9px; padding: 8px 12px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px">{{a.text}}<span style="font-size: 10px; font-weight: 500; border-radius: 4px; padding: 1px 5px; background: rgba(0,0,0,0.22)">{{a.key}}</span></button>
+</sc-for>
+</div>
+</div>
+</div>
+<div style="height: 64px; flex-shrink: 0; border-top: 1px solid #26262A; display: flex; align-items: center; gap: 10px; padding: 0 24px">
+<span style="font-size: 12px; color: #A1A1AA">Running</span>
+<sc-for list="{{running}}" as="r" hint-placeholder-count="2"><span style="background: #1F1F23; border: 1px solid #2E2E33; border-radius: 999px; padding: 6px 12px; font-size: 12px; color: #E4E4E7; display: flex; gap: 8px; align-items: center"><span style="width: 7px; height: 7px; border-radius: 4px; background: #60A5FA"></span>{{r}}</span></sc-for>
+<span style="font-size: 12px; color: #A1A1AA; margin-left: 12px">Scheduled</span>
+<span style="background: #1F1F23; border: 1px solid #2E2E33; border-radius: 999px; padding: 6px 12px; font-size: 12px; color: #E4E4E7">Follow-up · Mon 08:00</span>
+<span style="margin-left: auto; font-size: 12px; color: #A1A1AA">Done today: 3 · Receipts ↗</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":980}}'>
+class Component extends DCLogic {
+renderVals() {
+const ok = { badge: 'verified', badgeBg: '#14532D', badgeFg: '#BBF7D0' };
+const guess = { badge: 'guessed', badgeBg: '#431407', badgeFg: '#FED7AA' };
+return {
+people: [
+{ name: 'Sofia Marin', role: 'Research engineer, inference', bg: '#2E2E33', ...ok },
+{ name: 'Thomas Weber', role: 'Head of partnerships', bg: 'transparent', ...ok },
+{ name: 'Claire Dubois', role: 'Applied scientist', bg: 'transparent', ...guess },
+{ name: 'Marco Bianchi', role: 'Developer relations', bg: 'transparent', ...ok },
+{ name: 'Anna Keller', role: 'Policy lead', bg: 'transparent', ...guess },
+{ name: 'Lucas Martin', role: 'Engineering manager', bg: 'transparent', ...ok }
+],
+actions: [
+{ text: 'Send now', key: 'Enter', bg: '#FB923C', fg: '#1C1C1F' },
+{ text: 'Schedule · Mon 08:00', key: 'S', bg: '#2E2E33', fg: '#F4F4F5' },
+{ text: 'Edit', key: 'E', bg: '#2E2E33', fg: '#F4F4F5' },
+{ text: 'Drop the 2 guessed', key: 'D', bg: '#2E2E33', fg: '#F4F4F5' },
+{ text: 'Later', key: 'L', bg: 'transparent', fg: '#A1A1AA' }
+],
+running: ['Seminar case · 60%', 'Find transcript · 25%']
+};
+}
+}
+</script>
+</body>
+</html>

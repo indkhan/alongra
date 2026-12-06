@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option C — Live activity stack</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1360px; height: 980px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">C · Live activity stack</h1>
+<p style="margin: 0; font-size: 15px; color: #57534E">Market pattern from phones and always-on agents (iOS Live Activities, notification centres, Grok Bot status): no board window — tasks stack above the pill.</p>
+</div>
+<div style="position: relative; width: 1280px; height: 800px; border-radius: 14px; overflow: hidden; background: #D6D3CE">
+<div style="position: absolute; left: 60px; top: 40px; width: 720px; height: 650px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,0.16); display: flex; flex-direction: column">
+<div style="height: 40px; background: #F1F0EE; border-bottom: 1px solid #E5E3DF; border-radius: 10px 10px 0 0; display: flex; align-items: center; padding: 0 14px; font-size: 12px; color: #1F2937">Strategy Cases — seminar notes</div>
+<div style="padding: 28px 36px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 24px; font-weight: 700; color: #111827">Case 4: Supplier risk</span>
+<span style="height: 10px; width: 92%; background: #E7E5E4; border-radius: 5px"></span><span style="height: 10px; width: 84%; background: #E7E5E4; border-radius: 5px"></span><span style="height: 10px; width: 88%; background: #E7E5E4; border-radius: 5px"></span><span style="height: 10px; width: 60%; background: #E7E5E4; border-radius: 5px"></span>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EEECE9; border-top: 1px solid #D6D3D1; display: flex; align-items: center; justify-content: center; gap: 10px">
+<span style="width: 26px; height: 26px; border-radius: 6px; background: #A8A29E"></span><span style="width: 26px; height: 26px; border-radius: 6px; background: #78716C"></span><span style="width: 26px; height: 26px; border-radius: 6px; background: #A8A29E"></span>
+<span style="position: absolute; right: 16px; font-size: 12px; color: #44403C">10:42</span>
+</div>
+<div style="position: absolute; right: 24px; bottom: 102px; width: 420px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{needs}}" as="n" hint-placeholder-count="2">
+<div style="background: #1C1C1F; border-radius: 14px; padding: 11px 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); display: flex; align-items: center; gap: 10px">
+<span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C; flex-shrink: 0"></span>
+<div style="display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0"><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">{{n.title}}</span><span style="font-size: 12px; color: #A1A1AA">{{n.sub}}</span></div>
+<button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600">Review</button>
+</div>
+</sc-for>
+<div style="background: #1C1C1F; border-radius: 14px; padding: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #60A5FA"></span><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">Seminar case — Ali's recording</span><span style="margin-left: auto; font-size: 12px; color: #93C5FD">60%</span></div>
+<div style="height: 4px; background: #323238; border-radius: 2px"><div style="height: 4px; width: 60%; background: #60A5FA; border-radius: 2px"></div></div>
+<div style="background: #0F0F12; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.5"><span style="color: #A1A1AA">&gt; python src/transcribe.py data/ali_case.m4a</span><span style="color: #93C5FD">  09:02 / 15:02 transcribed …</span><span style="color: #D4D4D8">  "…main risk is the supplier contract…"</span></div>
+<div style="display: flex; gap: 6px"><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 999px; padding: 6px 12px; font-size: 12px">Watch</button><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 999px; padding: 6px 12px; font-size: 12px">Pause</button><button style="background: #2E2E33; color: #FDBA74; border: 0; border-radius: 999px; padding: 6px 12px; font-size: 12px">Open in T3 ↗</button></div>
+</div>
+<div style="background: #1C1C1F; border-radius: 14px; padding: 11px 14px; display: flex; align-items: center; gap: 10px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #60A5FA"></span><span style="font-size: 13px; color: #F4F4F5; flex: 1">Find interview transcript</span><span style="font-size: 12px; color: #A1A1AA">browser · 25%</span></div>
+<div style="background: #27272A; border-radius: 14px; padding: 11px 14px; display: flex; align-items: center; gap: 10px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #4ADE80"></span><span style="font-size: 13px; color: #D4D4D8; flex: 1">Reply to Lena — sent 10:31</span><span style="font-size: 12px; color: #FDBA74">Receipt ↗</span></div>
+</div>
+<div style="position: absolute; right: 24px; bottom: 56px; height: 36px; padding: 0 14px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); display: flex; align-items: center; gap: 8px">
+<span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span><span style="font-size: 12px; font-weight: 500; color: #F4F4F5">2 need you · 2 running</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":980}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+needs: [
+{ title: 'Outreach to Mistral', sub: '8 drafts ready · pick a send time' },
+{ title: 'New project: Aurora CMS', sub: '42/42 tests pass · approve push' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

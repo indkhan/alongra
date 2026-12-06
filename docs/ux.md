@@ -35,7 +35,24 @@ Common to all: one proposed outcome pre-filled (Enter = hand off), pinned source
 - View in app: opens the real result in its app; the pill shrinks to a companion strip with links and **Revise**.
 - Validated on the email scenario only — re-check against other use cases (outreach, WhatsApp→T3, new project) as they get designed.
 
-## 2. Task board & live work — *next*
+## 2. Task board & live work
+
+Canvas: https://claude.ai/artifact/7MK5RJn648hZpYgftSVi5K
+Source files: [design/02-task-board/project/](design/02-task-board/project/)
+
+Shared scenario: 2 tasks need me (Mistral outreach — 8 drafts; Aurora CMS — ready to push), 2 running (seminar case transcribing in T3; finding a transcript in the browser), 1 scheduled, 3 done today.
+
+| Option | Kind | Idea |
+|---|---|---|
+| **A · Columns** | Market (Linear, Trello, Devin) | Kanban: Needs you · Running · Scheduled · Done |
+| **B · List + detail** | Market (Codex, Cowork, Cursor agents) | Task list left; selected task's live view, steps and sources right; scoped reply box |
+| **C · Live activity stack** | Market (iOS Live Activities, notification centres, Grok Bot) | No board window; compact live cards stack above the pill |
+| **D · Decision deck** | New | One decision at a time with full context, keyboard-first; running/scheduled/done as a thin strip |
+| **E · Agent wall** | New | Virtual desktop 2 *is* the board: live tiles of each agent's real browser/terminal/T3; click to take over |
+
+**Recommendation:** D + B with E inside — the pill opens the Decision deck when something needs me; "Open board" shows List + detail; a running task's detail pane is its live tile with Take over.
+
+**Decision:** pending.
 ## 3. Answer surfaces (glance · card · live · in place) — *later*
 ## 4. Commit approvals & receipts — *later*
 ## 5. Agents & Crew (definition, trust) — *later*

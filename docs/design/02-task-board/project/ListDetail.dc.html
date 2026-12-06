@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option B — List and detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1360px; height: 980px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">B · List + detail</h1>
+<p style="margin: 0; font-size: 15px; color: #57534E">Market standard for agent apps (Codex, Claude Cowork, Cursor agents, Devin): tasks on the left, the selected task's live work on the right.</p>
+</div>
+<div style="width: 1280px; height: 800px; border-radius: 14px; overflow: hidden; background: #18181B; display: flex">
+<div style="width: 360px; flex-shrink: 0; border-right: 1px solid #2A2A2F; display: flex; flex-direction: column">
+<div style="padding: 16px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #2A2A2F"><span style="width: 10px; height: 10px; border-radius: 5px; background: #FB923C"></span><span style="font-size: 15px; font-weight: 600; color: #F4F4F5">alongra</span><span style="margin-left: auto; font-size: 12px; color: #A1A1AA">4 active</span></div>
+<div style="flex: 1; padding: 10px; display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 11px; font-weight: 600; color: #A1A1AA; letter-spacing: 0.04em; padding: 0 8px 4px">{{g.name}}</span>
+<sc-for list="{{g.items}}" as="t" hint-placeholder-count="2">
+<div style="background: {{t.bg}}; border-radius: 8px; padding: 9px 10px; display: flex; gap: 10px; align-items: flex-start">
+<span style="width: 8px; height: 8px; border-radius: 4px; background: {{g.color}}; margin-top: 5px; flex-shrink: 0"></span>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 13px; font-weight: 500; color: #F4F4F5">{{t.title}}</span><span style="font-size: 12px; color: #A1A1AA">{{t.sub}}</span></div>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 22px 26px; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="font-size: 20px; font-weight: 600; color: #F4F4F5">Seminar case — Ali's recording</span>
+<span style="background: #1E3A5F; color: #BFDBFE; border-radius: 999px; padding: 3px 10px; font-size: 12px">Running · 60%</span>
+<div style="margin-left: auto; display: flex; gap: 8px">
+<button style="background: #26262A; color: #FDBA74; border: 1px solid #3F3F46; border-radius: 8px; padding: 7px 12px; font-size: 12px">Open in T3 ↗</button>
+<button style="background: #26262A; color: #E4E4E7; border: 1px solid #3F3F46; border-radius: 8px; padding: 7px 12px; font-size: 12px">Pause</button>
+<button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600">Take over</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{sources}}" as="s" hint-placeholder-count="3"><span style="background: #26262A; color: #D4D4D8; border-radius: 999px; padding: 4px 10px; font-size: 12px">{{s}}</span></sc-for>
+</div>
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px">
+<div style="background: #0F0F12; border: 1px solid #2A2A2F; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 9px 12px; border-bottom: 1px solid #2A2A2F; display: flex; gap: 8px; align-items: center"><span style="width: 7px; height: 7px; border-radius: 4px; background: #60A5FA"></span><span style="font-size: 12px; color: #D4D4D8">Live · T3 Code · case-analysis</span><span style="margin-left: auto; font-size: 11px; color: #A1A1AA">updated 2s ago</span></div>
+<div style="padding: 14px; display: flex; flex-direction: column; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5">
+<sc-for list="{{log}}" as="l" hint-placeholder-count="6"><span style="color: {{l.color}}">{{l.text}}</span></sc-for>
+</div>
+</div>
+<div style="background: #1E1E22; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; font-weight: 600; color: #A1A1AA">Steps</span>
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="6">
+<div style="display: flex; gap: 10px; align-items: flex-start"><span style="width: 16px; height: 16px; border-radius: 8px; flex-shrink: 0; border: 2px solid {{st.ring}}; background: {{st.fill}}; box-sizing: border-box; margin-top: 1px"></span><div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; color: #F4F4F5">{{st.text}}</span><span style="font-size: 11px; color: #A1A1AA">{{st.meta}}</span></div></div>
+</sc-for>
+</div>
+</div>
+<div style="background: #26262A; border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 10px">
+<span style="font-size: 13px; color: #A1A1AA; flex: 1">Tell alongra about this task… (goes to the orchestrator, scoped to this task)</span>
+<span style="font-size: 11px; color: #A1A1AA; border: 1px solid #3F3F46; border-radius: 4px; padding: 2px 6px">Enter</span>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":980}}'>
+class Component extends DCLogic {
+renderVals() {
+const sel = '#2A2A30', no = 'transparent';
+return {
+groups: [
+{ name: 'NEEDS YOU', color: '#FB923C', items: [
+{ title: 'Outreach to Mistral', sub: '8 drafts ready · schedule send', bg: no },
+{ title: 'New project: Aurora CMS', sub: 'Tests pass · approve push', bg: no }
+] },
+{ name: 'RUNNING', color: '#60A5FA', items: [
+{ title: 'Seminar case — Ali’s recording', sub: 'Transcribing in T3 · 60%', bg: sel },
+{ title: 'Find interview transcript', sub: 'Browser · desktop 2', bg: no }
+] },
+{ name: 'SCHEDULED', color: '#C4B5FD', items: [
+{ title: 'Follow-up to Mistral', sub: 'Mon 08:00', bg: no }
+] },
+{ name: 'DONE TODAY', color: '#4ADE80', items: [
+{ title: 'Reply to Lena', sub: 'Sent 10:31', bg: no },
+{ title: 'Product sync notes', sub: 'In Notion', bg: no }
+] }
+],
+sources: ['WhatsApp · Ali, 15-min audio ↗', 'Notion · Strategy Cases seminar ↗', 'Repo · case-analysis ↗'],
+log: [
+{ text: '> Read README.md, src/transcribe.py', color: '#A1A1AA' },
+{ text: '> python src/transcribe.py data/ali_case.m4a', color: '#E4E4E7' },
+{ text: '  model: whisper large-v3 (local)', color: '#A1A1AA' },
+{ text: '  09:02 / 15:02 transcribed …', color: '#93C5FD' },
+{ text: '  "…so the main risk is the supplier contract, not pricing…"', color: '#D4D4D8' },
+{ text: '> next: build report_card.md from transcript', color: '#A1A1AA' }
+],
+steps: [
+{ text: 'Found Ali’s voice note', meta: 'WhatsApp Web · 10:12', ring: '#4ADE80', fill: '#4ADE80' },
+{ text: 'Saved to repo', meta: 'data/ali_case.m4a', ring: '#4ADE80', fill: '#4ADE80' },
+{ text: 'Started T3 thread with context', meta: 'seminar brief + file path', ring: '#4ADE80', fill: '#4ADE80' },
+{ text: 'Transcribing', meta: '60% · ~4 min left', ring: '#60A5FA', fill: 'transparent' },
+{ text: 'Write report card', meta: 'reports/ali_case.md', ring: '#52525B', fill: 'transparent' },
+{ text: 'Tell you the outcome', meta: 'links to transcript + report', ring: '#52525B', fill: 'transparent' }
+]
+};
+}
+}
+</script>
+</body>
+</html>
