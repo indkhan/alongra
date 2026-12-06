@@ -17,6 +17,7 @@ Each option shows three states: **Idle**, **Offer** (I reopen Lena's email; a dr
 | **B · Island** | Small pill at top centre | Pill grows in place | Spotlight-style bar drops from it |
 | **C · Anchored** | Tag on the active window's title bar | Draft appears inside the source, where a reply would go | Source window outlined; bar opens on it |
 | **D · Bottom dock** | Pill floating above the taskbar | Offer rises out of the pill | Composer at the bottom, proposal in the input |
+| **E · Neon — Free pill & Brief** | Draggable pill, parked where you leave it | Shows the real draft text + "Open in Mail" | Window framed (no dimming); low "Brief Bar" shows source → output ("creates Gmail draft · won't send"); every chip has an open-in-app ↗; 4th state: viewing the real draft in Mail with a slim companion pill |
 
 Common to all: one proposed outcome pre-filled (Enter = hand off), pinned source chip, removable context chips + "Add", hold-to-talk, alternatives, "draft only — nothing sent without you".
 
