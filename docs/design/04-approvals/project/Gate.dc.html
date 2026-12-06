@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option D — Gate card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">D · Gate card</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">New: the approval lives where decisions already live (pill → Needs you). It states the commit as one honest sentence — what, to whom, when, and whether it can be undone — with the real thing one click away. Irreversible = hold to confirm. Receipts come back the same way. Click Schedule and Undo to try it.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Approve · Mistral outreach — 8 emails ready, you said “send Monday 08:00”</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 30px; width: 560px; height: 470px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 12px">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Seminar case notes</div>
+<span style="margin: 8px 28px 0; font-size: 20px; font-weight: 700; color: #1C1917">Supplier risk — case notes</span>
+<div style="margin: 0 28px; height: 10px; width: 420px; border-radius: 5px; background: #EEEDEB"></div>
+<div style="margin: 0 28px; height: 10px; width: 480px; border-radius: 5px; background: #EEEDEB"></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+
+<sc-if value="{{pending}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; right: 22px; bottom: 56px; width: 440px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span><span style="font-size: 12px; color: #FDBA74">Needs you</span><span style="font-size: 12px; color: #A1A1AA">· Crew · outreach</span></div>
+<span style="font-size: 17px; font-weight: 600; color: #F4F4F5">Send {{count}} emails from your Gmail</span>
+<div style="display: grid; grid-template-columns: 52px 1fr; gap: 7px 10px; font-size: 12px; align-items: start">
+<span style="color: #A1A1AA">To</span>
+<div style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{people}}" as="p" hint-placeholder-count="8"><span style="border-radius: 999px; padding: 2px 8px; font-size: 11px; background: {{p.bg}}; color: {{p.fg}}">{{p.name}}</span></sc-for></div>
+<span style="color: #A1A1AA">When</span><span style="color: #E4E4E7">Mon Dec 7, 08:00 — as you asked</span>
+<span style="color: #A1A1AA">Undo</span><span style="color: #E4E4E7">Cancel any time before 08:00. Once sent, it can't be unsent.</span>
+<span style="color: #A1A1AA">What</span><span style="color: #E4E4E7">8 personal drafts · <span style="color: #FDBA74">Open in Gmail ↗</span></span>
+</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<button onClick="{{schedule}}" style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 600">Schedule Mon 08:00</button>
+<button onClick="{{dropGuessed}}" style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 12px">{{dropLabel}}</button>
+<button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 12px; position: relative; overflow: hidden">Hold to send now</button>
+</div>
+<div style="border-top: 1px solid #2E2E33; padding-top: 8px; display: flex; align-items: center; gap: 6px; font-size: 11px; color: #A1A1AA"><span>For outreach emails, next time:</span><span style="background: #3F3F46; color: #F4F4F5; border-radius: 999px; padding: 2px 8px">ask me</span><span style="border-radius: 999px; padding: 2px 8px">just tell me</span><span style="border-radius: 999px; padding: 2px 8px">don't tell me</span></div>
+</div>
+</sc-if>
+<sc-if value="{{scheduled}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 22px; bottom: 56px; width: 440px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #C4B5FD"></span><span style="font-size: 12px; color: #C4B5FD">Scheduled</span></div>
+<span style="font-size: 15px; font-weight: 600; color: #F4F4F5">{{count}} emails go out Mon 08:00</span>
+<span style="font-size: 12px; color: #A1A1AA">You'll get a receipt when they're sent. Lives on the board under Scheduled until then.</span>
+<div style="display: flex; gap: 6px"><button onClick="{{reset}}" style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px">Cancel schedule</button><button style="background: #2E2E33; color: #FDBA74; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px">Open in Gmail ↗</button></div>
+</div>
+</sc-if>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Receipt · Monday 08:01 — you return to the laptop at 09:30, receipts wait in the pill</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 30px; width: 560px; height: 470px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 12px">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Seminar case notes</div>
+<span style="margin: 8px 28px 0; font-size: 20px; font-weight: 700; color: #1C1917">Supplier risk — case notes</span>
+<div style="margin: 0 28px; height: 10px; width: 420px; border-radius: 5px; background: #EEEDEB"></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; width: 440px; display: flex; flex-direction: column; gap: 8px">
+<div style="background: #1C1C1F; border-radius: 16px; box-shadow: 0 18px 44px rgba(0,0,0,0.35); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #4ADE80"></span><span style="font-size: 12px; color: #86EFAC">Done · Mon 08:00</span><span style="margin-left: auto; font-size: 11px; color: #A1A1AA">Crew · outreach</span></div>
+<span style="font-size: 15px; font-weight: 600; color: #F4F4F5">Sent 6 emails to Mistral people</span>
+<span style="font-size: 12px; color: #A1A1AA">0 bounced · 2 guessed addresses were dropped · Sent — can't be unsent</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><button style="background: #2E2E33; color: #FDBA74; border: 0; border-radius: 8px; padding: 7px 11px; font-size: 12px">Open in Gmail Sent ↗</button><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 7px 11px; font-size: 12px">Watch for replies</button></div>
+</div>
+<div style="background: #1C1C1F; border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 10px">
+<span style="width: 8px; height: 8px; border-radius: 4px; background: {{calDot}}"></span>
+<span style="font-size: 12px; color: #E4E4E7; flex: 1">{{calText}}</span>
+<button onClick="{{undoCal}}" style="background: #2E2E33; color: #FDBA74; border: 0; border-radius: 7px; padding: 5px 9px; font-size: 11px">{{calBtn}}</button>
+</div>
+<div style="background: #1C1C1F; border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 10px">
+<span style="width: 8px; height: 8px; border-radius: 4px; background: #4ADE80"></span>
+<span style="font-size: 12px; color: #E4E4E7; flex: 1">Saved “Product sync” notes to Notion</span>
+<span style="font-size: 11px; color: #A1A1AA">Don't tell me about these</span>
+</div>
+<div style="align-self: flex-end; background: #1C1C1F; border-radius: 999px; padding: 7px 12px; display: flex; align-items: center; gap: 7px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #4ADE80"></span><span style="font-size: 12px; color: #F4F4F5">3 done while you were away</span></div>
+</div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Outcome in one sentence, real content one click away</span>
+<span><b style="color: #15803D">+</b> Honest about undo</span>
+<span><b style="color: #15803D">+</b> Trust set right here</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+const dropped = !!this.state.dropped;
+const sched = !!this.state.scheduled;
+const undone = !!this.state.undone;
+const all = [['Sofia Marin', 1], ['Thomas Weber', 1], ['Claire Dubois', 0], ['Marco Bianchi', 1], ['Anna Keller', 0], ['Lucas Martin', 1], ['Elena Rossi', 1], ['Jonas Berg', 1]];
+const people = all.filter(([, ok]) => ok || !dropped).map(([name, ok]) => ({
+name: ok ? name : name + ' · guessed',
+bg: ok ? '#2E2E33' : '#431407',
+fg: ok ? '#E4E4E7' : '#FED7AA'
+}));
+return {
+people,
+count: people.length,
+pending: !sched,
+scheduled: sched,
+dropLabel: dropped ? 'Add the 2 guessed back' : 'Drop the 2 guessed',
+dropGuessed: () => this.setState({ dropped: !dropped }),
+schedule: () => this.setState({ scheduled: true }),
+reset: () => this.setState({ scheduled: false }),
+calText: undone ? 'Removed “Seminar · Fri 14:00” from Calendar' : 'Moved “Seminar” to Fri 14:00 in Calendar',
+calBtn: undone ? 'Redo' : 'Undo',
+calDot: undone ? '#A1A1AA' : '#4ADE80',
+undoCal: () => this.setState({ undone: !undone })
+};
+}
+}
+</script>
+</body>
+</html>

@@ -89,5 +89,24 @@ How alongra answers when I ask something (not a task). Two scenarios per option:
 - alongra adds an E-style live widget (calendar slice, re-weightable comparison, …) only when it judges structure would help; otherwise plain glance/card.
 - This covers quick answers. A longer conversational surface — talking with the orchestrator, a Crew member or an agent over many turns — is still open and will be designed with section 7 (Agents & Crew).
 
-## 4. Commit approvals & receipts — *later*
+
+## 4. Approvals & receipts
+
+Canvas: https://claude.ai/artifact/HTmJkWx1sMdnTjCGxZiFRt
+Source files: [design/04-approvals/project/](design/04-approvals/project/)
+
+Scenario: Mistral outreach — 8 emails ready (2 addresses guessed), I said "send Monday 08:00". Two states per option: **Approve** (Sunday evening) and **Receipt** (Monday, after sending).
+
+| Option | Kind | Idea |
+|---|---|---|
+| **A · Permission dialog** | Market (Claude Code / Copilot tool prompts, OS dialogs) | Modal Allow / Always / Deny on the tool call; no real receipt |
+| **B · Toast with actions** | Market (actionable notifications, Gmail "Undo send") | Notification with Schedule / Review; receipt toast with a short Undo |
+| **C · Approval inbox** | Market (Lindy / Zapier HITL, PR review) | Dedicated approvals window with per-item selection; activity log for receipts |
+| **D · Gate card** | New (clickable) | In the pill / Needs you: the commit as one honest sentence (what, to whom, when, undo-ability), real content one click away, hold-to-confirm for irreversible, trust chips ("next time: ask / just tell me / don't tell me"); receipts come back to the pill |
+| **E · Commit timeline** | New | One timeline of all outside writes: left of "now" = receipts with undo windows, right = scheduled; approving = putting it on the timeline |
+
+**Recommendation:** D for approving, E's timeline as the receipts / scheduled view on the board. Every commit states whether and until when it can be undone. Not A.
+
+**Decision:** pending.
+
 ## 5. Agents & Crew (definition, trust) — *later*

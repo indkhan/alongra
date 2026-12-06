@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option A — Permission dialog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">A · Permission dialog</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">Market (Claude Code / Copilot tool prompts, OS permission dialogs): before a write, a modal asks Allow / Deny. Simple and safe-looking, but it shows the tool, not the outcome — so you learn to click Allow without reading. After the action there is no real receipt.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Approve · Mistral outreach — 8 emails ready, you said “send Monday 08:00”</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 60px; top: 30px; width: 760px; height: 470px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); padding: 0 0 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Seminar case notes</div>
+<span style="margin: 8px 28px 0; font-size: 20px; font-weight: 700; color: #1C1917">Supplier risk — case notes</span>
+<div style="margin: 0 28px; height: 10px; width: 520px; border-radius: 5px; background: #EEEDEB"></div>
+<div style="margin: 0 28px; height: 10px; width: 600px; border-radius: 5px; background: #EEEDEB"></div>
+<div style="margin: 0 28px; height: 10px; width: 440px; border-radius: 5px; background: #EEEDEB"></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; inset: 0; background: rgba(0,0,0,0.35)"></div>
+<div style="position: absolute; left: 330px; top: 160px; width: 380px; background: #1C1C1F; border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 16px; font-weight: 600; color: #F4F4F5">Allow alongra to use gmail.send?</span>
+<span style="font-size: 13px; line-height: 1.5; color: #D4D4D8">Agent “outreach” wants to call <span style="font-family: monospace; color: #FDBA74">gmail.send</span> 8 times.</span>
+<span style="font-size: 12px; color: #A1A1AA; background: #26262A; border-radius: 8px; padding: 8px 10px; font-family: monospace">{"to":"s.marin@…","subject":"European AI…","body":"Hi Sofia, I'm…</span>
+<div style="display: flex; gap: 8px; justify-content: flex-end">
+<button style="background: transparent; color: #A1A1AA; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 13px">Deny</button>
+<button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 13px">Always allow</button>
+<button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 600">Allow once</button>
+</div>
+<span style="font-size: 11px; color: #A1A1AA">No way to schedule for Monday from here.</span>
+</div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Receipt · after sending</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 60px; top: 30px; width: 760px; height: 470px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); padding: 0 0 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Seminar case notes</div>
+<span style="margin: 8px 28px 0; font-size: 20px; font-weight: 700; color: #1C1917">Supplier risk — case notes</span>
+<div style="margin: 0 28px; height: 10px; width: 520px; border-radius: 5px; background: #EEEDEB"></div>
+<div style="margin: 0 28px; height: 10px; width: 600px; border-radius: 5px; background: #EEEDEB"></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; background: #1C1C1F; border-radius: 999px; padding: 8px 14px; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #4ADE80"></span><span style="font-size: 12px; color: #F4F4F5">Done</span></div>
+<div style="position: absolute; right: 22px; bottom: 104px; width: 300px; background: #FFFFFF; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.5; color: #57534E">The only trace is the tool log. Which 8 people? Can it be undone? You'd have to open Gmail's Sent folder to find out.</div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Simple, well understood</span>
+<span><b style="color: #B91C1C">−</b> Shows the tool call, not the outcome</span>
+<span><b style="color: #B91C1C">−</b> Blocks the screen</span>
+<span><b style="color: #B91C1C">−</b> No real receipt or undo</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

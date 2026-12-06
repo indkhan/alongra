@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option B — Toast with actions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">B · Toast with actions</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">Market (Windows / macOS actionable notifications, Gmail's “Undo send” bar): the approval arrives as a notification with buttons; after sending, a toast offers Undo for a few seconds. Light and familiar — but easy to miss, and once it's in the notification centre the context is gone.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Approve · Mistral outreach — 8 emails ready, you said “send Monday 08:00”</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 60px; top: 30px; width: 760px; height: 470px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 12px">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Seminar case notes</div>
+<span style="margin: 8px 28px 0; font-size: 20px; font-weight: 700; color: #1C1917">Supplier risk — case notes</span>
+<div style="margin: 0 28px; height: 10px; width: 520px; border-radius: 5px; background: #EEEDEB"></div>
+<div style="margin: 0 28px; height: 10px; width: 600px; border-radius: 5px; background: #EEEDEB"></div>
+<div style="margin: 0 28px; height: 10px; width: 440px; border-radius: 5px; background: #EEEDEB"></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 16px; bottom: 60px; width: 360px; background: #2B2B2E; border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,0.35); padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span><span style="font-size: 11px; color: #A1A1AA">alongra · now</span><span style="margin-left: auto; font-size: 12px; color: #A1A1AA">✕</span></div>
+<span style="font-size: 14px; font-weight: 600; color: #F4F4F5">8 outreach emails ready to send</span>
+<span style="font-size: 12px; line-height: 1.5; color: #D4D4D8">Sofia Marin, Thomas Weber and 6 more · 2 addresses guessed</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 4px">
+<button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 6px; padding: 8px; font-size: 12px; font-weight: 600">Schedule Mon 08:00</button>
+<button style="background: #3F3F46; color: #F4F4F5; border: 0; border-radius: 6px; padding: 8px; font-size: 12px">Review…</button>
+</div>
+</div>
+<div style="position: absolute; right: 392px; bottom: 130px; width: 240px; background: #FFFFFF; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.5; color: #57534E">Disappears after ~6 s into the notification centre. Which 2 are guessed? Review… opens another window.</div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Receipt · Monday 08:00, after sending</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 60px; top: 30px; width: 760px; height: 470px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 12px">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Seminar case notes</div>
+<span style="margin: 8px 28px 0; font-size: 20px; font-weight: 700; color: #1C1917">Supplier risk — case notes</span>
+<div style="margin: 0 28px; height: 10px; width: 520px; border-radius: 5px; background: #EEEDEB"></div>
+<div style="margin: 0 28px; height: 10px; width: 600px; border-radius: 5px; background: #EEEDEB"></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); background: #2B2B2E; border-radius: 8px; box-shadow: 0 16px 40px rgba(0,0,0,0.35); padding: 10px 14px; display: flex; align-items: center; gap: 16px">
+<span style="font-size: 13px; color: #F4F4F5">8 emails sent</span>
+<button style="background: transparent; color: #FDBA74; border: 0; font-size: 13px; font-weight: 600; padding: 4px 6px">Undo · 24 s</button>
+<button style="background: transparent; color: #D4D4D8; border: 0; font-size: 13px; padding: 4px 6px">View</button>
+</div>
+<div style="position: absolute; left: 340px; bottom: 120px; width: 360px; background: #FFFFFF; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.5; color: #57534E">Undo only works for a few seconds (the send is held back). At 08:00 on Monday you're probably not at the laptop to see it.</div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Light, doesn't block work</span>
+<span><b style="color: #15803D">+</b> Undo window is a real safety net</span>
+<span><b style="color: #B91C1C">−</b> Easy to miss, too little context</span>
+<span><b style="color: #B91C1C">−</b> Receipts vanish</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

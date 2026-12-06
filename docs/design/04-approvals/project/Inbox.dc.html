@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option C — Approval inbox</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">C · Approval inbox</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">Market (Lindy / Zapier human-in-the-loop, GitHub pull-request review, Devin): approvals pile up in a dedicated inbox; you review item by item, select, approve. Receipts are an activity log. Thorough and auditable — but it's one more inbox to check.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Approve · Mistral outreach — 8 emails ready, you said “send Monday 08:00”</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 24px; top: 20px; right: 24px; bottom: 64px; background: #18181B; border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,0.3); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 1px solid #2A2A2F"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">Approvals</span><span style="font-size: 12px; color: #A1A1AA">2 waiting</span></div>
+<div style="flex: 1; min-height: 0; display: flex">
+<div style="width: 220px; border-right: 1px solid #2A2A2F; padding: 8px; display: flex; flex-direction: column; gap: 4px">
+<div style="background: #2E2E33; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">Mistral outreach</span><span style="font-size: 11px; color: #A1A1AA">gmail.send × 8</span></div>
+<div style="border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 13px; font-weight: 600; color: #D4D4D8">Aurora CMS</span><span style="font-size: 11px; color: #A1A1AA">git push origin main</span></div>
+</div>
+<div style="width: 280px; border-right: 1px solid #2A2A2F; padding: 8px; display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{people}}" as="p" hint-placeholder-count="8"><div style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; background: {{p.bg}}"><span style="width: 14px; height: 14px; border-radius: 4px; border: 1px solid #71717A; background: {{p.box}}"></span><span style="font-size: 12px; color: #E4E4E7; flex: 1">{{p.name}}</span><span style="font-size: 10px; color: {{p.fg}}">{{p.badge}}</span></div></sc-for>
+</div>
+<div style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; color: #A1A1AA">To: Sofia Marin &lt;verified address&gt;</span>
+<span style="font-size: 14px; font-weight: 600; color: #F4F4F5">European AI infrastructure — 20 minutes for a student project?</span>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #D4D4D8">Hi Sofia, I'm working on a seminar case about how European AI labs secure compute. Your public work on inference efficiency was the clearest take I found…</p>
+</div>
+</div>
+<div style="height: 54px; flex-shrink: 0; border-top: 1px solid #2A2A2F; display: flex; align-items: center; gap: 8px; padding: 0 14px">
+<span style="font-size: 12px; color: #A1A1AA">6 of 8 selected</span>
+<button style="margin-left: auto; background: transparent; color: #A1A1AA; border: 0; padding: 8px 10px; font-size: 13px">Reject</button>
+<button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 13px">Approve & send now</button>
+<button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 600">Approve 6 · Mon 08:00</button>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Receipt · activity log</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 24px; top: 20px; right: 24px; bottom: 64px; background: #18181B; border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,0.3); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 1px solid #2A2A2F"><span style="width: 8px; height: 8px; border-radius: 4px; background: #4ADE80"></span><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">Activity log</span><span style="font-size: 12px; color: #A1A1AA">all writes by all agents</span></div>
+<div style="padding: 10px 14px; display: grid; grid-template-columns: 110px 90px 1fr 90px 160px; font-size: 12px">
+<sc-for list="{{log}}" as="c" hint-placeholder-count="25"><span style="padding: 10px 6px; border-bottom: 1px solid #2A2A2F; color: {{c.fg}}; font-weight: {{c.w}}">{{c.t}}</span></sc-for>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Full context, per-item control</span>
+<span><b style="color: #15803D">+</b> Complete audit trail</span>
+<span><b style="color: #B91C1C">−</b> Another inbox to check</span>
+<span><b style="color: #B91C1C">−</b> Separate from the board's “Needs you”</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+const names = [['Sofia Marin', 1], ['Thomas Weber', 1], ['Claire Dubois', 0], ['Marco Bianchi', 1], ['Anna Keller', 0], ['Lucas Martin', 1], ['Elena Rossi', 1], ['Jonas Berg', 1]];
+const people = names.map(([name, ok], i) => ({
+name,
+badge: ok ? 'verified' : 'guessed',
+fg: ok ? '#86EFAC' : '#FDBA74',
+box: ok ? '#FB923C' : 'transparent',
+bg: i === 0 ? '#2E2E33' : 'transparent'
+}));
+const head = ['When', 'Agent', 'What', 'Where', 'Undo'];
+const rows = [
+['Mon 08:00', 'outreach', 'Sent 6 emails (Mistral)', 'Gmail', 'Sent — can’t undo'],
+['Sun 21:40', 'calendar', 'Moved “Seminar” to Fri 14:00', 'Calendar', 'Undo'],
+['Sun 19:12', 'notes', 'Created page “Product sync”', 'Notion', 'Undo'],
+['Sun 18:03', 'T3 Code', 'Pushed Aurora CMS to main', 'GitHub', 'Revert commit']
+];
+const log = [];
+head.forEach((t) => log.push({ t, fg: '#A1A1AA', w: 600 }));
+rows.forEach((r) => r.forEach((t, i) => log.push({ t, w: 400, fg: i === 4 ? (t.startsWith('Sent') ? '#A1A1AA' : '#FDBA74') : '#E4E4E7' })));
+return { people, log };
+}
+}
+</script>
+</body>
+</html>

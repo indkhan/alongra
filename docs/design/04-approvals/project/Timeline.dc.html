@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option E — Commit timeline</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">E · Commit timeline</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">New: every write alongra makes in the world sits on one timeline. Left of “now” = receipts (with how long each can still be undone); right of “now” = what will happen, and when. Approving is putting a commit on the timeline; receipts are the same items after they pass “now”.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Approve · Sunday 22:00 — the Mistral emails wait at the edge of the timeline</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 24px; width: 700px; height: 240px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 12px">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Seminar case notes</div>
+<span style="margin: 8px 28px 0; font-size: 20px; font-weight: 700; color: #1C1917">Supplier risk — case notes</span>
+<div style="margin: 0 28px; height: 10px; width: 520px; border-radius: 5px; background: #EEEDEB"></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 56px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">Commits</span><span style="font-size: 12px; color: #A1A1AA">everything alongra did or will do outside your laptop</span><span style="margin-left: auto; font-size: 12px; color: #A1A1AA">Receipts ←   → Scheduled</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 2px repeat(3, minmax(0, 1fr)); gap: 8px; align-items: stretch">
+<sc-for list="{{past}}" as="i" hint-placeholder-count="3"><div style="background: #232327; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; color: #86EFAC">{{i.when}}</span><span style="font-size: 12px; color: #E4E4E7">{{i.what}}</span><span style="font-size: 11px; color: #A1A1AA">{{i.undo}}</span></div></sc-for>
+<div style="background: #FB923C; border-radius: 1px"></div>
+<div style="background: #2A1C10; border: 1px dashed #FB923C; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 11px; color: #FDBA74">Mon 08:00 · needs you</span>
+<span style="font-size: 12px; color: #F4F4F5">Send 8 emails (Mistral)</span>
+<span style="font-size: 11px; color: #D4D4D8">2 guessed · can cancel until 08:00</span>
+<div style="display: flex; gap: 4px"><button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 6px; padding: 5px 8px; font-size: 11px; font-weight: 600">Put on timeline</button><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 6px; padding: 5px 8px; font-size: 11px">Review</button></div>
+</div>
+<div style="background: #1E1B2E; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; color: #C4B5FD">Tue 09:00</span><span style="font-size: 12px; color: #E4E4E7">Post weekly notes to Notion</span><span style="font-size: 11px; color: #A1A1AA">Crew · notes · just tells you</span></div>
+<div style="background: #1E1B2E; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; color: #C4B5FD">Thu Dec 10</span><span style="font-size: 12px; color: #E4E4E7">Fjord deadline — reply not drafted yet</span><span style="font-size: 11px; color: #A1A1AA">Reminder only</span></div>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #71717A"><span>Sun 18:00</span><span style="color: #FDBA74">now · Sun 22:00</span><span>Thu</span></div>
+</div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Receipt · Monday 09:30 — the emails have crossed “now”</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 24px; width: 700px; height: 240px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 12px">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Seminar case notes</div>
+<span style="margin: 8px 28px 0; font-size: 20px; font-weight: 700; color: #1C1917">Supplier risk — case notes</span>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 56px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">Commits</span><span style="font-size: 12px; color: #86EFAC">1 new since you left</span><span style="margin-left: auto; font-size: 12px; color: #A1A1AA">Receipts ←   → Scheduled</span></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 2px repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch">
+<sc-for list="{{past2}}" as="i" hint-placeholder-count="3"><div style="background: #232327; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; color: #86EFAC">{{i.when}}</span><span style="font-size: 12px; color: #E4E4E7">{{i.what}}</span><span style="font-size: 11px; color: #A1A1AA">{{i.undo}}</span></div></sc-for>
+<div style="background: #14261A; border: 1px solid #4ADE80; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 11px; color: #86EFAC">Mon 08:00 · sent</span>
+<span style="font-size: 12px; color: #F4F4F5">Sent 6 emails (Mistral)</span>
+<span style="font-size: 11px; color: #D4D4D8">0 bounced · can't be unsent</span>
+<button style="align-self: flex-start; background: #2E2E33; color: #FDBA74; border: 0; border-radius: 6px; padding: 5px 8px; font-size: 11px">Gmail Sent ↗</button>
+</div>
+<div style="background: #FB923C; border-radius: 1px"></div>
+<div style="background: #1E1B2E; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; color: #C4B5FD">Tue 09:00</span><span style="font-size: 12px; color: #E4E4E7">Post weekly notes to Notion</span><span style="font-size: 11px; color: #A1A1AA">Crew · notes</span></div>
+<div style="background: #1E1B2E; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; color: #C4B5FD">Thu Dec 10</span><span style="font-size: 12px; color: #E4E4E7">Fjord deadline</span><span style="font-size: 11px; color: #A1A1AA">Reminder only</span></div>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #71717A"><span>Sun 18:00</span><span style="color: #FDBA74">now · Mon 09:30</span><span>Thu</span></div>
+</div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Past and future writes in one picture</span>
+<span><b style="color: #15803D">+</b> Undo windows are visible</span>
+<span><b style="color: #B91C1C">−</b> Wide; heavier than one decision needs</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+const past = [
+{ when: 'Sun 18:03', what: 'Pushed Aurora CMS to main', undo: 'Revert commit available' },
+{ when: 'Sun 19:12', what: 'Created “Product sync” page', undo: 'Undo until Mon 19:12' },
+{ when: 'Sun 21:40', what: 'Moved Seminar to Fri 14:00', undo: 'Undo any time' }
+];
+return { past, past2: past };
+}
+}
+</script>
+</body>
+</html>
