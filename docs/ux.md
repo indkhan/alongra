@@ -474,3 +474,34 @@ Source files: [design/11-onboarding/project/](design/11-onboarding/project/)
 **Big-picture checks found while planning:**
 - **Google OAuth in testing mode** gives refresh tokens that expire after 7 days, so Gmail and Calendar would need reconnecting every week. The likely fix is to publish the personal OAuth app as "In production" without verification. You see the "unverified app" screen once, and only your account uses it. Verify this before building.
 - **spec §14** still lists `transcription: local/whisper.cpp`, but ADR 0019 says no local models. Transcription should move to a cloud model.
+
+**Feedback (2026-12-06): onboarding is mostly about setup, not looks.**
+- Onboarding happens in the app as a wizard, not in the pill. It takes 5–10 minutes, then alongra keeps setting things up in the background and shows what it found.
+- alongra has access to the laptop, so it can do setup steps itself through the terminal or by driving the UI.
+- **Brains:** connect through a subscription CLI (Claude Code, ChatGPT/Codex, Antigravity), or through an API (OpenRouter, OpenCode, provider keys).
+- **Tools:** look at Anthropic's "code execution with MCP" to cut tool-calling tokens.
+- **Apps:** look at the MCP servers for Gmail, Calendar and Notion.
+
+**Research (2026-12-06), to discuss before designing:**
+- **Claude subscription:**
+  - The Agent SDK and `claude -p` signed in with your plan draw from your subscription limits (help article, updated 30 Oct 2026).
+  - Third-party developers may not *offer* claude.ai login in their products unless approved.
+  - A personal tool that launches the official CLI under your own login is the closest fit, but it isn't explicitly confirmed.
+  - Max, Ultra and Team now include monthly API credits for the SDK with an API key, which is the clean route.
+- **ChatGPT plan:**
+  - Officially supported for open-source and locally hosted apps through "Sign in with ChatGPT" plus `codex app-server` (preview).
+  - Local shell and MCP tools work. Hosted tools don't.
+- **Antigravity (Google AI Pro/Ultra):**
+  - Headless `agy -p` is meant for your own scripts.
+  - Wrapping it in another app is disputed, with reports of bans. Use a Gemini API key instead.
+- **OpenRouter:** one key for many models at the providers' prices, plus a fee of about 5% on credit top-ups. OpenCode removed Claude subscription login after Anthropic's legal demands.
+- **Code execution with MCP (Anthropic, Nov 2025):**
+  - Tools become code APIs on disk. The agent writes a small script that calls them and filters the data in a sandbox, and only the result goes back to the model.
+  - In their example, 150k tokens dropped to 2k.
+  - alongra-box (WSL) is the natural sandbox.
+- **Google's official Gmail and Calendar MCP servers** are generally available:
+  - "Personal mode onboarding" creates an OAuth client for your own account only, with no app verification or consent-screen setup. This likely fixes the 7-day testing-mode logout.
+  - Gmail has `send_message`, `create_draft`, `reply` and search tools. Calendar has 9 tools.
+  - The free tier is capped, and paid metering starts in April 2027.
+- **Notion's hosted MCP** (`mcp.notion.com/mcp`) uses OAuth with PKCE. The local open-source server is no longer maintained. Some users report frequent re-logins.
+- **WhatsApp:** no official MCP, so it stays as WhatsApp Web in the agents' Chrome.
