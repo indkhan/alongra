@@ -309,7 +309,7 @@ Source files: [design/09-search/project/](design/09-search/project/)
   - A is not used.
 - **No box in the pill itself.**
 
-**Recommended (2026-12-06, board `FinalBoard.dc.html`), awaiting OK: the same box in the app.**
+**Decision (2026-12-06, board `FinalBoard.dc.html`): the same box in the app.**
 - The board has the same one box at the top. It replaces both the separate chat input (section 2) and the search bar.
 - **Empty box:** the normal columns, with the Today line.
 - **Typing:** the columns give way to results grouped by job (C), with lens chips: All · Open · Receipts · Memory · Thread & Screen.
