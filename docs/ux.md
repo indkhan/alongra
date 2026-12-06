@@ -386,4 +386,20 @@ Source files: [design/10-settings/project/](design/10-settings/project/)
   - alongra may suggest a change ("you always pause during video calls. Make it automatic?"), but it never applies one on its own.
 - **The pill keeps only Pause** (spec §15) and its visible Paused state. Everything else lives in the app.
 
-**Pick still open:** proactive offers on day 1 from every app (recommended), or start with a few and grow.
+**Decision (2026-12-06): proactive offers come from every app from day 1.** A reply goes back to the app the message came from: WhatsApp to WhatsApp, Gmail to Gmail (ADR 0007). Section 6's timing rules still apply.
+
+**Settings page: 3 options** (the canvas was replaced; the earlier A–E are in git history):
+
+| Option | Idea |
+|---|---|
+| **A · Two panes** (market: Windows Settings, Raycast) | A menu of groups on the left, one group's settings on the right |
+| **B · One sheet** | Every setting on one screen as eight short blocks, with the last change and Undo at the bottom |
+| **C · Plain sentences** | Each group is one or two sentences saying what alongra does ("alongra stays quiet every day 23:00–08:00…"). Every underlined value is clickable |
+
+All three:
+- the box at the top changes anything you say;
+- each page is generated from `settings.toml`;
+- a change shows in place with Undo;
+- the groups are Accounts, Watching, Offers, Quiet, Models, Memory, Backups and Shortcuts.
+
+**Recommendation:** C. What you say and what you read match word for word.
