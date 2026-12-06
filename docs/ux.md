@@ -250,4 +250,34 @@ Core (agreed): one thread kept word for word, a commitment register, one knowled
 
 ## 9. Search & history
 
-*In progress: architecture talk first.*
+Plans: GPT-6.2 Sol and Gemini 4 Neon, each independent, then merged. Market references: Microsoft Recall (timeline + semantic search, Click to Do), Windows Search, Claude chat search (search shown as a step, with links to the chats), agent audit-trail drafts (action + reason + outcome).
+
+**Decision (2026-12-06): one memory, two ways to search, results that lead back into work.**
+- **No search in the pill.** It stays for answers, approvals, asks and Crew faces.
+- **Alt+Space (mid-work):**
+  - After a short pause it shows up to 3 strong local matches. Otherwise it stays a plain ask.
+  - **Enter** widens to Gmail, Notion, WhatsApp, Calendar and files when local matches are weak, and shows which sources were searched.
+  - "Show all" carries the query to the board.
+- **Board (deliberate look-back):** one search bar with four lenses:
+  - **Open:** commitments, both directions.
+  - **Receipts:** finished jobs.
+  - **Memory:** knowledge and cards.
+  - **Thread & Screen.**
+- **Results:**
+  - One line with one main verb:
+    - result → Open in app;
+    - something said → the exact message with the turns around it;
+    - agent step → **Why** (reason, evidence, approval, or "no reason recorded");
+    - promise → Hand to Crew / Done.
+  - Several clues that point to one job are grouped under that job.
+- **Receipts are the audit trail and the undo:**
+  - Each says **Undo**, **Fix** (e.g. draft a correction) or **Final**.
+  - Before an agent edits a local file or a Notion page, a 7-day snapshot is taken, so its edit can be undone. If you edited it afterwards, the conflict is shown.
+  - Undo shows the current state first. Outward reversals go through the gate.
+- **Screen record:** it appears only in the Screen lens, or when you phrase it that way ("saw", "looked at", "on screen").
+- **Crew chat matches** open that Crew member's chat at that message.
+- **Today:** one quiet line at the top of the board ("3 finished · 1 waiting on you · 2 open promises"). Click a count to filter. No inbox, no recap, no badges.
+- **Leave to others:** Windows Search (apps, PC files), Recall (visual retracing), each app's own search. alongra answers "what did we do with this?"
+- **Left out:** pill search, a history inbox, a daily digest, a scrollable screen timeline, an Undo center, a global undo button, and a local mirror of mail and files.
+
+Design options: *next*.
