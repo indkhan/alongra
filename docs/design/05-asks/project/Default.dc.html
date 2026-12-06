@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option D — Ask with a default</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">D · Ask with a default</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">New: agents never just stop. A question comes as a choice card in the pill with a preview of each option, says what the agent will do if you don't answer, and work that doesn't depend on it keeps going. Problems say what happened, what was tried and what's needed — with one-click fixes. Click a file to answer.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Ask · “Find interview transcript” found two candidates</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 30px; width: 460px; height: 470px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 12px">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Seminar case notes</div>
+<span style="margin: 8px 28px 0; font-size: 20px; font-weight: 700; color: #1C1917">Supplier risk — case notes</span>
+<div style="margin: 0 28px; height: 10px; width: 360px; border-radius: 5px; background: #EEEDEB"></div>
+<div style="margin: 0 28px; height: 10px; width: 400px; border-radius: 5px; background: #EEEDEB"></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; right: 22px; bottom: 56px; width: 500px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span><span style="font-size: 12px; color: #FDBA74">Needs you</span><span style="font-size: 12px; color: #A1A1AA">· Find interview transcript</span></div>
+<span style="font-size: 16px; font-weight: 600; color: #F4F4F5">Which file is the interview transcript?</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{files}}" as="f" hint-placeholder-count="2">
+<button onClick="{{f.pick}}" style="background: #26262A; border: {{f.border}}; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; text-align: left">
+<span style="font-size: 12px; font-weight: 600; color: #F4F4F5">{{f.name}}</span>
+<span style="font-size: 11px; color: #A1A1AA">{{f.meta}}</span>
+<span style="font-size: 11px; line-height: 1.5; background: #F5F5F4; color: #292524; border-radius: 6px; padding: 6px 8px">{{f.preview}}</span>
+<span style="font-size: 11px; color: {{f.tagFg}}">{{f.tag}}</span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; font-size: 12px; color: #E4E4E7"><span>If you don't answer: I'll use the PDF at 16:40</span><span style="margin-left: auto; color: #A1A1AA">8 min</span></div>
+<div style="height: 3px; border-radius: 2px; background: #2E2E33"><div style="width: 45%; height: 3px; border-radius: 2px; background: #FB923C"></div></div>
+</div>
+<span style="font-size: 11px; color: #A1A1AA">Meanwhile: outlining the report (doesn't depend on this) · <span style="color: #FDBA74">Use both</span> · <span style="color: #FDBA74">Something else…</span></span>
+</div>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 22px; bottom: 56px; width: 500px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #60A5FA"></span><span style="font-size: 12px; color: #93C5FD">Running again</span></div>
+<span style="font-size: 15px; font-weight: 600; color: #F4F4F5">Using {{chosen}}</span>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #D4D4D8"><span>Remember for next time?</span><span style="background: #2E2E33; border-radius: 999px; padding: 3px 9px; color: #F4F4F5">{{rule}}</span></div>
+<div style="display: flex; gap: 6px"><button onClick="{{reset}}" style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px">Change answer</button></div>
+</div>
+</sc-if>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Problem · the university library needs your login to download a paper</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 30px; width: 460px; height: 470px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 12px">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Seminar case notes</div>
+<span style="margin: 8px 28px 0; font-size: 20px; font-weight: 700; color: #1C1917">Supplier risk — case notes</span>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; width: 500px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span><span style="font-size: 12px; color: #FDBA74">Needs you</span><span style="font-size: 12px; color: #A1A1AA">· Seminar case · sources</span></div>
+<span style="font-size: 16px; font-weight: 600; color: #F4F4F5">I need you to sign in to the university library</span>
+<div style="display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 12px">
+<span style="color: #A1A1AA">What happened</span><span style="color: #E4E4E7">The library logged me out while downloading “Supplier concentration in AI hardware”.</span>
+<span style="color: #A1A1AA">What I tried</span><span style="color: #E4E4E7">Saved session, 3 retries. It needs your ID + a 2FA code — only you can do that.</span>
+<span style="color: #A1A1AA">Meanwhile</span><span style="color: #E4E4E7">Transcription keeps going (60%).</span>
+</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 600">Sign in here (1 min)</button>
+<button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 12px">Use the open preprint I found</button>
+<button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 12px">Skip this paper</button>
+</div>
+<span style="font-size: 11px; color: #A1A1AA">If you don't answer: I'll use the preprint at 17:00 and note it in the report.</span>
+</div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Agents keep moving</span>
+<span><b style="color: #15803D">+</b> Previews make answering a glance</span>
+<span><b style="color: #15803D">+</b> Problems come with fixes</span>
+<span><b style="color: #B91C1C">−</b> Defaults only for low-stakes choices</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+const picked = this.state.picked;
+const defs = [
+{ id: 'pdf', name: 'Transcript_supplier_interview.pdf', meta: 'Drive · Nov 28 · 14 pages', preview: 'Q: How exposed are you to a single supplier? A: Honestly, very…', tag: 'Complete · my default', tagFg: '#FDBA74', rule: 'Prefer final PDFs over drafts' },
+{ id: 'docx', name: 'Interview notes — Ali (draft).docx', meta: 'Drive · Nov 27 · 3 pages', preview: 'supplier risk!! → ask about contract length (my note)', tag: 'Has your notes · partial', tagFg: '#A1A1AA', rule: 'Prefer files with my notes' }
+];
+const files = defs.map((d) => ({
+...d,
+border: d.id === 'pdf' ? '1px solid #FB923C' : '1px solid #3F3F46',
+pick: () => this.setState({ picked: d.id })
+}));
+const sel = defs.find((d) => d.id === picked);
+return {
+files,
+open: !picked,
+done: !!picked,
+chosen: sel ? sel.name : '',
+rule: sel ? sel.rule : '',
+reset: () => this.setState({ picked: null })
+};
+}
+}
+</script>
+</body>
+</html>

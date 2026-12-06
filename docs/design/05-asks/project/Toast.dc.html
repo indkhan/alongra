@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option B — Notification</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">B · Notification</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">Market (Windows actionable notifications, Slack / Linear bots, GitHub Actions): the agent pings you with a notification; simple choices are buttons on it. Fast when you see it — gone into the notification centre when you don't, and Focus mode hides it entirely.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Ask · “Find interview transcript” found two candidates</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 60px; top: 30px; width: 760px; height: 470px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 12px">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Seminar case notes</div>
+<span style="margin: 8px 28px 0; font-size: 20px; font-weight: 700; color: #1C1917">Supplier risk — case notes</span>
+<div style="margin: 0 28px; height: 10px; width: 520px; border-radius: 5px; background: #EEEDEB"></div>
+<div style="margin: 0 28px; height: 10px; width: 600px; border-radius: 5px; background: #EEEDEB"></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 16px; bottom: 60px; width: 360px; background: #2B2B2E; border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,0.35); padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span><span style="font-size: 11px; color: #A1A1AA">alongra · Find interview transcript</span><span style="margin-left: auto; font-size: 12px; color: #A1A1AA">✕</span></div>
+<span style="font-size: 14px; font-weight: 600; color: #F4F4F5">Which file is the transcript?</span>
+<span style="font-size: 12px; line-height: 1.5; color: #D4D4D8">Two candidates found in Drive.</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 4px">
+<button style="background: #3F3F46; color: #F4F4F5; border: 0; border-radius: 6px; padding: 8px; font-size: 12px">Transcript…pdf</button>
+<button style="background: #3F3F46; color: #F4F4F5; border: 0; border-radius: 6px; padding: 8px; font-size: 12px">Interview notes…docx</button>
+</div>
+</div>
+<div style="position: absolute; right: 392px; bottom: 120px; width: 240px; background: #FFFFFF; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.5; color: #57534E">No preview: you can't tell which is which without opening Drive yourself.</div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Problem · the university library needs your login to download a paper</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 60px; top: 30px; width: 760px; height: 470px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 12px">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Seminar case notes</div>
+<span style="margin: 8px 28px 0; font-size: 20px; font-weight: 700; color: #1C1917">Supplier risk — case notes</span>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 16px; bottom: 60px; width: 360px; background: #2B2B2E; border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,0.35); padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span><span style="font-size: 11px; color: #A1A1AA">alongra · Seminar case</span><span style="margin-left: auto; font-size: 12px; color: #A1A1AA">✕</span></div>
+<span style="font-size: 14px; font-weight: 600; color: #F4F4F5">Login needed: university library</span>
+<span style="font-size: 12px; line-height: 1.5; color: #D4D4D8">The agent is paused until you sign in on desktop 2.</span>
+<button style="background: #3F3F46; color: #F4F4F5; border: 0; border-radius: 6px; padding: 8px; font-size: 12px; margin-top: 4px">Go to desktop 2</button>
+</div>
+<div style="position: absolute; right: 392px; bottom: 120px; width: 260px; background: #FFFFFF; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.5; color: #57534E">You leave your desktop, find the right window among the agent's tabs, log in, and switch back.</div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Fast to answer simple choices</span>
+<span><b style="color: #B91C1C">−</b> No preview / context</span>
+<span><b style="color: #B91C1C">−</b> Missed in Focus mode</span>
+<span><b style="color: #B91C1C">−</b> Agent stops until you act</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

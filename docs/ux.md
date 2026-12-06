@@ -109,4 +109,25 @@ Scenario: Mistral outreach — 8 emails ready (2 addresses guessed), I said "sen
 
 **Decision:** pending.
 
-## 5. Agents & Crew (definition, trust) — *later*
+
+## 5. Asks & problems mid-task
+
+Canvas: https://claude.ai/artifact/Vv9Ws4fip6b1vthZLUNcc6
+Source files: [design/05-asks/project/](design/05-asks/project/)
+
+Two states per option: **Ask** ("Find interview transcript" found two candidate files) and **Problem** (the university library logged the agent out; needs my ID + 2FA).
+
+| Option | Kind | Idea |
+|---|---|---|
+| **A · Agent message** | Market (Devin, Cowork, Codex) | Agent writes in its task thread and waits; you type answers; logins become "send me your password" |
+| **B · Notification** | Market (actionable notifications, Slack/Linear bots) | Ping with simple buttons; no preview; missed in Focus mode |
+| **C · Blocked on the board** | Market (Linear, CI, agent lists) | Task turns "Blocked" with a raw error; never interrupts; work stalls |
+| **D · Ask with a default** | New (clickable) | Choice card in the pill with previews; "if you don't answer I'll use X at 16:40"; independent work continues; problems as what happened · what I tried · what I need, with one-click fixes |
+| **E · Hand me the wheel** | New | The agent's real window from desktop 2 comes to you, framed at the exact spot; you click / log in, then hand it back. Passwords never pass through alongra |
+
+**Recommendation:** D for asks and problems; E for anything that needs your hands (logins, 2FA, captchas, payments). Defaults only for low-stakes choices — commits still go through the gate (section 4).
+
+**Decision:** pending.
+
+## 6. Proactive moments & missed tray — *later*
+## 7. Agents & Crew (definition, trust, longer conversations) — *later*
