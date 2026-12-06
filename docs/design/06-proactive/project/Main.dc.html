@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option A — Whisper and stack</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">A · Whisper + stack</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">Baseline — what we already decided, applied to new moments: the pill whispers one line when alongra is sure, it fades after ~20 s, and anything you didn't act on becomes “missed” in the activity stack. Simple and consistent, but missed offers pile up as a list.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">In the moment · Ali sends a 15-minute voice note on WhatsApp</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 30px; width: 600px; height: 470px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 36px; flex-shrink: 0; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">WhatsApp</div>
+<div style="flex: 1; display: flex; min-height: 0">
+<div style="width: 190px; border-right: 1px solid #E7E5E4; display: flex; flex-direction: column">
+<sc-for list="{{chats}}" as="c" hint-placeholder-count="3"><div style="padding: 10px 12px; border-bottom: 1px solid #F0EFED; background: {{c.bg}}; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; color: #1C1917">{{c.name}}</span><span style="font-size: 11px; color: #57534E">{{c.last}}</span></div></sc-for>
+</div>
+<div style="flex: 1; background: #EFEAE2; padding: 16px; display: flex; flex-direction: column; gap: 8px; justify-content: flex-end">
+<span style="align-self: flex-start; background: #FFFFFF; border-radius: 10px; padding: 8px 10px; font-size: 13px; color: #1C1917">Here's the interview recording, sorry it's long</span>
+<div style="align-self: flex-start; background: #FFFFFF; border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; width: 280px">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="#57534E"></path></svg>
+<div style="flex: 1; display: flex; align-items: center; gap: 2px; height: 22px"><sc-for list="{{wave}}" as="w" hint-placeholder-count="36"><span style="width: 3px; border-radius: 2px; background: #A8A29E; height: {{w}}"></span></sc-for></div>
+<span style="font-size: 11px; color: #57534E">15:02</span>
+</div>
+</div>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; width: 380px; background: #1C1C1F; border-radius: 16px; box-shadow: 0 18px 44px rgba(0,0,0,0.35); overflow: hidden">
+<div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span><span style="font-size: 13px; color: #F4F4F5">Transcribe Ali's interview into the seminar case?</span></div>
+<span style="font-size: 12px; color: #A1A1AA">T3 Code · transcript + report card · ~10 min</span>
+<div style="display: flex; gap: 6px"><button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 600">Hand off · Enter</button><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 6px 11px; font-size: 12px">Not now</button></div>
+</div>
+<div style="height: 3px; background: #2E2E33"><div style="width: 35%; height: 3px; background: #FB923C"></div></div>
+</div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Missed · back from a 2-hour focus block — 4 offers waited</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 30px; width: 560px; height: 470px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 12px">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Thesis draft</div>
+<span style="margin: 8px 28px 0; font-size: 20px; font-weight: 700; color: #1C1917">Chapter 3 — Method</span>
+<div style="margin: 0 28px; height: 10px; width: 420px; border-radius: 5px; background: #EEEDEB"></div>
+<div style="margin: 0 28px; height: 10px; width: 480px; border-radius: 5px; background: #EEEDEB"></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; width: 380px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 12px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 600; color: #A1A1AA; padding: 2px 4px">Missed · 4</span>
+<sc-for list="{{missed}}" as="m" hint-placeholder-count="4"><div style="background: #26262A; border-radius: 10px; padding: 9px 11px; display: flex; align-items: center; gap: 10px"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #F4F4F5">{{m.t}}</span><span style="font-size: 11px; color: #A1A1AA">{{m.s}}</span></div><span style="font-size: 11px; color: #FDBA74">{{m.a}}</span></div></sc-for>
+<span style="font-size: 11px; color: #A1A1AA; padding: 2px 4px">Tomorrow these are 4 more lines in a list.</span>
+</div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Already decided pieces, no new surface</span>
+<span><b style="color: #B91C1C">−</b> Interrupts in the moment</span>
+<span><b style="color: #B91C1C">−</b> “Missed” grows into a backlog</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+const h = [6, 12, 18, 10, 22, 14, 8, 16, 20, 12, 6, 14, 22, 18, 10, 8, 12, 20, 16, 10, 6, 14, 18, 22, 12, 8, 16, 10, 20, 14, 6, 12, 18, 10, 8, 14];
+return {
+wave: h.map((x) => x + 'px'),
+chats: [
+{ name: 'Ali Rahman', last: 'Voice message (15:02)', bg: '#F5F5F4' },
+{ name: 'Seminar group', last: 'Lena: moved to Friday', bg: '#FFFFFF' },
+{ name: 'Family', last: 'Photo', bg: '#FFFFFF' }
+],
+missed: [
+{ t: 'Transcribe Ali’s interview', s: 'WhatsApp · 12:10', a: 'Hand off' },
+{ t: 'Seminar now clashes with Kestrel interview', s: 'Calendar · Fri 14:00 vs 14:30', a: 'Fix' },
+{ t: 'Thomas (Mistral) replied: “Tuesday?”', s: 'Gmail · 12:52', a: 'Reply' },
+{ t: 'Fjord deadline is Thursday', s: 'Reminder', a: 'Open' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

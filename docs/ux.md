@@ -136,5 +136,24 @@ Two states per option: **Ask** ("Find interview transcript" found two candidate 
 - Problems state what happened · what I tried · what I need, with one-click fixes.
 - Anything needing my hands (login, 2FA, captcha, payment) uses **hand me the wheel**: the agent's real window comes to me framed at the exact spot; I act, then hand it back. Credentials never pass through alongra; sessions stay in the agent's Chrome profile.
 
-## 6. Proactive moments & missed tray — *later*
+## 6. Proactive moments & missed offers
+
+Canvas: https://claude.ai/artifact/TqGstctgTt7NwL3jTy7Mgq
+Source files: [design/06-proactive/project/](design/06-proactive/project/)
+
+Moments: Ali sends a 15-min interview voice note on WhatsApp; the seminar move now clashes with a Kestrel interview; Thomas (Mistral) replies "Tuesday?"; Fjord deadline Thursday. Two states per option: **in the moment** and **missed** (back from a 2-hour focus block).
+
+Built from the pattern of earlier decisions: no side panels, chat panels, modals, separate inboxes, overlays on other apps or notification-centre toasts. Every option grows out of the pill and shows real results.
+
+| Option | Idea |
+|---|---|
+| **A · Whisper + stack** | Baseline from decisions 1–2: one-line whisper that fades; missed ones listed in the stack |
+| **B · Back at the source** | Nothing pops; the offer appears when you go to where it came from; missed ones wait at their source — no tray |
+| **C · Already done** | The cheap part is done and shown as the real result (summary, quotes, drafts); only the big/outward part is a button; missed results sit on a short shelf and fade by tonight |
+| **D · Day ribbon** | Hairline "today" strip above the taskbar; moments are dots; right of now continues as the commit timeline |
+| **E · Catch-up at breaks** (clickable) | During focus only a quiet count; at a natural break the pill offers a 1-minute deck: Enter / Later / Never |
+
+**Recommendation:** C + E with B's rule — offers are finished results (C), shown at natural breaks (E), and anything skipped also comes back at its source (B). No tray window.
+
+**Decision:** pending.
 ## 7. Agents & Crew (definition, trust, longer conversations) — *later*

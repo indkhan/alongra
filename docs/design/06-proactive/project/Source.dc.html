@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option B — Back at the source</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">B · Back at the source</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">New: offers don't chase you. When something arrives, alongra prepares quietly; the offer shows the moment you go to where it came from (Ali's chat, that email, your calendar). Missed offers have no tray — they simply wait at their source.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">In the moment · the voice note came at 12:10 while you were writing; nothing showed. At 12:40 you open Ali's chat</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 30px; width: 600px; height: 470px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 36px; flex-shrink: 0; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">WhatsApp — Ali Rahman</div>
+<div style="flex: 1; background: #EFEAE2; padding: 16px; display: flex; flex-direction: column; gap: 8px; justify-content: flex-end">
+<span style="align-self: flex-start; background: #FFFFFF; border-radius: 10px; padding: 8px 10px; font-size: 13px; color: #1C1917">Here's the interview recording, sorry it's long</span>
+<div style="align-self: flex-start; background: #FFFFFF; border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; width: 300px">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="#57534E"></path></svg>
+<div style="flex: 1; display: flex; align-items: center; gap: 2px; height: 22px"><sc-for list="{{wave}}" as="w" hint-placeholder-count="36"><span style="width: 3px; border-radius: 2px; background: #A8A29E; height: {{w}}"></span></sc-for></div>
+<span style="font-size: 11px; color: #57534E">15:02</span>
+</div>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; width: 360px; background: #1C1C1F; border-radius: 16px; box-shadow: 0 18px 44px rgba(0,0,0,0.35); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; color: #A1A1AA">Because you opened Ali's chat</span>
+<span style="font-size: 13px; color: #F4F4F5">His voice note is the seminar interview. Transcribe it into the case and write the report card?</span>
+<div style="display: flex; gap: 6px"><button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 600">Hand off to T3</button><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 6px 11px; font-size: 12px">Not this one</button></div>
+</div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Missed · after focus you open Mail — only what belongs here shows; the rest waits where it came from</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 30px; width: 600px; height: 470px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 36px; flex-shrink: 0; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Mail — Inbox</div>
+<div style="flex: 1; display: flex; min-height: 0">
+<div style="width: 200px; border-right: 1px solid #E7E5E4; display: flex; flex-direction: column">
+<div style="padding: 10px 12px; background: #FFF7ED; border-bottom: 1px solid #F0EFED; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; color: #1C1917">Thomas Weber</span><span style="font-size: 11px; color: #57534E">Re: European AI infrastructure</span></div>
+<div style="padding: 10px 12px; border-bottom: 1px solid #F0EFED; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; color: #1C1917">Fjord Robotics</span><span style="font-size: 11px; color: #57534E">Your internship offer</span></div>
+</div>
+<div style="flex: 1; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 15px; font-weight: 600; color: #1C1917">Re: European AI infrastructure</span>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #292524">Happy to talk. Would Tuesday work for you?</p>
+</div>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; width: 360px; display: flex; flex-direction: column; gap: 8px">
+<div style="background: #1C1C1F; border-radius: 16px; box-shadow: 0 18px 44px rgba(0,0,0,0.35); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; color: #A1A1AA">Because you opened Thomas's reply</span>
+<span style="font-size: 13px; color: #F4F4F5">You're free Tue 11:00–12:00. Reply proposing that?</span>
+<div style="display: flex; gap: 6px"><button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 600">Draft reply</button><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 6px 11px; font-size: 12px">Not now</button></div>
+</div>
+<div style="align-self: flex-end; background: #1C1C1F; border-radius: 999px; padding: 6px 8px 6px 12px; display: flex; align-items: center; gap: 6px"><span style="font-size: 11px; color: #A1A1AA">Waiting at</span><span style="background: #2E2E33; color: #F4F4F5; border-radius: 999px; padding: 3px 8px; font-size: 11px">WhatsApp ↗</span><span style="background: #2E2E33; color: #F4F4F5; border-radius: 999px; padding: 3px 8px; font-size: 11px">Calendar ↗</span><span style="background: #2E2E33; color: #F4F4F5; border-radius: 999px; padding: 3px 8px; font-size: 11px">Fjord mail ↗</span></div>
+</div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Never interrupts; perfect context</span>
+<span><b style="color: #15803D">+</b> No tray to maintain</span>
+<span><b style="color: #B91C1C">−</b> Time-sensitive things may wait too long</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+const h = [6, 12, 18, 10, 22, 14, 8, 16, 20, 12, 6, 14, 22, 18, 10, 8, 12, 20, 16, 10, 6, 14, 18, 22, 12, 8, 16, 10, 20, 14, 6, 12, 18, 10, 8, 14];
+return { wave: h.map((x) => x + 'px') };
+}
+}
+</script>
+</body>
+</html>

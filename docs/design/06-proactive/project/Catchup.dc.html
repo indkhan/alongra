@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option E — Catch-up at breaks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">E · Catch-up at breaks</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">New: timing is the design. While you're focused, offers only add to a quiet count. When you take a natural break (idle after focus, unlock, back from lunch) the pill offers a 1-minute catch-up: one finished result at a time, Enter / → / Del. Click through it below.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">In the moment · you're 47 min into writing; Ali's voice note just arrived — nothing pops up</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 30px; width: 760px; height: 470px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 12px">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Thesis draft</div>
+<span style="margin: 8px 28px 0; font-size: 20px; font-weight: 700; color: #1C1917">Chapter 3 — Method</span>
+<div style="margin: 0 28px; height: 10px; width: 560px; border-radius: 5px; background: #EEEDEB"></div>
+<div style="margin: 0 28px; height: 10px; width: 640px; border-radius: 5px; background: #EEEDEB"></div>
+<div style="margin: 0 28px; height: 10px; width: 500px; border-radius: 5px; background: #EEEDEB"></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; background: #1C1C1F; border-radius: 999px; padding: 7px 12px; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #71717A"></span><span style="font-size: 12px; color: #D4D4D8">Focus · 47 min</span><span style="background: #2E2E33; color: #F4F4F5; border-radius: 999px; padding: 1px 7px; font-size: 11px">2 for your break</span></div>
+<div style="position: absolute; right: 22px; bottom: 104px; width: 330px; background: #FFFFFF; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.5; color: #57534E">Only urgent + sure breaks through (e.g. “your 14:00 starts in 5 min and the room changed”). Everything else waits; the cheap part is prepared meanwhile.</div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Missed · 14:02 you unlock after lunch → catch-up (click Do it / Later / Never)</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 30px; width: 520px; height: 300px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 12px">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Thesis draft</div>
+<span style="margin: 8px 28px 0; font-size: 20px; font-weight: 700; color: #1C1917">Chapter 3 — Method</span>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+
+<sc-if value="{{active}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; right: 22px; bottom: 56px; width: 480px; display: flex; flex-direction: column">
+<div style="margin: 0 24px; height: 10px; border-radius: 14px 14px 0 0; background: #232327"></div>
+<div style="background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 600; color: #F4F4F5">Catch-up</span><span style="font-size: 12px; color: #A1A1AA">{{pos}} of {{total}} · while you were focused</span><div style="margin-left: auto; display: flex; gap: 4px"><sc-for list="{{bars}}" as="b" hint-placeholder-count="4"><span style="width: 18px; height: 4px; border-radius: 2px; background: {{b}}"></span></sc-for></div></div>
+<span style="font-size: 11px; color: #A1A1AA">{{card.src}}</span>
+<span style="font-size: 15px; font-weight: 600; color: #F4F4F5">{{card.title}}</span>
+<span style="font-size: 12px; line-height: 1.5; color: #1C1917; background: #F5F5F4; border-radius: 8px; padding: 9px 11px">{{card.body}}</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<button onClick="{{doIt}}" style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 600">{{card.go}} · Enter</button>
+<button onClick="{{later}}" style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 7px 11px; font-size: 12px">Later · →</button>
+<button onClick="{{never}}" style="background: transparent; color: #A1A1AA; border: 0; border-radius: 8px; padding: 7px 8px; font-size: 12px">Never · Del</button>
+<span style="margin-left: auto; align-self: center; font-size: 12px; color: #FDBA74">{{card.open}}</span>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{finished}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 22px; bottom: 56px; width: 480px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 15px; font-weight: 600; color: #F4F4F5">All caught up</span>
+<span style="font-size: 12px; color: #D4D4D8">{{summary}}</span>
+<span style="font-size: 12px; color: #A1A1AA">“Later” items come back at their source or at your next break. “Never” teaches alongra what not to offer.</span>
+<button onClick="{{restart}}" style="align-self: flex-start; background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 7px 11px; font-size: 12px">Replay</button>
+</div>
+</sc-if>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Respects focus (interruption research)</span>
+<span><b style="color: #15803D">+</b> A minute, not a backlog</span>
+<span><b style="color: #B91C1C">−</b> Needs good break detection</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+const cards = [
+{ src: 'WhatsApp · Ali · 12:10 · summary ready', title: 'Ali’s interview: one supplier holds the key contract until 2028', body: '“Honestly, if that supplier sneezes, we stop shipping.” · 3 key points + full transcript prepared', go: 'Report in T3', open: 'Transcript ↗' },
+{ src: 'Calendar · 12:31 · draft ready', title: 'Seminar (Fri 14:00) clashes with your Kestrel interview (14:30)', body: '“Hi Jana, could we move Friday’s interview to 16:00? Something came up at 14:00. Thanks!”', go: 'Send to Kestrel', open: 'Gmail ↗' },
+{ src: 'Gmail · Thomas (Mistral) · 12:52 · draft ready', title: 'Thomas asked “Tuesday?” — you’re free 11:00–12:00', body: '“Tuesday works great — would 11:00 suit you? I’ll send a calendar invite.”', go: 'Send', open: 'Gmail ↗' },
+{ src: 'Reminder · offers', title: 'Fjord’s deadline is Thursday', body: 'Northwind pays most and fits your thesis; you haven’t replied to any of the three yet.', go: 'Open comparison', open: 'Mail ↗' }
+];
+const i = this.state.i ?? 0;
+const res = this.state.res || [];
+const step = (kind) => () => this.setState({ i: i + 1, res: [...res, kind] });
+const count = (k) => res.filter((r) => r === k).length;
+return {
+active: i < cards.length,
+finished: i >= cards.length,
+card: cards[Math.min(i, cards.length - 1)],
+pos: Math.min(i + 1, cards.length),
+total: cards.length,
+bars: cards.map((_, n) => (n < i ? '#71717A' : n === i ? '#FB923C' : '#3F3F46')),
+doIt: step('do'),
+later: step('later'),
+never: step('never'),
+summary: count('do') + ' done · ' + count('later') + ' later · ' + count('never') + ' never',
+restart: () => this.setState({ i: 0, res: [] })
+};
+}
+}
+</script>
+</body>
+</html>
