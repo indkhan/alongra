@@ -59,6 +59,12 @@ Shared scenario: 2 tasks need me (Mistral outreach — 8 drafts; Aurora CMS — 
 - **Level 3 · Wall (E)** — a Columns | Wall toggle on the board; same tasks as live tiles; click → detail / take over.
 - **One detail, three shapes:** needs-you → decision view (D) · running → live tile + steps (E) · done → receipt (open in app, undo).
 
+**Prototype v2 changes (2026-12-06, from feedback):**
+- Stack: running & scheduled are hidden behind a **toggle** (off by default) — only what needs me is shown.
+- Stack and board both have a **chat with the orchestrator** input (same as the Alt+Space hotkey).
+- Board and Wall: clicking a task opens a **full view**, not a drawer — large live preview of its terminal/T3 or its browser on desktop 2 with **Take over**, steps, sources (open in app), and a chat box scoped to the task. Decisions/receipts get the same full page.
+- The quick in-stack detail stays for Level 1.
+
 **Decision:** pending prototype review.
 ## 3. Answer surfaces (glance · card · live · in place) — *later*
 ## 4. Commit approvals & receipts — *later*
