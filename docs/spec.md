@@ -103,7 +103,7 @@ type SensorEvent =
 3. **Store** in `events` (raw, expires after 14 days).
 4. **Segment** — consecutive events on the same object (app + title/URL) form a segment; a boundary is emitted on object change, idle, or after a long run.
 
-### 5.3 Now card (cheap model, on each segment boundary or every few minutes while active)
+### 5.3 Now card (ADR 0020: rules first; a cheap API model only for ambiguous segments, never on a timer)
 ```ts
 type NowCard = {
   ts: number
@@ -279,14 +279,15 @@ interface ExternalAgent {
 ## 9. Environments (ADR 0010)
 
 ```ts
-env.acquire(kind: "box-terminal" | "box-browser" | "host-app", opts?) → { id, kind, view }
+env.acquire(kind: "host-terminal" | "box-terminal" | "box-browser" | "host-app", opts?) → { id, kind, view }
 env.exec(id, command, { cwd?, timeoutMs? }) → { stdout, stderr, code }   // box-terminal
 env.browser(id) → CDP endpoint, used through Playwright MCP                // box-browser
 env.view(id) → how I can watch (desktop 2, tmux session name, …)
 env.release(id)
 ```
-- **box-terminal**: `wsl -d alongra-box`, one tmux session per task, working dir = `/mnt/c/Users/<me>/.alongra/work/<task-id>`. Tools pre-installed: python, node, ffmpeg, whisper.cpp, git.
-- **box-browser**: one dedicated Chrome (`--user-data-dir=.alongra\chrome-profile --remote-debugging-port=<p>`), one tab group per task, placed on virtual desktop 2. Driven through Playwright MCP (accessibility snapshots first, screenshots as fallback; re-check the target before acting).
+- **host-terminal** (ADR 0021): PowerShell on the laptop. Read-only commands are free; changes follow trust; delete, install, system settings and push go through the gate.
+- **box-terminal** (optional, installed on first need): `wsl -d alongra-box`, one tmux session per task, working dir = `/mnt/c/Users/<me>/.alongra/work/<task-id>`. Tools pre-installed: python, node, ffmpeg, git.
+- **box-browser**: one dedicated Chrome (`--user-data-dir=.alongra\chrome-profile --remote-debugging-port=<p>`), one tab group per task, on a virtual desktop the agent creates when needed (ADR 0021). Driven through Playwright MCP (accessibility snapshots first, screenshots as fallback; re-check the target before acting).
 - **host-app**: requires the `user-desktop` lock — granted when I'm idle/away, or after I accept "Can I borrow your screen for ~30s?". UI Automation first, pixels as fallback.
 - **Locks**: `user-desktop`, `chrome:<profile>`, `gpu`. Simple FIFO with priority for handoffs over initiative.
 - **Take over**: when I interact with desktop 2's Chrome or attach to the tmux session, the agent pauses input until I hand back.
@@ -323,9 +324,9 @@ Hard-gated tools refuse to run without an approved commit or a trust rule. Brows
 ## 12. Connectors
 | Connector | Read | Write | How |
 |---|---|---|---|
-| Gmail | threads, labels, attachments | drafts (free), send (commit) | Google API via MCP server, OAuth |
-| Calendar | events | create/update (commit unless trusted) | Google API via MCP |
-| Notion | pages, databases | pages/blocks (commit unless trusted) | Official Notion MCP |
+| Gmail | threads, labels, attachments | drafts (free), send / reply / forward (commit) | Google's official Gmail MCP (`gmailmcp.googleapis.com`), OAuth client from "personal mode onboarding" |
+| Calendar | events | create/update/respond (commit unless trusted) | Google's official Calendar MCP (`calendarmcp.googleapis.com`) |
+| Notion | pages, databases | pages/blocks (per-page rule: ask / update and tell / don't touch) | Notion hosted MCP (`mcp.notion.com/mcp`, OAuth + PKCE) |
 | WhatsApp | chats, media | send (commit) | WhatsApp Web in box-browser (ADR 0016) |
 | Files | watched folders | write in `work\` freely; elsewhere commit | local |
 
@@ -340,20 +341,24 @@ Exposed to any external agent (T3 Code, Claude Code, Codex) so they share my con
 - `commit.request(action)`
 - `box.*` — use alongra environments
 
-## 14. Models (ADR 0012)
-`settings.json`:
-```json
-{
-  "models": {
-    "orchestrator": "anthropic/claude-opus-5-5",
-    "nowCard":      "anthropic/claude-haiku-5-5",
-    "agentDefault": "anthropic/claude-sonnet-5-5",
-    "transcription":"local/whisper.cpp"
-  },
-  "providers": { "anthropic": {}, "openai": {}, "gemini": {}, "openrouter": {} }
-}
+## 14. Models (ADR 0012, 0020)
+`settings.toml`:
+```toml
+[brains]                        # connected routes
+claude_code = { kind = "harness", binary = "claude" }       # your Claude plan
+codex       = { kind = "harness", binary = "codex app-server" } # Sign in with ChatGPT
+antigravity = { kind = "harness", binary = "agy" }          # Google AI plan
+openrouter  = { kind = "api" }                               # key in Credential Manager
+
+[models]
+orchestrator = "claude_code:opus"                  # one strong model you choose
+implementers = ["codex:gpt-mini", "openrouter:haiku", "claude_code:sonnet"]  # pool; orchestrator picks per task
+watcher      = "openrouter:haiku"                  # rules first; API only, never a harness
+transcription = "openai:transcribe"                # cloud (ADR 0019)
 ```
-Any role can point at any provider; agents can override in their definition.
+- The orchestrator rates each task (small / normal / hard) and picks an implementer from the pool.
+- A Crew member's definition can pin its own model.
+- Every receipt names the model used.
 
 ## 15. Privacy and safety
 - Never-capture lists: apps, URL patterns, window-title patterns (bank, password manager by default).

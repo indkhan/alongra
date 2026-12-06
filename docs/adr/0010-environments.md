@@ -1,6 +1,6 @@
 # 0010 — Environments
 
-- Status: Accepted
+- Status: Accepted (amended by 0021)
 - Date: 2026-12-06
 
 ## Context

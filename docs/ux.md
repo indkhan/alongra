@@ -505,3 +505,40 @@ Source files: [design/11-onboarding/project/](design/11-onboarding/project/)
   - The free tier is capped, and paid metering starts in April 2027.
 - **Notion's hosted MCP** (`mcp.notion.com/mcp`) uses OAuth with PKCE. The local open-source server is no longer maintained. Some users report frequent re-logins.
 - **WhatsApp:** no official MCP, so it stays as WhatsApp Web in the agents' Chrome.
+
+**Decisions (2026-12-06), after the research:**
+- **Scope for now:** onboarding and setup, §8 Memory, and the small §1 item (handoff bar style). **Voice is out of scope for now.**
+- **Personal app:** you download it and use it yourself, with your own logins. Nobody else logs in through it, the same as T3 Code.
+- **Brains (ADR 0020):**
+  - Claude Code, Codex (Sign in with ChatGPT) and Antigravity, each run through its official binary.
+  - OpenRouter, OpenCode and provider API keys.
+- **Model routing (ADR 0020):**
+  - A strong orchestrator you choose.
+  - An implementer pool, from which the orchestrator picks per task by how hard it is.
+  - A model per Crew member, if you want one.
+  - All of it set in Settings › Models.
+- **Watcher:** as deterministic and low-AI as possible. Rules and events come first, and a cheap API model is called only when they can't decide. It never runs on a subscription.
+- **Google:** the official Gmail and Calendar MCP servers, using the "personal mode" OAuth client.
+- **Notion:** the hosted MCP.
+- **Full laptop access (ADR 0021):** agents may use the laptop's terminal and do anything you'd do, under trust and the gate.
+- **No setup steps for desktop 2 or WSL.** Virtual desktops, the agents' Chrome and WSL are tools an agent creates when a task needs them.
+- **Notion as context and memory:**
+  - During setup, you pick the Notion pages that are your context (projects, money, stats…).
+  - alongra reads them into memory as links, not copies (see §8).
+  - The first time a job touches something that one of those pages tracks, alongra asks once: "Should I keep <page> updated when I do things like this?" The answer becomes a per-page rule: **ask each time**, **update and tell me**, or **don't touch**. You can change it later in Settings › Accounts or by telling it.
+- **WhatsApp ([issue #2](https://github.com/indkhan/alongra/issues/2), wacrawl from OpenClaw):**
+  - wacrawl is MIT-licensed and read-only. It makes a local SQLite archive from the **macOS** WhatsApp Desktop database, with search and encrypted backups.
+  - It can't read Windows' WhatsApp as a source, and it can't send.
+  - Worth borrowing: the idea of a local read-only archive of chats for search and memory, its schema, and its encrypted backups. Sending stays with WhatsApp Web (ADR 0016).
+
+**Proposed (awaiting OK): how agents use tools.** Code execution with MCP ("code mode"), done provider-neutrally:
+- alongra exposes one MCP server with a small, always-loaded core:
+  - `ask`, `commit.request`, `memory.read`/`write`, `task.post`;
+  - plus `tools.search` and `tools.run_code`.
+- Connector tools (Gmail, Calendar, Notion, the WhatsApp archive, files) are generated as a typed code library.
+  - The agent finds what it needs with `tools.search`.
+  - It writes a short script that runs in a local sandbox (Deno or Node with limited permissions), filters the data there, and returns only the result.
+- Outward calls inside a script (send, post, update) don't happen directly. They become pending commits that go through the gate.
+- Scripts that worked are saved as skills, so Crew members reuse them instead of writing new code.
+- This works the same with every brain: harnesses and API models only need the alongra MCP server.
+- Anthropic's managed "programmatic tool calling" is API-only, so it isn't the base.

@@ -1,6 +1,6 @@
 # 0012 — Provider-agnostic models
 
-- Status: Accepted
+- Status: Accepted (amended by 0020)
 - Date: 2026-12-06
 
 ## Decision
