@@ -210,3 +210,27 @@ Scenario: Ride Finder (quiet: bus or car share to Munich, Fri after 18:30) and M
 | **E · The office on desktop 2** | Each Crew member has a desk: a live tile of the screen it drives. Quiet desks are frosted. You go there on purpose |
 
 **Recommendation:** C + D. You reach Crew through faces in the pill (C). Each page is its live result, you talk by changing the work, and lessons are scoped on the spot (D). Rehearsal is a week replay (D). E's live screen stays as the hover peek on the agent wall (section 2).
+
+**Decision (2026-12-06): C, with a simple chat, and creation in the board.**
+- **Reaching Crew (C):**
+  - Faces appear in the pill only on hover. A filled ring brings updates to you; a hollow ring is quiet, with a small count when work waits.
+  - `@name` does the same.
+- **Talking: a plain chat, one per Crew member.**
+  - Click a face and a chat card grows from the pill.
+  - Its header shows the current job and status.
+  - Results arrive as real result cards with "Open in app ↗", not just text.
+  - When a message sounds like a lasting preference, one small line asks: keep "after 18:30" for this trip / all rides / about me.
+  - It is never a list of threads. Earlier jobs show as dividers in the same chat.
+  - "Open in board ↗" opens the same chat full size.
+- **Crew page in the board (section 2, level 2):**
+  - Crew are listed alongside tasks.
+  - Each page holds the chat, its jobs, its instructions, lessons, trust, "Bring updates to me", and Pause / Retire.
+- **Creating a Crew member happens in the board, never in a pill popup.** It is rare and deliberate, so it gets the full window:
+  - **Paths in:** "New Crew member" in the board, or "Handle this next time" on a result (opens the board with that result prefilled as the example).
+  - **The four questions:** what it does · when it starts · what it can look at · when it involves me.
+  - **Rehearsal:** your real last week as moments. Flip any wrong call; the rule rewrites.
+  - **Name & look, then Go live.**
+- **Dropped:**
+  - A (roster window), B (rules form), E (office desktop).
+  - D's "write on the work" as the way to talk. Chat is simpler; D survives only as the rehearsal screen and the lesson line.
+- **Agent wall:** Crew show on the wall like any running work.

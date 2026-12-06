@@ -17,34 +17,21 @@ We are designing the UX one section at a time:
 | 4 | Approvals & receipts | Decided (D + E) |
 | 5 | Asks & problems | Decided (D + E) |
 | 6 | Proactive moments | Decided (B + confident taps, [ADR 0018](adr/0018-offer-timing-coworker.md)) |
-| 7 | Agents & Crew | **Architecture decided ([ADR 0019](adr/0019-crew-model.md)); design pick open** |
+| 7 | Agents & Crew | Decided: C + simple chat + creation in the board ([ADR 0019](adr/0019-crew-model.md), ux.md §7) |
 | 8 | Memory | Not started |
 | 9 | Search & history | Not started |
 | 10 | Settings & privacy | Not started |
 | 11 | Onboarding | Not started |
 | 12 | Voice | Not started |
 
-## Open decision: §7 design
+## Next up
 
-Canvas: https://claude.ai/artifact/QQ2uRctGa8UHGgNpM41Cic. Source: [design/07-crew/project/](design/07-crew/project/).
-
-The options:
-- **A** Roster + chat per bot (market: Grok Bot)
-- **B** Card with rules (market: Dots, Spark)
-- **C** Faces in the pill
-- **D** The work is the conversation (clickable rehearsal)
-- **E** The office on desktop 2
-
-**Recommended: C + D.**
-- **C, reaching Crew:** faces in the pill on hover. A filled ring brings updates; a hollow ring is quiet.
-- **D, each Crew page:** the page is its live result. You talk by writing on the work, and lessons are scoped on the spot. Rehearsal is a replay of your real week.
-- **From E:** keep its live screen as the hover peek on the agent wall.
-
-## After the §7 pick
-
-1. Record the decision in ux.md §7 and commit.
-2. Optionally extend the walkthrough ([design/walkthrough](design/walkthrough/project/)) with a Crew scene.
-3. Start §8 Memory: talk architecture first, then the design canvas (same flow as §7).
+1. Optional: add a Crew scene to the walkthrough ([design/walkthrough](design/walkthrough/project/)). It would show the Ride Finder chat from its face in the pill, and creating a Crew member in the board with rehearsal.
+2. **§8 Memory:**
+   - talk architecture first ([ADR 0013](adr/0013-memory.md); Crew memory vs job facts vs "about me" from ADR 0019);
+   - look at the market and open source;
+   - ask Sol for an independent plan;
+   - then the design canvas.
 
 ## Other pointers
 
@@ -54,4 +41,4 @@ The options:
 
 ## To resume, say
 
-> Continue alongra planning from docs/NEXT.md. For §7 I pick: …
+> Continue alongra planning from docs/NEXT.md.
