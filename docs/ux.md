@@ -295,15 +295,12 @@ Source files: [design/09-search/project/](design/09-search/project/)
 
 **Recommendation:** B for Alt+Space, C for board search, D for receipts, E when Enter widens the search.
 
-**Decision (2026-12-06): Alt+Space is one box with two tabs, Do and Find.**
-- **Do (default, general):** type anything and it does it.
-  - A task ("send Jana my references") is handed off.
-  - A question ("when is my Kestrel interview?") gets a one-line answer with its source.
-  - Matching things from alongra and your apps still show under the box. You can open one, or turn it into a task ("Ride to Munich" + "rebook for Sunday").
-- **Find (choose it when you only want to look something up):** only matches. Nothing is started, and nothing is sent to an agent.
-- **Matches:**
-  - They come from what you said, receipts, commitments, Gmail, Notion, WhatsApp and files.
-  - Each is one line with an app label and one action (B).
-  - When local matches are weak, Enter shows the answer with sources (E).
-- **The board** has the same box, bigger, with job stacks (C) and Why/Undo receipts (D).
+**Decision (2026-12-06, revised): Alt+Space is one box. No tabs.**
+- Type anything. While you type, matches from alongra and your apps show underneath.
+- Enter means "do it":
+  - A task is handed off.
+  - A question gets a one-line answer with its sources.
+- Clicking a match opens it.
+- The Do/Find tabs were dropped as an extra choice nobody needs.
+- Which layout to use (B / C / E) is still open.
 - **No box in the pill itself.**
