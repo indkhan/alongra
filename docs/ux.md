@@ -28,7 +28,12 @@ Common to all: one proposed outcome pre-filled (Enter = hand off), pinned source
 - **Offer delivery: two candidates kept open** — floating offer from the pill (A/B/D) vs. draft shown in place inside the source (C).
 - **New requirement: "view in app".** Any result/draft must be openable in its real application (e.g. the draft in Gmail, the page in Notion) to look at it there.
 
-**Still open:** final handoff bar look · in-place vs floating offer · how "view in app" works · Neon's alternative design.
+**Decision (2026-12-06): Option E.**
+- Free, draggable pill that remembers its spot.
+- Offers show the real result (e.g. the draft text), with **Open in app ↗** as the main action. No overlays painted onto other apps — the real app is the "in place" view.
+- Handoff: the source window is framed (no dimming); a low **Brief Bar** states `source → output · won't send`, with the proposed outcome, openable context chips (↗ on every chip), and alternatives as a single row.
+- View in app: opens the real result in its app; the pill shrinks to a companion strip with links and **Revise**.
+- Validated on the email scenario only — re-check against other use cases (outreach, WhatsApp→T3, new project) as they get designed.
 
 ## 2. Task board & live work — *next*
 ## 3. Answer surfaces (glance · card · live · in place) — *later*
