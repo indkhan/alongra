@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Final look in the app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 2140px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">Final recommended look · in the app</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">The board has the same one box as Alt+Space, at the top, and it replaces the separate chat input and search bar. When the box is empty you see your normal columns. When you type, the columns give way to results grouped by job, with lens chips to narrow them. Enter does it, exactly like Alt+Space. Esc clears the box and brings the columns back.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">1 · Empty box: the normal board, with the Today line</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 30px; top: 24px; right: 30px; bottom: 60px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid #E7E5E4"><span style="font-size: 13px; font-weight: 600; color: #1C1917">alongra board</span><span style="font-size: 12px; color: #57534E">Today: <b style="color: #1C1917">3 finished</b> · <b style="color: #C2410C">1 waiting on you</b> · <b style="color: #1C1917">2 open promises</b></span></div>
+<div style="padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; flex: 1">
+<div style="display: flex; align-items: center; gap: 8px; background: #F5F5F4; border-radius: 10px; padding: 10px 14px"><span style="font-size: 13px; color: #A8A29E; flex: 1">Ask, find or hand off anything…</span><span style="font-size: 11px; color: #A8A29E">Enter does it</span></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; flex: 1">
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="4">
+<div style="background: #FAFAF9; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: {{c.c}}">{{c.k}}</span>
+<sc-for list="{{c.cards}}" as="t" hint-placeholder-count="2">
+<div style="background: #FFFFFF; border: 1px solid #E7E5E4; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #1C1917">{{t}}</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">2 · Typing "kestrel": results grouped by job, lens chips to narrow</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 30px; top: 24px; right: 30px; bottom: 60px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid #E7E5E4"><span style="font-size: 13px; font-weight: 600; color: #1C1917">alongra board</span><span style="font-size: 12px; color: #57534E">Today: <b style="color: #1C1917">3 finished</b> · <b style="color: #C2410C">1 waiting on you</b> · <b style="color: #1C1917">2 open promises</b></span></div>
+<div style="padding: 14px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px; background: #F5F5F4; border-radius: 10px; padding: 10px 14px"><span style="font-size: 13px; color: #1C1917; flex: 1">kestrel<span style="color: #FB923C">|</span></span><span style="font-size: 11px; color: #A8A29E">Enter does it · Esc clears</span></div>
+<div style="display: flex; gap: 6px"><sc-for list="{{lenses}}" as="l" hint-placeholder-count="5"><span style="font-size: 12px; border-radius: 999px; padding: 5px 11px; background: {{l.bg}}; color: {{l.fg}}">{{l.t}}</span></sc-for></div>
+<div style="border: 1px solid #E7E5E4; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600; color: #1C1917">Kestrel interview · Fri 14:30</span><span style="font-size: 12px; color: #57534E">open · prep brief due Thu 18:00</span></div>
+<button style="background: #1C1C1F; color: #F4F4F5; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600">Open brief</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{clues}}" as="c" hint-placeholder-count="4"><span style="display: flex; gap: 6px; align-items: baseline; background: #F5F5F4; border-radius: 8px; padding: 5px 9px; font-size: 12px; color: #1C1917"><span style="font-size: 10px; font-weight: 600; color: #57534E">{{c.k}}</span>{{c.t}}</span></sc-for></div>
+</div>
+<sc-for list="{{loose}}" as="r" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid #F5F5F4"><span style="font-size: 10px; font-weight: 600; color: {{r.c}}; width: 70px">{{r.k}}</span><span style="flex: 1; font-size: 13px; color: #1C1917">{{r.t}}</span><span style="font-size: 11px; color: #57534E">{{r.m}}</span><span style="font-size: 12px; color: #C2410C; width: 120px; text-align: right">{{r.v}}</span></div>
+</sc-for>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">3 · A question + Enter: the answer sits on top, the results stay underneath</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 30px; top: 24px; right: 30px; bottom: 60px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid #E7E5E4"><span style="font-size: 13px; font-weight: 600; color: #1C1917">alongra board</span><span style="font-size: 12px; color: #57534E">Today: <b style="color: #1C1917">3 finished</b> · <b style="color: #C2410C">1 waiting on you</b> · <b style="color: #1C1917">2 open promises</b></span></div>
+<div style="padding: 14px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px; background: #F5F5F4; border-radius: 10px; padding: 10px 14px"><span style="font-size: 13px; color: #1C1917; flex: 1">what did ride finder do this week?</span><span style="font-size: 11px; color: #A8A29E">Esc clears</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; background: #FFF7ED; border-radius: 10px; padding: 12px 14px">
+<span style="font-size: 14px; line-height: 1.55; color: #1C1917">Ride Finder watched 3 sites for your Munich trip, dropped the 18:15 car after you said “after 18:30” <span style="color: #C2410C">[1]</span>, and booked FlixBus 18:40 for €19.99 after your OK on Wed <span style="color: #C2410C">[2]</span>.</span>
+<span style="font-size: 11px; color: #57534E">Searched: alongra (thread, receipts, Ride Finder chat)</span>
+</div>
+<sc-for list="{{cites}}" as="c" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid #F5F5F4"><span style="font-size: 12px; color: #C2410C; width: 24px">{{c.n}}</span><span style="font-size: 10px; font-weight: 600; color: #57534E; width: 110px">{{c.k}}</span><span style="flex: 1; font-size: 13px; color: #1C1917">{{c.t}}</span><span style="font-size: 12px; color: #C2410C">{{c.v}}</span></div>
+</sc-for>
+<span style="font-size: 12px; color: #57534E; margin-top: 4px">Clicking a receipt opens its full view with Why and Undo (D). Clicking a running job opens its live view (section 2).</span>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> One box everywhere, same behaviour</span>
+<span><b style="color: #15803D">+</b> No separate search page</span>
+<span><b style="color: #15803D">+</b> Esc always gets you back to the columns</span>
+<span><b style="color: #B91C1C">−</b> The columns are hidden while you search</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":2140}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+cols: [
+{ k: 'NEEDS YOU', c: '#C2410C', cards: ['Mistral outreach · 8 drafts'] },
+{ k: 'RUNNING', c: '#2563EB', cards: ['Seminar case · transcribing', 'Finding transcript'] },
+{ k: 'SCHEDULED', c: '#57534E', cards: ['Kestrel prep brief · Thu'] },
+{ k: 'DONE', c: '#15803D', cards: ['Moved seminar block', 'Booked FlixBus 18:40'] }
+],
+lenses: [
+{ t: 'All', bg: '#1C1C1F', fg: '#F4F4F5' }, { t: 'Open', bg: '#F5F5F4', fg: '#44403C' }, { t: 'Receipts', bg: '#F5F5F4', fg: '#44403C' }, { t: 'Memory', bg: '#F5F5F4', fg: '#44403C' }, { t: 'Thread & Screen', bg: '#F5F5F4', fg: '#44403C' }
+],
+clues: [
+{ k: 'YOU SAID', t: '“Interviews after 2pm”' },
+{ k: 'DONE', t: 'Moved seminar block to 16:00' },
+{ k: 'GMAIL', t: 'Jana Novak — Interview Friday' },
+{ k: 'NOTION', t: 'Kestrel company notes' }
+],
+loose: [
+{ k: 'SAID', c: '#57534E', t: 'You: “Kestrel pays less but the team is better”', m: 'thread · 28 Nov', v: 'Jump' },
+{ k: 'THEM → YOU', c: '#57534E', t: 'Kestrel: “we’ll get back by Friday”', m: 'maybe · 12 Dec', v: 'Open email ↗' }
+],
+cites: [
+{ n: '[1]', k: 'RIDE FINDER CHAT', t: 'You: “I can only leave after 18:30” · Tue', v: 'Open chat' },
+{ n: '[2]', k: 'RECEIPT', t: 'Booked FlixBus Fri 18:40 · approved Wed 09:12', v: 'Why · Open ticket ↗' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

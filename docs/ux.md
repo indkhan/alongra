@@ -302,5 +302,17 @@ Source files: [design/09-search/project/](design/09-search/project/)
   - A question gets a one-line answer with its sources.
 - Clicking a match opens it.
 - The Do/Find tabs were dropped as an extra choice nobody needs.
-- Which layout to use (B / C / E) is still open.
+- **Look (decided 2026-12-06, board `Final.dc.html`):**
+  - While typing: up to 3 one-line matches (B). Matches from the same job merge into one row (from C). Local and instant, with no cloud call.
+  - Enter on a question: the box grows into one answer with its sources (E).
+  - Enter on a task: the box closes and the pill says it's on it.
+  - A is not used.
 - **No box in the pill itself.**
+
+**Recommended (2026-12-06, board `FinalBoard.dc.html`), awaiting OK: the same box in the app.**
+- The board has the same one box at the top. It replaces both the separate chat input (section 2) and the search bar.
+- **Empty box:** the normal columns, with the Today line.
+- **Typing:** the columns give way to results grouped by job (C), with lens chips: All · Open · Receipts · Memory · Thread & Screen.
+- **Enter:** the same as Alt+Space. A task is handed off. A question gets its answer on top, with the results kept underneath (E).
+- **Clicking a result:** a receipt opens its full view with Why and Undo (D). A running job opens its live view (section 2).
+- **Esc:** clears the box and brings the columns back.
