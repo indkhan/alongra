@@ -558,3 +558,26 @@ Source files: [design/11-onboarding/project/](design/11-onboarding/project/)
 - Scripts that worked are saved as skills, so Crew members reuse them instead of writing new code.
 - This works the same with every brain: harnesses and API models only need the alongra MCP server.
 - Anthropic's managed "programmatic tool calling" is API-only, so it isn't the base.
+
+**Setup wizard (drawn 2026-12-07, awaiting OK).** The canvas now shows the wizard. The earlier pill-based options are in git history.
+1. **Welcome:** start fresh, or restore from a backup.
+2. **Brains:**
+   - Plans are detected on the laptop and connected the best official way. API keys can be added.
+   - One sentence sets who does what: the orchestrator, the implementer pool, and the watcher (rules first, a cheap API model, never your plan).
+3. **Apps:** each one is optional.
+   - Google: alongra creates the personal-mode login in its own browser, and you only sign in.
+   - Notion: all of it is read. alongra asks before changing anything.
+   - WhatsApp: the QR code is shown inline.
+4. **Your laptop:** set up in the background.
+   - Terminal access and the virtual-desktop helper.
+   - WSL (it asks before a restart).
+   - Start with Windows.
+   - Coding agents found.
+   - Backups come later.
+5. **Privacy:** the one sentence and the never-watch chips, then "Turn on watching".
+6. **Done:** the first read runs in the background (30 days of mail, 14 days of calendar, all of Notion). "Close. I'll be in the pill."
+
+After setup:
+- the first real draft appears at its source, from the pill;
+- a "What I learned" page in the app, in plain sentences, where every part can be corrected or forgotten;
+- the first-week map shows where every other part first appears.
