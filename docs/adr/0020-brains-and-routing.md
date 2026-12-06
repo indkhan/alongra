@@ -8,12 +8,16 @@ alongra is a personal app. You download it and use it yourself, and nobody else 
 
 ## Decision
 - **Ways to connect a brain:**
-  - **Subscription harnesses:** alongra runs each provider's official, unmodified binary under your own login, the same way T3 Code does.
-    - Claude Code (`claude` CLI / Agent SDK).
-    - Codex (`codex app-server` with Sign in with ChatGPT).
-    - Antigravity (the official `agy` binary; Google's terms were updated on 1 Dec 2026 to allow harnesses that call agy unmodified).
+  - **Subscriptions:** for each provider, alongra uses **the best official way for our use case**, under your own login.
+    - An SDK, app-server or agent protocol made for embedding comes before a coding CLI. A CLI harness is used only when it is the only option.
+    - We don't copy what coding tools do. For example, T3 Code drives Claude Code because it is a coding tool.
+    - Today's best fits:
+      - Claude: the Claude Agent SDK.
+      - ChatGPT: `codex app-server` with Sign in with ChatGPT.
+      - Google AI: Antigravity's official agent interface. Google's terms were updated on 1 Dec 2026 to allow harnesses that call agy unmodified.
+    - Re-check these when providers ship something better.
   - **APIs:** OpenRouter, provider keys (Anthropic, OpenAI, Gemini), and OpenCode as a harness on API keys.
-  - alongra never extracts or reuses login tokens itself.
+  - alongra never extracts or reuses login tokens outside the official route.
 - **Roles:**
   - **Orchestrator:** one strong model that you choose.
   - **Implementers:** a pool of models you allow. For each task, the orchestrator judges how hard it is and picks a model from the pool. Small tasks go to cheap models.

@@ -7,11 +7,12 @@
 - **Agents may use the laptop's own terminal** (PowerShell) and do anything you could do. Trust and the gate decide what needs your OK:
   - Read-only commands run freely.
   - Changes follow the agent's trust (ask / do-and-tell / do-silently).
-  - Deleting, installing, changing system settings and pushing always go through the gate unless you have trusted that agent for that kind of action.
-- **Agent workspaces are made on demand, not during setup.** A virtual desktop, a separate Chrome profile or a WSL distro is a tool the agent creates when a task needs it. Desktop 2 is no longer a fixed setup step.
-- **WSL (`alongra-box`) is optional.** It is installed the first time a task needs Linux.
+  - Deleting, installing, changing system settings and pushing go through the gate when an agent decides to do them on its own, unless you have trusted that agent for that kind of action.
+  - **When you told it to do it** ("go and install X", "delete those"), your instruction is the approval, and it just does it.
+- **Setup gives access; agents decide when to use it.** During setup, alongra enables WSL and installs its virtual-desktop helper in the background.
+- **Agent workspaces are made on demand.** Agents create as many virtual desktops, Chrome profiles and WSL workspaces as a task needs. There is no single fixed "desktop 2".
 - New env kind: `host-terminal`. The existing kinds stay: `box-terminal` (WSL), `box-browser` (its own Chrome, on a virtual desktop it creates), and `host-app` (borrows your screen with a lock).
 
 ## Consequences
-- Setup gets much shorter: no WSL install and no desktop setup at first run.
+- Setup stays short. WSL and the desktop helper install in the background while you continue.
 - More power means more depends on trust and the gate. Every host command is in the job's steps, and changes get receipts.

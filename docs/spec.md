@@ -285,9 +285,9 @@ env.browser(id) → CDP endpoint, used through Playwright MCP                // 
 env.view(id) → how I can watch (desktop 2, tmux session name, …)
 env.release(id)
 ```
-- **host-terminal** (ADR 0021): PowerShell on the laptop. Read-only commands are free; changes follow trust; delete, install, system settings and push go through the gate.
-- **box-terminal** (optional, installed on first need): `wsl -d alongra-box`, one tmux session per task, working dir = `/mnt/c/Users/<me>/.alongra/work/<task-id>`. Tools pre-installed: python, node, ffmpeg, git.
-- **box-browser**: one dedicated Chrome (`--user-data-dir=.alongra\chrome-profile --remote-debugging-port=<p>`), one tab group per task, on a virtual desktop the agent creates when needed (ADR 0021). Driven through Playwright MCP (accessibility snapshots first, screenshots as fallback; re-check the target before acting).
+- **host-terminal** (ADR 0021): PowerShell on the laptop. Read-only commands are free. Changes follow trust. Delete, install, system settings and push go through the gate when the agent decides on its own; your direct instruction counts as the approval.
+- **box-terminal** (WSL enabled during setup; workspaces created per task): `wsl -d alongra-box`, one tmux session per task, working dir = `/mnt/c/Users/<me>/.alongra/work/<task-id>`. Tools pre-installed: python, node, ffmpeg, git.
+- **box-browser**: one dedicated Chrome (`--user-data-dir=.alongra\chrome-profile --remote-debugging-port=<p>`), one tab group per task, on virtual desktops the agent creates as needed, as many as it needs (ADR 0021). Driven through Playwright MCP (accessibility snapshots first, screenshots as fallback; re-check the target before acting).
 - **host-app**: requires the `user-desktop` lock — granted when I'm idle/away, or after I accept "Can I borrow your screen for ~30s?". UI Automation first, pixels as fallback.
 - **Locks**: `user-desktop`, `chrome:<profile>`, `gpu`. Simple FIFO with priority for handoffs over initiative.
 - **Take over**: when I interact with desktop 2's Chrome or attach to the tmux session, the agent pauses input until I hand back.
@@ -326,7 +326,7 @@ Hard-gated tools refuse to run without an approved commit or a trust rule. Brows
 |---|---|---|---|
 | Gmail | threads, labels, attachments | drafts (free), send / reply / forward (commit) | Google's official Gmail MCP (`gmailmcp.googleapis.com`), OAuth client from "personal mode onboarding" |
 | Calendar | events | create/update/respond (commit unless trusted) | Google's official Calendar MCP (`calendarmcp.googleapis.com`) |
-| Notion | pages, databases | pages/blocks (per-page rule: ask / update and tell / don't touch) | Notion hosted MCP (`mcp.notion.com/mcp`, OAuth + PKCE) |
+| Notion | all pages and databases | pages/blocks (one rule for all of Notion: ask / update and tell / don't touch) | Notion hosted MCP (`mcp.notion.com/mcp`, OAuth + PKCE) |
 | WhatsApp | chats, media | send (commit) | WhatsApp Web in box-browser (ADR 0016) |
 | Files | watched folders | write in `work\` freely; elsewhere commit | local |
 
@@ -345,14 +345,14 @@ Exposed to any external agent (T3 Code, Claude Code, Codex) so they share my con
 `settings.toml`:
 ```toml
 [brains]                        # connected routes
-claude_code = { kind = "harness", binary = "claude" }       # your Claude plan
-codex       = { kind = "harness", binary = "codex app-server" } # Sign in with ChatGPT
-antigravity = { kind = "harness", binary = "agy" }          # Google AI plan
+claude      = { kind = "sdk", via = "claude-agent-sdk" }     # your Claude plan; best official route
+codex       = { kind = "app-server", via = "codex app-server" } # Sign in with ChatGPT
+antigravity = { kind = "agent", via = "agy (official interface)" } # Google AI plan
 openrouter  = { kind = "api" }                               # key in Credential Manager
 
 [models]
-orchestrator = "claude_code:opus"                  # one strong model you choose
-implementers = ["codex:gpt-mini", "openrouter:haiku", "claude_code:sonnet"]  # pool; orchestrator picks per task
+orchestrator = "claude:opus"                  # one strong model you choose
+implementers = ["codex:gpt-mini", "openrouter:haiku", "claude:sonnet"]  # pool; orchestrator picks per task
 watcher      = "openrouter:haiku"                  # rules first; API only, never a harness
 transcription = "openai:transcribe"                # cloud (ADR 0019)
 ```
