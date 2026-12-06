@@ -26,9 +26,9 @@ alongra runs on my Windows laptop all day. It:
 | **Commit** | An irreversible/outbound action (send, post, push, pay, delete, external write). |
 | **Trust** | Per-agent, per-action rule: `ask` · `do-and-tell` · `do-silently`. |
 | **Now card** | Short-lived structured summary of what I'm doing right now. |
-| **Environment** | Where an agent works: `none`, `box-terminal`, `box-browser`, `host-app`. |
+| **Environment** | Where an agent works: `none`, `host-terminal`, `box-terminal`, `box-browser`, `host-app`. |
 | **Crew** | Persistent agents I own, with a standing job. |
-| **Pill** | The single UI surface: offers + command bar. |
+| **Pill** | The draggable surface for offers, answers, asks, approvals and Crew faces. Alt+Space opens the ask and search box. |
 
 ## 3. System overview
 
@@ -55,7 +55,7 @@ Processes:
 - **alongra-ui** — Electron app; connects to the worker. Can crash/restart freely.
 - **alongra-sensor** — child of the worker; restarts on crash.
 - **alongra-box** — WSL2 distro, started on demand.
-- **Agent Chrome** — dedicated Chrome instance, started on demand, lives on virtual desktop 2.
+- **Agent Chrome** — dedicated Chrome profiles run on agent virtual desktops created on demand.
 
 ## 4. Data layout
 
@@ -156,7 +156,7 @@ Offer ─► delivery rule (6.2) ─► pill
 ## 7. Orchestrator
 
 ### 7.1 Inputs
-- My message from the pill/bar (with context chips) or a card reply.
+- My message from the Alt+Space box, the Brief Bar with context chips, the board or a card reply.
 - An accepted offer.
 - Agent messages: `ask`, `deliver`, `commit`.
 - Triggers: schedules, connector events, Crew heartbeats.
@@ -277,21 +277,22 @@ interface ExternalAgent {
   - keeps results and receipts;
   - can move lessons to another Crew member.
 
-## 9. Environments (ADR 0010)
+## 9. Environments (ADR 0010, 0021)
 
 ```ts
 env.acquire(kind: "host-terminal" | "box-terminal" | "box-browser" | "host-app", opts?) → { id, kind, view }
-env.exec(id, command, { cwd?, timeoutMs? }) → { stdout, stderr, code }   // box-terminal
+env.exec(id, command, { cwd?, timeoutMs? }) → { stdout, stderr, code }   // host-terminal or box-terminal
 env.browser(id) → CDP endpoint, used through Playwright MCP                // box-browser
-env.view(id) → how I can watch (desktop 2, tmux session name, …)
+env.view(id) → how I can watch (virtual desktop, tmux session name, …)
 env.release(id)
 ```
-- **host-terminal** (ADR 0021): PowerShell on the laptop. Read-only commands are free. Changes follow trust. Delete, install, system settings and push go through the gate when the agent decides on its own; your direct instruction counts as the approval.
+- **host-terminal** (ADR 0021): PowerShell on the laptop. Read-only commands are free. Changes follow trust. Agent-initiated deletes, installs, system settings changes and pushes follow the gate. A direct instruction counts as approval. If a broad order turns out larger than expected, show the scope and ask once before proceeding.
 - **box-terminal** (WSL enabled during setup; workspaces created per task): `wsl -d alongra-box`, one tmux session per task, working dir = `/mnt/c/Users/<me>/.alongra/work/<task-id>`. Tools pre-installed: python, node, ffmpeg, git.
-- **box-browser**: one dedicated Chrome (`--user-data-dir=.alongra\chrome-profile --remote-debugging-port=<p>`), one tab group per task, on virtual desktops the agent creates as needed, as many as it needs (ADR 0021). Driven through Playwright MCP (accessibility snapshots first, screenshots as fallback; re-check the target before acting).
+- **box-browser**: agents create Chrome profiles and virtual desktops as needed (ADR 0021). Driven through Playwright MCP (accessibility snapshots first, screenshots as fallback; re-check the target before acting).
 - **host-app**: requires the `user-desktop` lock — granted when I'm idle/away, or after I accept "Can I borrow your screen for ~30s?". UI Automation first, pixels as fallback.
+- **Crew workspaces**: a Crew member can keep its own desktop with or without Chrome, or a terminal workspace, across jobs. I can set it up myself or approve the Crew member's request.
 - **Locks**: `user-desktop`, `chrome:<profile>`, `gpu`. Simple FIFO with priority for handoffs over initiative.
-- **Take over**: when I interact with desktop 2's Chrome or attach to the tmux session, the agent pauses input until I hand back.
+- **Take over**: when I interact with the agent's Chrome or attach to its tmux session, the agent pauses input until I hand back.
 
 ## 10. Commit gate, trust, scheduling (ADR 0004, 0005)
 
@@ -333,13 +334,17 @@ Hard-gated tools refuse to run without an approved commit or a trust rule. Brows
 
 Polling/push intervals are settings; new items become connector events → opportunities.
 
-## 13. alongra MCP server
-Exposed to any external agent (T3 Code, Claude Code, Codex) so they share my context:
+## 13. alongra MCP server (ADR 0022)
+One MCP server for all brains and external agents. It shares context and gives the orchestrator a choice between direct calls for single actions and code mode for search, filtering and bulk work.
+
 - `now()` — current Now card
 - `timeline.search(query, range?)`
 - `memory.read(path)`, `memory.search(query)`, `memory.write(path, patch)`
+- `ask` — ask the user a question
 - `task.post(taskId, message)` — report back into alongra
 - `commit.request(action)`
+- `tools.search` — discover connector functions
+- `tools.run_code` — run a script in a local sandbox against the typed connector library. Outward changes become pending commits.
 - `box.*` — use alongra environments
 
 ## 14. Models (ADR 0012, 0020)
@@ -400,7 +405,7 @@ Agent fetches the project file, understands it → starts a T3 thread in the rig
 |---|---|---|
 | **M1 — Sees** | sensor (focus, UIA, idle, hotkey, screenshot/OCR), ingest, redaction, timeline, segments, Now card | Now card correctly describes what I'm doing over a day |
 | **M2 — Hands off** | worker, orchestrator, brains adapter, UI pill + bar with context chips, glance/card answers | UC4 works for questions and simple tasks |
-| **M3 — Does** | agent runtime, environments (WSL box, Chrome on desktop 2), Gmail/Calendar/Notion connectors, T3 adapter | UC2 and UC3 work when I trigger them manually |
+| **M3 — Does** | agent runtime, environments (WSL box, Chrome on agent desktops), Gmail/Calendar/Notion connectors, T3 adapter | UC2 and UC3 work when I trigger them manually |
 | **M4 — Safe** | commit gate, trust in agent definitions, scheduled commits, receipts, undo, memory files + distillation | UC1 works end to end |
 | **M5 — Proactive** | opportunities, prefetch, draft-by-cost, return-to-source delivery, response learning | UC5 works; offers feel welcome most of the time over a week |
 | **M6 — Crew** | persistent agents, "Keep doing this", heartbeats, WhatsApp Web | A Crew agent runs a standing job for a week |
@@ -415,15 +420,14 @@ After each milestone: use it for real for a few days before moving on.
 | Playwright MCP | Apache-2.0 | Browser control via CDP, accessibility snapshots |
 | Microsoft Hybrid Computer Use | MIT | UIA first, pixels fallback, re-check target before acting |
 | Coco | Apache-2.0 | Observer + feedback loop for interruption timing |
-| whisper.cpp | MIT | Local transcription |
 | Screenpipe | Source-available (current) | Ideas only |
 
 Verify each license at the commit we borrow from.
 
 ## 20. Risks and open questions
-- **Virtual desktops**: the public Windows API can only move windows owned by the calling process and can't create desktops; may need an undocumented-API helper or a one-time manual setup of desktop 2.
+- **Virtual desktops**: validate that the setup helper can create desktops on demand and move agent windows to them.
 - **WhatsApp Web** UI changes; agents must adapt rather than rely on fixed selectors.
 - **Laptop asleep** = agents stop. Future: an always-on host for Crew heartbeats.
 - **Google OAuth** setup for personal use (consent screen in testing mode).
 - **Subscription CLIs** terms for automated use.
-- **UX** — pill, bar, cards, board, live views, answer surfaces: next document.
+- **UX** — remaining design work is listed in the [project status](../README.md#status).

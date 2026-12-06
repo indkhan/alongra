@@ -35,6 +35,8 @@ Common to all: one proposed outcome pre-filled (Enter = hand off), pinned source
 - View in app: opens the real result in its app; the pill shrinks to a companion strip with links and **Revise**.
 - Validated on the email scenario only — re-check against other use cases (outreach, WhatsApp→T3, new project) as they get designed.
 
+**Next design item (2026-12-07): finish the Brief Bar.** Start from the [Option E mockup](design/01-pill-handoff/project/Neon.dc.html). Settle the bar's layout and its relationship to the [Alt+Space ask and search box](#9-search--history). Then return to [Memory](#8-memory).
+
 ## 2. Task board & live work
 
 Canvas: https://claude.ai/artifact/7MK5RJn648hZpYgftSVi5K
@@ -246,7 +248,7 @@ How it was made:
 
 Core (agreed): one thread kept word for word, a commitment register, one knowledge table with time stamps, links to apps instead of copies, a fresh fixed-size context each turn, tagged decision cards for recall, a privacy gateway with a local event router, and correct-once / Forget that reaches everywhere.
 
-**Status (2026-12-06): parked.** The architecture is agreed, but the 11 picks are still open. We'll return to this from the HTML brief. Until then, later sections assume the recommended options.
+**Status (2026-12-07): resume after the Brief Bar.** The architecture is agreed. All 11 picks are open in the HTML brief. Later sections use its recommendations as provisional defaults.
 
 ## 9. Search & history
 
@@ -421,6 +423,8 @@ All three:
 
 ## 11. Onboarding
 
+**Status (2026-12-07): approved.** The [six-step setup wizard and first results](#approved-setup-wizard) are the current design. The earlier options below record how it evolved.
+
 Plans: GPT-6.2 Sol and Gemini 4 Neon, each independent and each given the whole picture from §1–10. Market references:
 - **Superhuman:** a 1:1 coaching session, later turned into self-serve setup inside the app.
 - **Appcues:** a value-first start; an empty "ask me anything" box leaves people stuck.
@@ -466,14 +470,8 @@ Source files: [design/11-onboarding/project/](design/11-onboarding/project/)
   - Overdue sends wait until you've looked at the board.
 - **Left out:** a questionnaire, a tour, coach marks, sample tasks, a setup checklist or progress bar, daily tips, and creating Crew on day 1.
 
-**Picks open:**
-1. Watching on from minute 3 (Neon, recommended), or off until the first receipt (Sol).
-2. Google up front but skippable (recommended), or only when a job needs it.
-3. A first read of 30 days of mail and 14 days of calendar (recommended), or nothing until you work.
-
 **Big-picture checks found while planning:**
 - **Google OAuth in testing mode** gives refresh tokens that expire after 7 days, so Gmail and Calendar would need reconnecting every week. The likely fix is to publish the personal OAuth app as "In production" without verification. You see the "unverified app" screen once, and only your account uses it. Verify this before building.
-- **spec §14** still lists `transcription: local/whisper.cpp`, but ADR 0019 says no local models. Transcription should move to a cloud model.
 
 **Feedback (2026-12-06): onboarding is mostly about setup, not looks.**
 - Onboarding happens in the app as a wizard, not in the pill. It takes 5–10 minutes, then alongra keeps setting things up in the background and shows what it found.
@@ -559,7 +557,10 @@ Source files: [design/11-onboarding/project/](design/11-onboarding/project/)
 - This works the same with every brain: harnesses and API models only need the alongra MCP server.
 - Anthropic's managed "programmatic tool calling" is API-only, so it isn't the base.
 
-**Decision (2026-12-07): the setup wizard below.** The canvas now shows the wizard. The earlier pill-based options are in git history.
+### Approved setup wizard
+
+The canvas shows the wizard. The earlier pill-based boards are in git history.
+
 1. **Welcome:** start fresh, or restore from a backup.
 2. **Brains:**
    - Plans are detected on the laptop and connected the best official way. API keys can be added.
