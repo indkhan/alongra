@@ -107,7 +107,11 @@ Scenario: Mistral outreach — 8 emails ready (2 addresses guessed), I said "sen
 
 **Recommendation:** D for approving, E's timeline as the receipts / scheduled view on the board. Every commit states whether and until when it can be undone. Not A.
 
-**Decision:** pending.
+**Decision (2026-12-06): D + E (as recommended).**
+- Approving happens on a **gate card** in the pill / Needs you: one sentence stating what, to whom, when and whether it can be undone; real content one click away (Open in app ↗); hold-to-confirm for irreversible commits, one click for reversible ones.
+- Trust chips on the card (*ask me · just tell me · don't tell me*) change that agent's trust for this kind of commit.
+- Receipts come back to the pill; the board gets a **commit timeline** (left of now = receipts with undo windows, right = scheduled).
+- Every commit and receipt states if and until when it can be undone.
 
 
 ## 5. Asks & problems mid-task
@@ -127,7 +131,10 @@ Two states per option: **Ask** ("Find interview transcript" found two candidate 
 
 **Recommendation:** D for asks and problems; E for anything that needs your hands (logins, 2FA, captchas, payments). Defaults only for low-stakes choices — commits still go through the gate (section 4).
 
-**Decision:** pending.
+**Decision (2026-12-06): D + E (as recommended).**
+- Asks are choice cards in the pill with previews, a stated default and deadline ("I'll use X at 16:40"); work that doesn't depend on the answer continues. Defaults only for low-stakes choices — commits still go through the gate.
+- Problems state what happened · what I tried · what I need, with one-click fixes.
+- Anything needing my hands (login, 2FA, captcha, payment) uses **hand me the wheel**: the agent's real window comes to me framed at the exact spot; I act, then hand it back. Credentials never pass through alongra; sessions stay in the agent's Chrome profile.
 
 ## 6. Proactive moments & missed tray — *later*
 ## 7. Agents & Crew (definition, trust, longer conversations) — *later*
