@@ -246,4 +246,8 @@ How it was made:
 
 Core (agreed): one thread kept word for word, a commitment register, one knowledge table with time stamps, links to apps instead of copies, a fresh fixed-size context each turn, tagged decision cards for recall, a privacy gateway with a local event router, and correct-once / Forget that reaches everywhere.
 
-Decision: *pending, picks for decisions 1–11*.
+**Status (2026-12-06): parked.** The architecture is agreed, but the 11 picks are still open. We'll return to this from the HTML brief. Until then, later sections assume the recommended options.
+
+## 9. Search & history
+
+*In progress: architecture talk first.*
