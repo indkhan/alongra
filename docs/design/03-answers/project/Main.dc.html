@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option A — Chat panel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font-family:Inter,sans-serif}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">A · Chat panel</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">Market (Copilot sidebar, ChatGPT desktop, Claude app): every question opens a docked chat panel. Familiar and easy to follow up — but every answer is a bubble, rich answers get cramped, and the panel slowly becomes the chat list we want to remove.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Quick · “When is my seminar with Lena?”</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 28px; top: 24px; width: 640px; height: 490px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 36px; flex-shrink: 0; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Mail — Inbox</div>
+<div style="flex: 1; display: flex; min-height: 0">
+<div style="width: 210px; border-right: 1px solid #E7E5E4; display: flex; flex-direction: column">
+<sc-for list="{{mails}}" as="m" hint-placeholder-count="4"><div style="padding: 10px 12px; border-bottom: 1px solid #F0EFED; background: {{m.bg}}; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; color: #1C1917">{{m.from}}</span><span style="font-size: 11px; color: #57534E">{{m.subject}}</span></div></sc-for>
+</div>
+<div style="flex: 1; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 16px; font-weight: 600; color: #1C1917">Your internship offer — Fjord Robotics</span>
+<span style="font-size: 11px; color: #78716C">Fjord Robotics HR · Dec 4</span>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #292524">We're happy to offer you the robotics internship in Oslo, starting February 15 for six months, with a monthly stipend of NOK 28,000. Please let us know by Thursday, December 10.</p>
+</div>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 0; top: 0; bottom: 44px; width: 340px; background: #1C1C1F; display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,0.2)">
+<div style="height: 48px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 1px solid #2E2E33">
+<span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span>
+<span style="font-size: 13px; font-weight: 600; color: #F4F4F5">alongra</span>
+<span style="margin-left: auto; font-size: 11px; color: #A1A1AA">History · New chat +</span>
+</div>
+<div style="flex: 1; padding: 16px 14px; display: flex; flex-direction: column; gap: 12px">
+<span style="align-self: flex-end; max-width: 230px; background: #2E2E33; color: #F4F4F5; border-radius: 14px 14px 4px 14px; padding: 8px 12px; font-size: 13px">When is my seminar with Lena?</span>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #E4E4E7">Your seminar with Lena is on <b>Friday, Dec 11, 14:00–15:30</b> in Room B2.14. It was moved from Thursday — Lena emailed about it yesterday.</p>
+<span style="font-size: 11px; color: #A1A1AA">Source: Calendar · Lena's email</span>
+</div>
+<div style="margin: 12px; background: #26262A; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #A1A1AA">Message alongra…</div>
+</div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Rich · “Compare the 3 internship offers in my inbox”</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 28px; top: 24px; width: 640px; height: 490px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 36px; flex-shrink: 0; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Mail — Inbox</div>
+<div style="flex: 1; display: flex; min-height: 0">
+<div style="width: 210px; border-right: 1px solid #E7E5E4; display: flex; flex-direction: column">
+<sc-for list="{{mails}}" as="m" hint-placeholder-count="4"><div style="padding: 10px 12px; border-bottom: 1px solid #F0EFED; background: {{m.bg}}; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; color: #1C1917">{{m.from}}</span><span style="font-size: 11px; color: #57534E">{{m.subject}}</span></div></sc-for>
+</div>
+<div style="flex: 1; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 16px; font-weight: 600; color: #1C1917">Your internship offer — Fjord Robotics</span>
+<span style="font-size: 11px; color: #78716C">Fjord Robotics HR · Dec 4</span>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #292524">We're happy to offer you the robotics internship in Oslo, starting February 15 for six months, with a monthly stipend of NOK 28,000. Please let us know by Thursday, December 10.</p>
+</div>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 0; top: 0; bottom: 44px; width: 340px; background: #1C1C1F; display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,0.2)">
+<div style="height: 48px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 1px solid #2E2E33">
+<span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span>
+<span style="font-size: 13px; font-weight: 600; color: #F4F4F5">alongra</span>
+<span style="margin-left: auto; font-size: 11px; color: #A1A1AA">History · New chat +</span>
+</div>
+<div style="flex: 1; min-height: 0; overflow: hidden; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="align-self: flex-end; max-width: 240px; background: #2E2E33; color: #F4F4F5; border-radius: 14px 14px 4px 14px; padding: 8px 12px; font-size: 13px">Compare the 3 internship offers in my inbox</span>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #E4E4E7">Here's a comparison of your three offers:</p>
+<div style="display: grid; grid-template-columns: 62px 58px 52px 34px 1fr; font-size: 10px; color: #D4D4D8; border: 1px solid #3F3F46; border-radius: 6px; overflow: hidden">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="20"><span style="padding: 5px 4px; border-bottom: 1px solid #2E2E33; font-weight: {{c.w}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.t}}</span></sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #E4E4E7"><b>Northwind</b> pays most and fits your thesis. <b>Fjord</b>'s deadline is Thursday. Kestrel is shortest and hybrid. Would you like me to draft a reply to Fjord, or save this comparison to Notion?</p>
+</div>
+<div style="margin: 12px; background: #26262A; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #A1A1AA">Message alongra…</div>
+</div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Familiar; follow-ups are natural</span>
+<span><b style="color: #B91C1C">−</b> Table squeezed into 340px</span>
+<span><b style="color: #B91C1C">−</b> Actions are prose (“would you like me to…”)</span>
+<span><b style="color: #B91C1C">−</b> Grows into a chat history</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+const head = ['Company', 'Role', 'Pay/mo', 'Mo.', 'Start'];
+const rows = [
+['Northwind', 'Research', '€2,400', '6', 'Mar 2'],
+['Kestrel AI', 'ML eng.', '€2,100', '4', 'Apr 1'],
+['Fjord', 'Robotics', '~€2,350', '6', 'Feb 15']
+];
+const cells = [];
+head.forEach((t) => cells.push({ t, w: 600 }));
+rows.forEach((r) => r.forEach((t) => cells.push({ t, w: 400 })));
+return {
+mails: [
+{ from: 'Fjord Robotics', subject: 'Your internship offer', bg: '#FFF7ED' },
+{ from: 'Kestrel AI', subject: 'Offer: ML engineering intern', bg: '#FFFFFF' },
+{ from: 'Northwind Labs', subject: 'Research internship offer', bg: '#FFFFFF' },
+{ from: 'Lena', subject: 'Seminar moved to Friday', bg: '#FFFFFF' }
+],
+cells
+};
+}
+}
+</script>
+</body>
+</html>

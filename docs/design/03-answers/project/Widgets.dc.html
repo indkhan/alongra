@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option E — Live widgets</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font-family:Inter,sans-serif}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">E · Live widgets</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">New: the answer isn't text, it's a small tool built for the question — a calendar slice you can act on, a comparison you can re-weight. You answer your own follow-ups by touching it instead of typing. Click “What matters” below.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Quick · “When is my seminar with Lena?” → a slice of your week</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 28px; top: 24px; width: 984px; height: 490px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 36px; flex-shrink: 0; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Mail — Inbox</div>
+<div style="flex: 1; display: flex; min-height: 0">
+<div style="width: 240px; border-right: 1px solid #E7E5E4; display: flex; flex-direction: column">
+<sc-for list="{{mails}}" as="m" hint-placeholder-count="4"><div style="padding: 10px 12px; border-bottom: 1px solid #F0EFED; background: {{m.bg}}; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; color: #1C1917">{{m.from}}</span><span style="font-size: 11px; color: #57534E">{{m.subject}}</span></div></sc-for>
+</div>
+<div style="flex: 1"></div>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; width: 520px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; color: #A1A1AA">When is my seminar with Lena?</span>
+<div style="display: grid; grid-template-columns: 44px repeat(3, minmax(0, 1fr)); gap: 4px; font-size: 11px">
+<span></span><span style="color: #A1A1AA; text-align: center">Thu 10</span><span style="color: #FDBA74; text-align: center; font-weight: 600">Fri 11</span><span style="color: #A1A1AA; text-align: center">Sat 12</span>
+<span style="color: #71717A">13:00</span><span style="background: #2E2E33; border-radius: 5px; padding: 6px; color: #D4D4D8">Lunch w/ Ali</span><span style="background: #232327; border-radius: 5px"></span><span style="background: #232327; border-radius: 5px"></span>
+<span style="color: #71717A">14:00</span><span style="border: 1px dashed #52525B; border-radius: 5px; padding: 6px; color: #71717A; text-decoration: line-through">Seminar (old)</span><span style="background: #FB923C; border-radius: 5px; padding: 6px; color: #1C1C1F; font-weight: 600">Seminar · B2.14<br>14:00–15:30</span><span style="background: #232327; border-radius: 5px"></span>
+<span style="color: #71717A">15:30</span><span style="background: #232327; border-radius: 5px"></span><span style="background: #3B2A1A; border-radius: 5px; padding: 6px; color: #FDBA74">Clash: 16:00 Kestrel call, 30 min after</span><span style="background: #232327; border-radius: 5px"></span>
+</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 12px">Add 20 min travel</button>
+<button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 12px">Move Kestrel call</button>
+<button style="background: #2E2E33; color: #FDBA74; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 12px">Open in Calendar ↗</button>
+</div>
+</div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Rich · “Compare the 3 internship offers in my inbox” → a comparison you can re-weight</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 28px; top: 24px; width: 984px; height: 490px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); opacity: 0.8"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; width: 720px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 12px; color: #A1A1AA">Compare the 3 internship offers in my inbox</span>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 12px; font-weight: 600; color: #E4E4E7">What matters</span>
+<sc-for list="{{weights}}" as="w" hint-placeholder-count="4"><button onClick="{{w.toggle}}" style="background: {{w.bg}}; color: {{w.fg}}; border: 0; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600">{{w.label}}</button></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{ranked}}" as="o" hint-placeholder-count="3">
+<div style="background: #26262A; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; border: {{o.border}}">
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 11px; font-weight: 700; color: #1C1C1F; background: {{o.rankBg}}; border-radius: 999px; padding: 2px 8px">#{{o.rank}}</span><span style="font-size: 14px; font-weight: 600; color: #F4F4F5">{{o.name}}</span></div>
+<span style="font-size: 12px; color: #A1A1AA">{{o.role}}</span>
+<sc-for list="{{o.bars}}" as="b" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: #A1A1AA"><span style="width: 58px">{{b.label}}</span><div style="flex: 1; height: 6px; border-radius: 3px; background: #3F3F46"><div style="height: 6px; border-radius: 3px; width: {{b.pct}}; background: {{b.color}}"></div></div><span style="width: 52px; text-align: right; color: #D4D4D8">{{b.val}}</span></div>
+</sc-for>
+<span style="font-size: 11px; color: {{o.noteFg}}">{{o.note}}</span>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; color: #E4E4E7">{{verdict}}</p>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 600">Draft reply to Fjord</button>
+<button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 7px 11px; font-size: 12px">Save to Notion</button>
+<button style="background: #2E2E33; color: #FDBA74; border: 0; border-radius: 8px; padding: 7px 11px; font-size: 12px">Open the 3 emails ↗</button>
+</div>
+</div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Follow-ups by touch, not typing</span>
+<span><b style="color: #15803D">+</b> Spots things you didn't ask (the 16:00 clash)</span>
+<span><b style="color: #B91C1C">−</b> Needs a widget per kind of question</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+const on = this.state.on || { pay: true, thesis: true, soon: false, length: false };
+const defs = [
+{ k: 'pay', label: 'Pay' },
+{ k: 'thesis', label: 'Thesis fit' },
+{ k: 'soon', label: 'Starts soon' },
+{ k: 'length', label: 'Shorter' }
+];
+const weights = defs.map((d) => ({
+label: d.label,
+bg: on[d.k] ? '#FB923C' : '#2E2E33',
+fg: on[d.k] ? '#1C1C1F' : '#D4D4D8',
+toggle: () => this.setState({ on: { ...on, [d.k]: !on[d.k] } })
+}));
+const offers = [
+{ name: 'Northwind Labs', role: 'Research · Munich · 6 mo', s: { pay: 1, thesis: 1, soon: 0.3, length: 0.3 }, v: { pay: '€2,400', thesis: 'strong', soon: 'Mar 2', length: '6 mo' }, note: 'Reply by: no deadline', noteFg: '#A1A1AA' },
+{ name: 'Kestrel AI', role: 'ML eng · Berlin hybrid · 4 mo', s: { pay: 0.6, thesis: 0.5, soon: 0, length: 1 }, v: { pay: '€2,100', thesis: 'some', soon: 'Apr 1', length: '4 mo' }, note: 'Reply by: no deadline', noteFg: '#A1A1AA' },
+{ name: 'Fjord Robotics', role: 'Robotics · Oslo · 6 mo', s: { pay: 0.85, thesis: 0.6, soon: 1, length: 0.3 }, v: { pay: '~€2,350', thesis: 'some', soon: 'Feb 15', length: '6 mo' }, note: 'Reply by Thu Dec 10', noteFg: '#FDBA74' }
+];
+const labels = { pay: 'Pay', thesis: 'Thesis', soon: 'Start', length: 'Length' };
+const active = defs.filter((d) => on[d.k]).map((d) => d.k);
+const keys = active.length ? active : ['pay'];
+const scored = offers.map((o) => ({ ...o, score: keys.reduce((a, k) => a + o.s[k], 0) })).sort((a, b) => b.score - a.score);
+const ranked = scored.map((o, i) => ({
+...o,
+rank: i + 1,
+rankBg: i === 0 ? '#FB923C' : '#A1A1AA',
+border: i === 0 ? '1px solid #FB923C' : '1px solid #2E2E33',
+bars: defs.map((d) => ({ label: labels[d.k], val: o.v[d.k], pct: Math.round(o.s[d.k] * 100) + '%', color: on[d.k] ? '#FB923C' : '#71717A' }))
+}));
+const top = ranked[0].name;
+return {
+weights,
+ranked,
+verdict: top + ' comes out on top for what you picked. Fjord’s deadline is Thursday either way.',
+mails: [
+{ from: 'Fjord Robotics', subject: 'Your internship offer', bg: '#FFFFFF' },
+{ from: 'Kestrel AI', subject: 'Offer: ML engineering intern', bg: '#FFFFFF' },
+{ from: 'Northwind Labs', subject: 'Research internship offer', bg: '#FFFFFF' },
+{ from: 'Lena', subject: 'Seminar moved to Friday', bg: '#FFF7ED' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

@@ -66,6 +66,25 @@ Shared scenario: 2 tasks need me (Mistral outreach — 8 drafts; Aurora CMS — 
 - The quick in-stack detail stays for Level 1.
 
 **Decision (2026-12-06): accepted — prototype v2 (`Flow.dc.html`) is the design.** Running tasks open the full view by default, with "Go to desktop 2 ↗" to jump to the real window.
-## 3. Answer surfaces (glance · card · live · in place) — *later*
+
+## 3. Answers
+
+Canvas: https://claude.ai/artifact/QJSBwz1RJV1z76FVeJUuAv
+Source files: [design/03-answers/project/](design/03-answers/project/)
+
+How alongra answers when I ask something (not a task). Two scenarios per option: **quick** ("When is my seminar with Lena?") and **rich** ("Compare the 3 internship offers in my inbox").
+
+| Option | Kind | Idea |
+|---|---|---|
+| **A · Chat panel** | Market (Copilot sidebar, ChatGPT desktop, Claude app) | Docked chat panel with bubbles; rich answers cramped; grows into a chat history |
+| **B · Spotlight answer** | Market (Raycast AI, Perplexity, Spotlight + Apple Intelligence) | Answer drops under a centred command bar; rich answers stretch it into a big card; gone on Esc |
+| **C · Generated page** | Market (ChatGPT canvas, Claude artifacts, Perplexity Pages) | Every answer is a document window you can keep and save to Notion |
+| **D · Elastic pill** | New (clickable) | Answer grows out of the pill only as big as needed: glance → card → full view (same page as the board) → in app; follow-ups can become tasks |
+| **E · Live widgets** | New (clickable) | Answer is a small tool for the question: a slice of the week with actions, a comparison you re-weight by tapping "what matters" |
+
+**Recommendation:** D as the frame, E-style widgets inside cards when structure helps, C's page as the full view. Not A — a chat panel is the chatbot we're replacing.
+
+**Decision:** pending.
+
 ## 4. Commit approvals & receipts — *later*
 ## 5. Agents & Crew (definition, trust) — *later*

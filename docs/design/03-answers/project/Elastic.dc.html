@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option D — Elastic pill</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font-family:Inter,sans-serif}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 13px">
+<div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">D · Elastic pill</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">New: there is no answer window. You ask the pill (Alt+Space or click), and the answer grows out of the pill only as big as it needs to be. Every answer has one next step bigger, so nothing is a dead end — and no chat history piles up.</p>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #44403C">
+<span style="background: #1C1C1F; color: #F4F4F5; border-radius: 999px; padding: 5px 11px">Glance · one line, fades</span><span>→</span>
+<span style="background: #1C1C1F; color: #F4F4F5; border-radius: 999px; padding: 5px 11px">Card · structure + actions</span><span>→</span>
+<span style="background: #1C1C1F; color: #F4F4F5; border-radius: 999px; padding: 5px 11px">Full view · same page as the board</span><span>→</span>
+<span style="background: #1C1C1F; color: #FDBA74; border-radius: 999px; padding: 5px 11px">In app ↗</span>
+</div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Quick · “When is my seminar with Lena?” → Glance</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 28px; top: 24px; width: 984px; height: 490px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 36px; flex-shrink: 0; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Mail — Inbox</div>
+<div style="flex: 1; display: flex; min-height: 0">
+<div style="width: 240px; border-right: 1px solid #E7E5E4; display: flex; flex-direction: column">
+<sc-for list="{{mails}}" as="m" hint-placeholder-count="4"><div style="padding: 10px 12px; border-bottom: 1px solid #F0EFED; background: {{m.bg}}; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; color: #1C1917">{{m.from}}</span><span style="font-size: 11px; color: #57534E">{{m.subject}}</span></div></sc-for>
+</div>
+<div style="flex: 1; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 16px; font-weight: 600; color: #1C1917">Your internship offer — Fjord Robotics</span>
+<span style="font-size: 11px; color: #78716C">Fjord Robotics HR · Dec 4</span>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #292524; max-width: 560px">We're happy to offer you the robotics internship in Oslo, starting February 15 for six months, with a monthly stipend of NOK 28,000. Please let us know by Thursday, December 10.</p>
+</div>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; width: 470px; background: #1C1C1F; border-radius: 16px; box-shadow: 0 18px 44px rgba(0,0,0,0.35); overflow: hidden">
+<div style="padding: 10px 14px 0; font-size: 12px; color: #A1A1AA">When is my seminar with Lena?</div>
+<div style="padding: 8px 14px 12px; display: flex; align-items: center; gap: 10px">
+<span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C; flex-shrink: 0"></span>
+<span style="font-size: 14px; color: #F4F4F5"><b>Fri 14:00–15:30</b> · B2.14 — moved from Thu</span>
+<span style="margin-left: auto; font-size: 12px; color: #FDBA74">Calendar ↗</span>
+</div>
+<div style="height: 3px; background: #2E2E33"><div style="width: 62%; height: 3px; background: #FB923C"></div></div>
+</div>
+<div style="position: absolute; right: 22px; bottom: 148px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 12px; color: #44403C"><span style="background: #FFFFFF; border-radius: 6px; padding: 4px 8px">Fades in 8 s · hover keeps it · Tab asks more</span></div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Rich · “Compare the 3 internship offers in my inbox” → Card (click Open full view)</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 28px; top: 24px; width: 984px; height: 490px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 36px; flex-shrink: 0; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Mail — Inbox</div>
+<div style="flex: 1; display: flex; min-height: 0">
+<div style="width: 240px; border-right: 1px solid #E7E5E4; display: flex; flex-direction: column">
+<sc-for list="{{mails}}" as="m" hint-placeholder-count="4"><div style="padding: 10px 12px; border-bottom: 1px solid #F0EFED; background: {{m.bg}}; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; color: #1C1917">{{m.from}}</span><span style="font-size: 11px; color: #57534E">{{m.subject}}</span></div></sc-for>
+</div>
+<div style="flex: 1"></div>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+
+<sc-if value="{{isCard}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; right: 22px; bottom: 56px; width: 500px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 12px 16px 0; display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; color: #A1A1AA">Compare the 3 internship offers in my inbox</span><span style="margin-left: auto; font-size: 11px; color: #71717A">3 emails</span></div>
+<p style="margin: 0; padding: 8px 16px 10px; font-size: 14px; line-height: 1.5; color: #F4F4F5">Northwind pays most and fits your thesis; <span style="color: #FDBA74">Fjord's deadline is Thursday.</span></p>
+<div style="padding: 0 12px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{offers}}" as="o" hint-placeholder-count="3">
+<div style="background: #26262A; border-radius: 10px; padding: 9px 12px; display: flex; align-items: center; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 1px; width: 150px"><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">{{o.name}}</span><span style="font-size: 11px; color: #A1A1AA">{{o.role}}</span></div>
+<span style="font-size: 13px; color: #E4E4E7; width: 64px">{{o.pay}}</span>
+<span style="font-size: 12px; color: #A1A1AA; flex: 1">{{o.when}}</span>
+<span style="font-size: 11px; color: {{o.tagFg}}">{{o.tag}}</span>
+</div>
+</sc-for>
+</div>
+<div style="padding: 12px 12px 0; display: flex; gap: 6px; flex-wrap: wrap">
+<button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 600">Draft reply to Fjord</button>
+<button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 7px 11px; font-size: 12px">Save to Notion</button>
+<button onClick="{{openFull}}" style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 7px 11px; font-size: 12px">Open full view ⤢</button>
+</div>
+<div style="margin: 12px; background: #26262A; border-radius: 10px; padding: 9px 12px; display: flex; font-size: 12px; color: #A1A1AA"><span>Ask more… or “keep an eye on Fjord's deadline”</span><span style="margin-left: auto; color: #71717A">→ becomes a task</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isFull}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; right: 0; bottom: 44px; background: #141416; display: flex; flex-direction: column">
+<div style="height: 46px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 18px; border-bottom: 1px solid #26262A">
+<button onClick="{{backCard}}" style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 7px; padding: 5px 10px; font-size: 12px">← Card</button>
+<span style="font-size: 14px; font-weight: 600; color: #F4F4F5">Internship offers — comparison</span>
+<span style="font-size: 11px; color: #A1A1AA">answer · not a task yet</span>
+<span style="margin-left: auto; font-size: 12px; color: #FDBA74">Save to Notion ↗</span>
+</div>
+<div style="flex: 1; min-height: 0; display: flex; gap: 18px; padding: 18px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 15px; color: #F4F4F5">Northwind pays most and fits your thesis; Fjord's deadline is Thursday.</p>
+<div style="display: grid; grid-template-columns: 1.3fr 1.4fr 0.9fr 0.7fr 0.8fr 1fr; background: #1C1C1F; border-radius: 10px; overflow: hidden">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="24"><span style="padding: 9px 10px; font-size: 12px; color: {{c.fg}}; font-weight: {{c.w}}; border-bottom: 1px solid #2A2A2F">{{c.t}}</span></sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #D4D4D8">Northwind: highest stipend, six months, research team close to your thesis area. Kestrel: shortest and hybrid, starts latest. Fjord: decide by Thu Dec 10 — or ask for an extension.</p>
+<div style="margin-top: auto; background: #1C1C1F; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #A1A1AA">Ask about this answer…</div>
+</div>
+<div style="width: 250px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 600; color: #A1A1AA">Sources</span>
+<sc-for list="{{sources}}" as="s" hint-placeholder-count="3"><span style="background: #1C1C1F; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #E4E4E7">{{s}} <span style="color: #FDBA74">↗</span></span></sc-for>
+<span style="font-size: 12px; font-weight: 600; color: #A1A1AA; margin-top: 8px">Next</span>
+<button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 8px 11px; font-size: 12px; font-weight: 600; text-align: left">Draft reply to Fjord</button>
+<button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 8px 11px; font-size: 12px; text-align: left">Ask Fjord for an extension</button>
+<button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 8px 11px; font-size: 12px; text-align: left">Remind me Wed 18:00</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> One surface, sized to the answer</span>
+<span><b style="color: #15803D">+</b> Same full view as the board</span>
+<span><b style="color: #15803D">+</b> No chat list; follow-ups become tasks</span>
+<span><b style="color: #B91C1C">−</b> Long back-and-forth needs the full view</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+const full = this.state.size === 'full';
+const head = ['Company', 'Role', 'Pay / mo', 'Length', 'Starts', 'Decide by'];
+const rows = [
+['Northwind Labs', 'Research · Munich', '€2,400', '6 mo', 'Mar 2', '—'],
+['Kestrel AI', 'ML eng · Berlin hybrid', '€2,100', '4 mo', 'Apr 1', '—'],
+['Fjord Robotics', 'Robotics · Oslo', '~€2,350', '6 mo', 'Feb 15', 'Thu Dec 10']
+];
+const cells = [];
+head.forEach((t) => cells.push({ t, w: 600, fg: '#A1A1AA' }));
+rows.forEach((r) => r.forEach((t, i) => cells.push({ t, w: i === 0 ? 600 : 400, fg: t === 'Thu Dec 10' ? '#FDBA74' : '#E4E4E7' })));
+return {
+isCard: !full,
+isFull: full,
+openFull: () => this.setState({ size: 'full' }),
+backCard: () => this.setState({ size: 'card' }),
+mails: [
+{ from: 'Fjord Robotics', subject: 'Your internship offer', bg: '#FFF7ED' },
+{ from: 'Kestrel AI', subject: 'Offer: ML engineering intern', bg: '#FFFFFF' },
+{ from: 'Northwind Labs', subject: 'Research internship offer', bg: '#FFFFFF' },
+{ from: 'Lena', subject: 'Seminar moved to Friday', bg: '#FFFFFF' }
+],
+offers: [
+{ name: 'Northwind Labs', role: 'Research · Munich', pay: '€2,400', when: '6 mo · from Mar 2', tag: 'best fit', tagFg: '#86EFAC' },
+{ name: 'Kestrel AI', role: 'ML eng · Berlin hybrid', pay: '€2,100', when: '4 mo · from Apr 1', tag: 'shortest', tagFg: '#A1A1AA' },
+{ name: 'Fjord Robotics', role: 'Robotics · Oslo', pay: '~€2,350', when: '6 mo · from Feb 15', tag: 'decide Thu', tagFg: '#FDBA74' }
+],
+cells,
+sources: ['Northwind Labs — offer email', 'Kestrel AI — offer email', 'Fjord Robotics — offer email']
+};
+}
+}
+</script>
+</body>
+</html>
