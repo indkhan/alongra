@@ -418,3 +418,59 @@ All three:
 - **No spend cap.** Spend this month is shown on the Models page.
 - **Screen to cloud:** everything may be used, but nothing is streamed. Only the slice a job needs is sent, on a trigger and after redaction. Images go up only on your hotkey or when a task needs them. Each receipt shows "Sent to cloud".
 - **Problems** become calm Needs you cards, only when a job needs them.
+
+## 11. Onboarding
+
+Plans: GPT-6.2 Sol and Gemini 4 Neon, each independent and each given the whole picture from §1–10. Market references:
+- **Superhuman:** a 1:1 coaching session, later turned into self-serve setup inside the app.
+- **Appcues:** a value-first start; an empty "ask me anything" box leaves people stuck.
+- **Granola:** connect the calendar, a 2-minute demo once, then your real first meeting teaches you.
+- **Microsoft Recall:** an opt-in screen at setup; skipping it leaves Recall off.
+
+Canvas: https://claude.ai/artifact/3JcA8iv9qRQNpP5q1qAVXR
+Source files: [design/11-onboarding/project/](design/11-onboarding/project/)
+
+| Option | Idea |
+|---|---|
+| **Recommended** (two top boards) | No window or wizard. Setup grows out of the pill in three short cards: a model key, Google, and one honest sentence about watching. alongra then reads quietly, and its first move is a real finished result: a reply draft for an email waiting on you, plus the promise it noticed. Everything else is set up the first time a job needs it. A "first week" map shows where each part of alongra first appears |
+| **A · Setup wizard** (market) | A 6-step window (welcome, key, apps, privacy, hotkeys, tour), then coach marks over a dimmed screen |
+| **B · First handoff is the tutorial** (Sol) | The pill asks you to open something real and press the handoff key. The key is asked for inside that job. Watching stays off until you turn it on from the first receipt |
+| **C · Two-minute briefing** (bold) | The pill asks "what's on your plate this week?" and turns your answer into jobs |
+
+**Recommendation:** the two top boards, Neon's pill setup with Sol's "teach by doing".
+- **Up front (about 3 minutes, all in the pill):**
+  - a model key (checked live, stored in Windows Credential Manager);
+  - Google (skippable);
+  - the watching sentence, which is the same sentence as on the Settings page, with "Turn on watching".
+  - Autostart and desktop 2 are set up silently.
+- **First wow:** alongra reads Sent mail (for how you write), open threads, the next 14 days of Calendar, and promises in both directions. Then it shows one real draft at its source, plus "you owe Lena the case report by Fri · 4 people · 3 projects".
+- **Just in time:**
+  - Notion: a page picker on the first Notion job.
+  - WhatsApp: a QR code via hand me the wheel.
+  - alongra-box (WSL): one Needs you card on the first terminal job; other jobs keep running.
+  - Coding agents: detected automatically.
+  - Backups: offered once on day 3.
+- **Each part shows up the first time it's needed:**
+  - the handoff hint after the first result;
+  - Alt+Space on pill hover in week 1;
+  - the gate on the first outward action (every agent starts at Ask);
+  - "Stop asking for this?" after 3 identical approvals;
+  - Crew on days 5–7 from a job that repeated, with a rehearsal on your real week.
+- **Failures never block:**
+  - "Keep going without Google".
+  - WSL: one card with the single fix.
+  - WhatsApp: the QR code refreshes in place.
+- **Restore:**
+  - "Restore from backup" is on the first card.
+  - alongra starts paused, with one Reconnect list.
+  - Overdue sends wait until you've looked at the board.
+- **Left out:** a questionnaire, a tour, coach marks, sample tasks, a setup checklist or progress bar, daily tips, and creating Crew on day 1.
+
+**Picks open:**
+1. Watching on from minute 3 (Neon, recommended), or off until the first receipt (Sol).
+2. Google up front but skippable (recommended), or only when a job needs it.
+3. A first read of 30 days of mail and 14 days of calendar (recommended), or nothing until you work.
+
+**Big-picture checks found while planning:**
+- **Google OAuth in testing mode** gives refresh tokens that expire after 7 days, so Gmail and Calendar would need reconnecting every week. The likely fix is to publish the personal OAuth app as "In production" without verification. You see the "unverified app" screen once, and only your account uses it. Verify this before building.
+- **spec §14** still lists `transcription: local/whisper.cpp`, but ADR 0019 says no local models. Transcription should move to a cloud model.
