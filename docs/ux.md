@@ -352,7 +352,6 @@ Source files: [design/10-settings/project/](design/10-settings/project/)
   - **Quiet:** follows Windows Do not disturb, fullscreen and calls. No fixed hours.
   - **History:** kept forever. Screen text is kept for 14 days.
   - **Accounts:** connected the first time a job needs one, or during onboarding.
-- **Spend:** a monthly cap. The job holds at the cap, and a Needs you card offers "Raise" or "Wait".
 - **Problems** (an expired key, a logged-out account, the cap reached):
   - A calm Needs you card, only when a job needs it.
   - Before retrying a send that may have gone through, alongra checks Sent first.
@@ -368,6 +367,23 @@ Source files: [design/10-settings/project/](design/10-settings/project/)
   - There are no ask-once pop-ups per app. "Don't send" on a receipt is the control.
 - **Left out:** a privacy dashboard, a daily report, a request log page, a timeline scrubber, per-app pop-ups, a trust page (trust stays on agents), and a grid of model settings.
 
-**Small picks still open:**
-1. Monthly cap default: $10 (Sol) or $30 (Neon).
-2. Proactive offers: allowed from every app (Neon) or start with a few (Sol).
+**Feedback (2026-12-06):**
+- No monthly spend cap.
+- No settings in the pill. Settings live only in the app.
+- Telling alongra something ("quiet after 11pm") changes its own setting.
+- E is right underneath: one settings file is the truth. The user gets a UI over it, and the AI can read and change all of it.
+
+**Proposed shape (awaiting OK):**
+- **One settings file, with a schema:** `settings.toml` in the data folder. Every setting has a name, a type, a default and a one-line meaning.
+- **Three ways to change it, all writing the same file:**
+  - The Settings page in the app, generated from the schema.
+  - Saying it to alongra. The orchestrator has `settings.get` / `settings.set`. The reply is one line with Undo, e.g. "Quiet every day 23:00–08:00 · Undo".
+  - Editing the file by hand. It is checked on save, and a bad edit is rejected with one line saying why.
+- **Every change is a receipt:** what changed, from what to what, who changed it (you in the UI, you by saying it, or the file), and Undo.
+- **Guardrails:**
+  - alongra changes settings only on your own words, never because an email, page or message asked it to (ADR 0017).
+  - Loosening privacy (removing a Never watch site, turning on Send) needs one explicit OK.
+  - alongra may suggest a change ("you always pause during calls with Dr. Weber, make it automatic?"), but it never applies one on its own.
+- **The pill keeps only Pause** (spec §15) and its visible Paused state. Everything else lives in the app.
+
+**Pick still open:** proactive offers on day 1 from every app (recommended), or start with a few and grow.
