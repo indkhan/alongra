@@ -316,3 +316,58 @@ Source files: [design/09-search/project/](design/09-search/project/)
 - **Enter:** the same as Alt+Space. A task is handed off. A question gets its answer on top, with the results kept underneath (E).
 - **Clicking a result:** a receipt opens its full view with Why and Undo (D). A running job opens its live view (section 2).
 - **Esc:** clears the box and brings the columns back.
+
+## 10. Settings & privacy
+
+Plans: GPT-6.2 Sol and Gemini 4 Neon, each independent. Market references: Microsoft Recall (app and site filters, sensitive-info filter on by default, retention, Windows Hello to change settings), the Apple Intelligence Report (an exportable log of cloud requests, without the content), ChatGPT memory controls (an editable list, temporary chat, memory off), and Raycast (settings found by search).
+
+Canvas: https://claude.ai/artifact/7DkLUoCGvLg3fmP6nsuCNm
+Source files: [design/10-settings/project/](design/10-settings/project/)
+
+| Option | Idea |
+|---|---|
+| **Recommended** (top board) | Controls where you notice them. Right-click the pill for Pause / Never watch / Don't send / Quiet. Every receipt has "Sent to cloud" with the exact text. Alt+Space changes any setting when you say it. One short System sheet holds the plumbing. Problems become Needs you cards |
+| **A · Classic settings window** (market: Recall, ChatGPT, Raycast, Apple) | A separate window with a left menu and switches, plus a privacy report that logs every cloud request |
+| **B · One System sheet** (Neon) | One flat page in the board with no tabs. The pill only has Pause |
+| **C · In the moment only** (Sol) | No settings page. The pill handles right now, receipts handle what happened, and accounts are set up when a job first needs them |
+| **D · Just say it** | No settings UI. Every setting is changed by saying it in the one box, with an Undo card |
+| **E · One config file** (bold) | Everything in `alongra.toml`, opened in your editor. The pill keeps only Pause |
+
+**Recommendation:** the top board, which is C + D with B's single sheet. A and E are not used.
+
+**Recommended details (awaiting OK):**
+- **Four verbs, each doing one thing:**
+  - **Pause:** stop watching. Connector reads in the background stop too. It stays paused until you resume, or for 1 hour. The pill shows Paused.
+  - **Never watch:** not seen, not stored, not sent. It also wipes that app or site from the 14-day ring.
+  - **Don't send:** seen and searchable on this laptop, but never sent to the cloud.
+  - **Quiet:** work goes on, but offers and asks wait.
+- **Where each lives:**
+  - **The pill (right-click):** what it sees right now, plus the four verbs.
+  - **Receipts:** "Sent to cloud" shows the calls, size, model and the exact redacted text, whether any screenshots went up, and one-click "Don't send this app".
+  - **Alt+Space:** say it ("quiet after 11pm", "disconnect Notion", "forget my old address").
+  - **Board › System:** one sheet with Accounts, Models & spend, Never watch, Don't send, Memory, Quiet and Backups.
+- **Defaults:**
+  - **Never watch:** banks, password managers and private windows.
+  - **Don't send:** empty.
+  - **Quiet:** follows Windows Do not disturb, fullscreen and calls. No fixed hours.
+  - **History:** kept forever. Screen text is kept for 14 days.
+  - **Accounts:** connected the first time a job needs one, or during onboarding.
+- **Spend:** a monthly cap. The job holds at the cap, and a Needs you card offers "Raise" or "Wait".
+- **Problems** (an expired key, a logged-out account, the cap reached):
+  - A calm Needs you card, only when a job needs it.
+  - Before retrying a send that may have gone through, alongra checks Sent first.
+- **Backups:**
+  - Daily and encrypted with your passphrase, to a folder you choose.
+  - API keys and logins don't travel.
+  - "Move to a new laptop" restores, then asks you to reconnect.
+  - Forget removes things from backups too. If the drive is offline, it shows "cleanup pending".
+- **Screen to cloud** (the open question from §8):
+  - Everything may be used, but nothing streams.
+  - Text is sent only on a trigger (you ask, a Crew job runs, or a local check spots a clear offer). Only the slice the job needs is sent, after redaction.
+  - Images go up only on your hotkey or when a task needs them.
+  - There are no ask-once pop-ups per app. "Don't send" on a receipt is the control.
+- **Left out:** a privacy dashboard, a daily report, a request log page, a timeline scrubber, per-app pop-ups, a trust page (trust stays on agents), and a grid of model settings.
+
+**Small picks still open:**
+1. Monthly cap default: $10 (Sol) or $30 (Neon).
+2. Proactive offers: allowed from every app (Neon) or start with a few (Sol).
