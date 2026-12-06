@@ -383,7 +383,7 @@ Source files: [design/10-settings/project/](design/10-settings/project/)
 - **Guardrails:**
   - alongra changes settings only on your own words, never because an email, page or message asked it to (ADR 0017).
   - Loosening privacy (removing a Never watch site, turning on Send) needs one explicit OK.
-  - alongra may suggest a change ("you always pause during calls with Dr. Weber, make it automatic?"), but it never applies one on its own.
+  - alongra may suggest a change ("you always pause during video calls. Make it automatic?"), but it never applies one on its own.
 - **The pill keeps only Pause** (spec §15) and its visible Paused state. Everything else lives in the app.
 
 **Pick still open:** proactive offers on day 1 from every app (recommended), or start with a few and grow.
