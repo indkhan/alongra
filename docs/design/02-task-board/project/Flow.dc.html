@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Combined flow prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer;text-align:left}
+</style>
+</helmet>
+<div style="width: 1360px; height: 980px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">Combined · Pill → Stack → Board → Wall</h1>
+<p style="margin: 0; font-size: 15px; color: #57534E"><b style="color: #C2410C">{{level}}</b> — {{hint}}</p>
+</div>
+<div style="position: relative; width: 1280px; height: 800px; border-radius: 14px; overflow: hidden; background: #D6D3CE">
+
+<div style="position: absolute; left: 60px; top: 40px; width: 720px; height: 650px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,0.16)">
+<div style="height: 40px; background: #F1F0EE; border-bottom: 1px solid #E5E3DF; border-radius: 10px 10px 0 0; display: flex; align-items: center; padding: 0 14px; font-size: 12px; color: #1F2937">Strategy Cases — seminar notes</div>
+<div style="padding: 28px 36px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 24px; font-weight: 700; color: #111827">Case 4: Supplier risk</span>
+<span style="height: 10px; width: 92%; background: #E7E5E4; border-radius: 5px"></span><span style="height: 10px; width: 84%; background: #E7E5E4; border-radius: 5px"></span><span style="height: 10px; width: 70%; background: #E7E5E4; border-radius: 5px"></span>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EEECE9; border-top: 1px solid #D6D3D1; display: flex; align-items: center; justify-content: center; gap: 10px">
+<span style="width: 26px; height: 26px; border-radius: 6px; background: #A8A29E"></span><span style="width: 26px; height: 26px; border-radius: 6px; background: #78716C"></span><span style="width: 26px; height: 26px; border-radius: 6px; background: #A8A29E"></span>
+<span style="position: absolute; right: 16px; font-size: 12px; color: #44403C">10:42</span>
+</div>
+<button onClick="{{togglePill}}" style="position: absolute; right: 24px; bottom: 56px; height: 36px; padding: 0 14px; background: #1C1C1F; border: 1px solid #34343B; border-radius: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: #F4F4F5"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FB923C"></span>2 need you · 2 running</button>
+
+<sc-if value="{{showStack}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 24px; bottom: 102px; width: 440px; box-sizing: border-box; background: #1C1C1F; border: 1px solid #34343B; border-radius: 16px; padding: 12px; box-shadow: 0 16px 40px rgba(0,0,0,0.35); display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 11px; font-weight: 600; color: #FDBA74; padding: 0 4px">NEEDS YOU</span>
+<sc-for list="{{needs}}" as="n" hint-placeholder-count="2">
+<div style="background: #26262A; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px">
+<button onClick="{{n.open}}" style="background: none; border: 0; padding: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">{{n.title}}</span><span style="font-size: 12px; color: #A1A1AA">{{n.short}}</span></button>
+<div style="display: flex; gap: 6px"><button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600">{{n.a1}}</button><button style="background: #34343B; color: #F4F4F5; border: 0; border-radius: 999px; padding: 5px 11px; font-size: 12px">{{n.a2}}</button><button onClick="{{n.open}}" style="background: none; color: #A1A1AA; border: 0; padding: 5px 4px; font-size: 12px; margin-left: auto">Details →</button></div>
+</div>
+</sc-for>
+<span style="font-size: 11px; font-weight: 600; color: #93C5FD; padding: 4px 4px 0">RUNNING · SCHEDULED</span>
+<sc-for list="{{others}}" as="o" hint-placeholder-count="3">
+<button onClick="{{o.open}}" style="background: #232327; border: 0; border-radius: 10px; padding: 9px 12px; display: flex; align-items: center; gap: 10px"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{o.sc}}"></span><span style="font-size: 13px; color: #F4F4F5; flex: 1">{{o.title}}</span><span style="font-size: 12px; color: #A1A1AA">{{o.status}}</span></button>
+</sc-for>
+<button onClick="{{openBoard}}" style="background: none; border: 0; border-top: 1px solid #2E2E33; padding: 10px 4px 2px; display: flex; justify-content: space-between; font-size: 12px; color: #A1A1AA"><span>Done today · 3</span><span style="color: #FDBA74">Open board →</span></button>
+</div>
+</sc-if>
+
+<sc-if value="{{showBoard}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: #18181B; display: flex; flex-direction: column">
+<div style="height: 52px; flex-shrink: 0; border-bottom: 1px solid #2A2A2F; display: flex; align-items: center; gap: 16px; padding: 0 20px">
+<span style="width: 10px; height: 10px; border-radius: 5px; background: #FB923C"></span><span style="font-size: 15px; font-weight: 600; color: #F4F4F5">alongra</span>
+<div style="display: flex; background: #26262A; border-radius: 8px; padding: 3px"><button onClick="{{openColumns}}" style="border: 0; border-radius: 6px; padding: 5px 12px; font-size: 12px; background: {{colBg}}; color: #F4F4F5">Columns</button><button onClick="{{openWall}}" style="border: 0; border-radius: 6px; padding: 5px 12px; font-size: 12px; background: {{wallBg}}; color: #F4F4F5">Wall</button></div>
+<button onClick="{{closeAll}}" style="margin-left: auto; background: #26262A; border: 0; border-radius: 8px; padding: 6px 12px; font-size: 12px; color: #E4E4E7">Close board</button>
+</div>
+<sc-if value="{{showColumns}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 18px; min-height: 0">
+<sc-for list="{{cols}}" as="col" hint-placeholder-count="4">
+<div style="background: #1E1E22; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 8px; align-items: center; padding: 2px 4px"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{col.sc}}"></span><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">{{col.name}}</span></div>
+<sc-for list="{{col.items}}" as="c" hint-placeholder-count="2">
+<button onClick="{{c.open}}" style="background: #26262A; border: 1px solid {{c.border}}; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 600; color: #F4F4F5">{{c.title}}</span><span style="font-size: 12px; color: #A1A1AA; line-height: 1.4">{{c.short}}</span></button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{showWall}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 18px; min-height: 0">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="5">
+<button onClick="{{t.open}}" style="background: #1C1C1F; border: 2px solid {{t.border}}; border-radius: 12px; padding: 0; display: flex; flex-direction: column; overflow: hidden">
+<div style="width: 100%; box-sizing: border-box; padding: 10px 12px; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid #2A2A2F"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{t.sc}}"></span><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">{{t.title}}</span><span style="margin-left: auto; font-size: 11px; color: #A1A1AA">{{t.status}}</span></div>
+<div style="flex: 1; width: 100%; box-sizing: border-box; background: #0B0B0D; padding: 12px; display: flex; flex-direction: column; gap: 5px; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.5; color: #D4D4D8">
+<sc-for list="{{t.mini}}" as="m" hint-placeholder-count="3"><span>{{m}}</span></sc-for>
+</div>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{showDetail}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: {{dRight}}; top: {{dTop}}; bottom: {{dBottom}}; width: 440px; box-sizing: border-box; background: #1C1C1F; border: 1px solid #34343B; border-radius: {{dRadius}}; padding: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.4); display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px">
+<button onClick="{{detailClose}}" style="background: #26262A; border: 0; border-radius: 7px; padding: 5px 10px; font-size: 12px; color: #E4E4E7">{{closeLabel}}</button>
+<span style="margin-left: auto; font-size: 11px; border-radius: 999px; padding: 3px 9px; background: #26262A; color: {{d.sc}}">{{d.status}}</span>
+</div>
+<span style="font-size: 17px; font-weight: 600; color: #F4F4F5">{{d.title}}</span>
+<span style="font-size: 13px; line-height: 1.5; color: #D4D4D8">{{d.summary}}</span>
+<sc-if value="{{d.hasRows}}" hint-placeholder-val="{{ false }}">
+<div style="background: #232327; border-radius: 10px; padding: 6px 10px; display: flex; flex-direction: column">
+<sc-for list="{{d.rows}}" as="r" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 12px"><span style="color: #E4E4E7">{{r.a}}</span><span style="color: {{r.c}}">{{r.b}}</span></div></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{d.hasPreview}}" hint-placeholder-val="{{ false }}">
+<span style="background: #232327; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.55; color: #D4D4D8">{{d.preview}}</span>
+</sc-if>
+<sc-if value="{{d.hasLog}}" hint-placeholder-val="{{ false }}">
+<div style="background: #0B0B0D; border: 1px solid #2A2A2F; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.5; color: #D4D4D8">
+<span style="color: #93C5FD; font-family: Inter, sans-serif; font-size: 11px">Live · {{d.env}}</span>
+<sc-for list="{{d.log}}" as="l" hint-placeholder-count="3"><span>{{l}}</span></sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{d.steps}}" as="s" hint-placeholder-count="3"><div style="display: flex; gap: 8px; align-items: center; font-size: 12px; color: #E4E4E7"><span style="width: 12px; height: 12px; border-radius: 6px; box-sizing: border-box; border: 2px solid {{s.c}}; background: {{s.f}}"></span>{{s.t}}</div></sc-for>
+</div>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px">
+<sc-for list="{{d.actions}}" as="a" hint-placeholder-count="3"><button style="background: {{a.bg}}; color: {{a.fg}}; border: 0; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 600; display: flex; gap: 6px; align-items: center">{{a.text}}<sc-if value="{{a.key}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; font-weight: 500; border-radius: 4px; padding: 1px 5px; background: rgba(0,0,0,0.22)">{{a.key}}</span></sc-if></button></sc-for>
+</div>
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":980}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const screen = st.screen || 'desktop';
+const sel = st.sel || null;
+const set = (o) => this.setState(Object.assign({}, st, o));
+const O = '#FB923C', B = '#60A5FA', P = '#C4B5FD', G = '#4ADE80';
+const act = (list) => list.map((a, i) => ({ text: a[0], key: a[1] || '', bg: i === 0 ? O : '#2E2E33', fg: i === 0 ? '#1C1C1F' : '#F4F4F5' }));
+const ok = '#BBF7D0', warn = '#FED7AA', mute = '#A1A1AA';
+const T = {
+mistral: { title: 'Outreach to Mistral', short: '8 drafts ready · 2 addresses guessed', status: 'Needs you', sc: O, a1: 'Schedule Mon 08:00', a2: 'Send now', summary: '8 personal emails drafted in Gmail. 2 addresses are guessed, not verified.', rows: [{ a: 'Sofia Marin', b: 'verified', c: ok }, { a: 'Thomas Weber', b: 'verified', c: ok }, { a: 'Claire Dubois', b: 'guessed', c: warn }], preview: '"Hi Sofia, I’m working on a seminar case about how European AI labs secure compute…"', actions: act([['Send now', 'Enter'], ['Schedule Mon 08:00', 'S'], ['Edit', 'E'], ['Open drafts in Gmail ↗']]) },
+aurora: { title: 'New project: Aurora CMS', short: '42/42 tests pass · approve push', status: 'Needs you', sc: O, a1: 'Approve push', a2: 'Report ↗', summary: 'Built in T3 from the brief in the CMS mail. Waiting for you before git push.', rows: [{ a: 'Tests', b: '42 / 42 pass', c: ok }, { a: 'Changes', b: '+1,284 −96 · 23 files', c: mute }, { a: 'Built', b: 'content model, admin, API', c: mute }], actions: act([['Approve push', 'Enter'], ['Report ↗'], ['Open in T3 ↗']]) },
+seminar: { title: 'Seminar case — Ali’s recording', short: 'Transcribing in T3', status: 'Running · 60%', sc: B, summary: 'Transcribing Ali’s 15-min WhatsApp audio in T3 · case-analysis repo.', env: 'T3 Code · case-analysis', log: ['> python src/transcribe.py data/ali_case.m4a', '  09:02 / 15:02 transcribed …', '  "…main risk is the supplier contract…"'], steps: [{ t: 'Fetched audio from WhatsApp', c: G, f: G }, { t: 'Started T3 thread with context', c: G, f: G }, { t: 'Transcribing', c: B, f: 'transparent' }, { t: 'Write report card', c: '#52525B', f: 'transparent' }], actions: act([['Take over'], ['Pause'], ['Open in T3 ↗']]) },
+transcript: { title: 'Find interview transcript', short: 'Browser · desktop 2', status: 'Running · 25%', sc: B, summary: 'Searching Drive and mail in its own browser on desktop 2.', env: 'Browser · desktop 2', log: ['drive search: "interview transcript"', '3 results', 'opening Transcript_supplier_interview.pdf'], steps: [{ t: 'Searched mail', c: G, f: G }, { t: 'Searching Drive', c: B, f: 'transparent' }, { t: 'Attach to Lena thread', c: '#52525B', f: 'transparent' }], actions: act([['Take over'], ['Pause'], ['Watch on desktop 2 ↗']]) },
+followup: { title: 'Follow-up to Mistral', short: 'Mon 08:00', status: 'Scheduled', sc: P, summary: 'Sends Mon 08:00 to anyone who hasn’t replied within 5 days.', rows: [{ a: 'Recipients', b: 'up to 8', c: mute }, { a: 'Approved', b: 'by you, Tue 16:24', c: mute }], actions: act([['Change time'], ['Cancel']]) },
+lena: { title: 'Reply to Lena', short: 'Sent 10:31', status: 'Done · 10:31', sc: G, summary: 'Sent with Case report v3 attached.', rows: [{ a: 'To', b: 'Lena Hoffmann', c: mute }, { a: 'Attachment', b: 'Case report v3.pdf', c: mute }, { a: 'Undo', b: 'gone after 30 s', c: mute }], actions: act([['Open in Gmail ↗'], ['Keep doing this']]) },
+notes: { title: 'Product sync notes', short: 'Action items in Notion', status: 'Done · 09:50', sc: G, summary: 'Meeting notes and 4 action items written to Notion.', rows: [{ a: 'Page', b: 'Product sync — 6 Dec', c: mute }], actions: act([['Open in Notion ↗'], ['Undo']]) },
+cal: { title: 'Fri 14:00 seminar', short: 'Added to calendar', status: 'Done · 09:14', sc: G, summary: 'Seminar slot added to your calendar from Lena’s email.', rows: [{ a: 'When', b: 'Fri 14:00–15:30', c: mute }], actions: act([['Open in Calendar ↗'], ['Undo']]) }
+};
+const item = (id) => { const t = T[id]; return Object.assign({}, t, { id: id, open: () => set({ sel: id }), border: t.sc === O ? '#7C3A12' : '#323238' }); };
+const d = sel ? T[sel] : null;
+const inBoard = screen === 'board' || screen === 'wall';
+const levels = { desktop: ['Level 0 · Pill', 'click the pill to see what’s happening'], stack: ['Level 1 · Activity stack', 'decide right here, click a row for details, or Open board'], board: ['Level 2 · Board · Columns', 'click a card for its detail; switch to Wall'], wall: ['Level 3 · Board · Wall', 'live tiles; click one to watch or take over'] };
+const lv = sel && !inBoard ? ['Level 1 · Detail', 'the same detail as the board drawer; ← All goes back'] : levels[screen];
+return {
+level: lv[0], hint: lv[1],
+togglePill: () => set({ screen: screen === 'desktop' ? 'stack' : 'desktop', sel: null }),
+openBoard: () => set({ screen: 'board', sel: null }),
+openColumns: () => set({ screen: 'board', sel: null }),
+openWall: () => set({ screen: 'wall', sel: null }),
+closeAll: () => set({ screen: 'desktop', sel: null }),
+detailClose: () => set({ sel: null }),
+closeLabel: inBoard ? 'Close' : '← All',
+showStack: screen === 'stack' && !sel,
+showBoard: inBoard, showColumns: screen === 'board', showWall: screen === 'wall',
+colBg: screen === 'board' ? '#3F3F46' : 'transparent', wallBg: screen === 'wall' ? '#3F3F46' : 'transparent',
+needs: [item('mistral'), item('aurora')],
+others: [item('seminar'), item('transcript'), item('followup')],
+cols: [
+{ name: 'Needs you', sc: O, items: [item('mistral'), item('aurora')] },
+{ name: 'Running', sc: B, items: [item('seminar'), item('transcript')] },
+{ name: 'Scheduled', sc: P, items: [item('followup')] },
+{ name: 'Done today', sc: G, items: [item('lena'), item('notes'), item('cal')] }
+],
+tiles: ['mistral', 'aurora', 'seminar', 'transcript', 'followup'].map((id) => { const t = item(id); return Object.assign(t, { mini: t.log || [t.short, t.summary], border: t.sc === O ? O : '#2E2E33' }); }),
+showDetail: !!d,
+d: d ? Object.assign({}, d, { hasRows: !!d.rows, hasPreview: !!d.preview, hasLog: !!d.log }) : { actions: [] },
+dRight: inBoard ? '0px' : '24px',
+dTop: inBoard ? '52px' : 'auto',
+dBottom: inBoard ? '0px' : '102px',
+dRadius: inBoard ? '0px' : '16px'
+};
+}
+}
+</script>
+</body>
+</html>

@@ -50,9 +50,16 @@ Shared scenario: 2 tasks need me (Mistral outreach — 8 drafts; Aurora CMS — 
 | **D · Decision deck** | New | One decision at a time with full context, keyboard-first; running/scheduled/done as a thin strip |
 | **E · Agent wall** | New | Virtual desktop 2 *is* the board: live tiles of each agent's real browser/terminal/T3; click to take over |
 
-**Recommendation:** D + B with E inside — the pill opens the Decision deck when something needs me; "Open board" shows List + detail; a running task's detail pane is its live tile with Take over.
+**Feedback (2026-12-06):** likes A (columns), C (activity stack) and E (wall); no permanent list + detail; detail should open on click; decisions should live in the activity-stack style.
 
-**Decision:** pending.
+**Direction (prototype: `Flow.dc.html`, clickable):**
+- **Level 0 · Pill** — nothing shown unless I look.
+- **Level 1 · Activity stack (C + D)** — click the pill: *Needs you* on top with inline decision buttons; running/scheduled as rows; click any item → its detail in place (← All to go back); "Open board".
+- **Level 2 · Board (A)** — columns; click a card → detail drawer.
+- **Level 3 · Wall (E)** — a Columns | Wall toggle on the board; same tasks as live tiles; click → detail / take over.
+- **One detail, three shapes:** needs-you → decision view (D) · running → live tile + steps (E) · done → receipt (open in app, undo).
+
+**Decision:** pending prototype review.
 ## 3. Answer surfaces (glance · card · live · in place) — *later*
 ## 4. Commit approvals & receipts — *later*
 ## 5. Agents & Crew (definition, trust) — *later*
