@@ -280,4 +280,17 @@ Plans: GPT-6.2 Sol and Gemini 4 Neon, each independent, then merged. Market refe
 - **Leave to others:** Windows Search (apps, PC files), Recall (visual retracing), each app's own search. alongra answers "what did we do with this?"
 - **Left out:** pill search, a history inbox, a daily digest, a scrollable screen timeline, an Undo center, a global undo button, and a local mirror of mail and files.
 
-Design options: *next*.
+### Design options
+
+Canvas: https://claude.ai/artifact/1KDtK15zNYNodBaK5fMmmd
+Source files: [design/09-search/project/](design/09-search/project/)
+
+| Option | Idea |
+|---|---|
+| **A · Command palette** (market: Spotlight, Raycast) | A tall Alt+Space palette with every source in sections; a board search page with filters on the left |
+| **B · One line, one verb** | At most 3 strong matches after a pause, each one line with one verb; board lenses and the Today line |
+| **C · Job stacks** | Results grouped by job, with clue chips (your quote, Crew decision, approval, email, rule) and one action per job |
+| **D · Trail with Why and Undo** (clickable) | A receipt opens its trail (noticed → did → you approved → result). Undo first shows what changed since, and offers Fix / Undo calendar only / Leave it. Every receipt is marked Undo, Fix or Final |
+| **E · Answer with sources** | On Enter, one honest answer line, the sources behind it, and "Searched: alongra ✓ Gmail ✓ Files ✓" |
+
+**Recommendation:** B for Alt+Space, C for board search, D for receipts, E when Enter widens the search.

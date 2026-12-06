@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option D — Trail with Why and Undo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">D · Trail with Why and Undo</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">New: a receipt opens into its trail: what noticed it, what it did, your approval, the result. Undo never fires blind. It first shows what changed since, then offers the honest choice: Undo, Fix, or nothing. Click Why and Undo below.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Board · receipt "Moved seminar block" (click Why, then Undo)</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 30px; top: 24px; right: 30px; bottom: 60px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid #E7E5E4"><span style="font-size: 13px; font-weight: 600; color: #1C1917">alongra board</span><span style="font-size: 12px; color: #57534E">Receipts › Fri</span></div>
+<div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 600; color: #1C1917">Moved seminar block Fri 14:00 → 16:00, told Jana</span><span style="font-size: 12px; color: #57534E">Done Fri 12:41 · alongra · Calendar + Gmail</span></div>
+<button onClick="{{toggleWhy}}" style="background: #F5F5F4; color: #1C1917; border: 0; border-radius: 8px; padding: 9px 13px; font-size: 13px">{{whyLabel}}</button>
+<button onClick="{{startUndo}}" style="background: #1C1C1F; color: #F4F4F5; border: 0; border-radius: 8px; padding: 9px 13px; font-size: 13px; font-weight: 600">Undo</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+<div style="border: 1px solid #E7E5E4; border-radius: 10px; padding: 10px 11px; display: flex; flex-direction: column; gap: 4px; background: #FFFFFF">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: 0.05em; color: {{s.c}}">{{s.k}}</span>
+<span style="font-size: 12px; color: #1C1917; line-height: 1.4">{{s.t}}</span>
+<span style="font-size: 11px; color: #57534E">{{s.m}}</span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{showWhy}}" hint-placeholder-val="{{ false }}">
+<div style="background: #F5F5F4; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #1C1917"><b>Why:</b> the seminar move created a clash with your Kestrel interview (14:30). You prefer interviews after 2pm, so it kept the interview and moved your own block.</span>
+<span style="font-size: 12px; color: #57534E">Evidence: Calendar · Seminar group, moved Thu 21:10 · Gmail · Jana, “Interview Friday” · Used: interviews after 2pm</span>
+</div>
+</sc-if>
+<sc-if value="{{checking}}" hint-placeholder-val="{{ false }}">
+<div style="border: 1px solid #FDBA74; background: #FFF7ED; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; color: #1C1917"><b>Since then:</b> Jana replied “16:00 works, see you then” (Sat 09:02). Moving your block back to 14:00 would clash with the interview again.</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<button onClick="{{pickFix}}" style="background: #C2410C; color: #FFFFFF; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 600">Fix instead: ask the seminar group</button>
+<button onClick="{{pickUndo}}" style="background: #FFFFFF; color: #1C1917; border: 1px solid #E7E5E4; border-radius: 8px; padding: 8px 12px; font-size: 12px">Undo calendar only</button>
+<button onClick="{{cancel}}" style="background: transparent; color: #57534E; border: 0; border-radius: 8px; padding: 8px 10px; font-size: 12px">Leave it</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{fixed}}" hint-placeholder-val="{{ false }}">
+<div style="border: 1px solid #E7E5E4; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #57534E">Draft at the gate · WhatsApp · Seminar group</span>
+<span style="font-size: 13px; color: #1C1917">“Hi all, I have an interview at 14:30 on Friday. Could our session start at 16:00 instead?”</span>
+<span style="font-size: 12px; color: #C2410C">Hold to send in the pill · nothing sent yet</span>
+</div>
+</sc-if>
+<sc-if value="{{undone}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; color: #1C1917; background: #F5F5F4; border-radius: 10px; padding: 12px 14px">Calendar block back at 14:00. The email to Jana can't be unsent: <b>Final</b>. Receipt updated.</span>
+</sc-if>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Every receipt says honestly what can be reversed</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 30px; top: 24px; right: 30px; bottom: 60px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #1C1917">Receipts · this week</span>
+<sc-for list="{{receipts}}" as="r" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 14px; border: 1px solid #E7E5E4; border-radius: 10px; padding: 11px 14px">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: 0.05em; border-radius: 6px; padding: 3px 7px; background: {{r.bg}}; color: {{r.fg}}; width: 44px; text-align: center">{{r.s}}</span>
+<div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 13px; color: #1C1917">{{r.t}}</span><span style="font-size: 12px; color: #57534E">{{r.m}}</span></div>
+<span style="font-size: 12px; color: #C2410C">{{r.v}}</span>
+</div>
+</sc-for>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> "What did it do and why" in one place</span>
+<span><b style="color: #15803D">+</b> Undo can't make things worse</span>
+<span><b style="color: #B91C1C">−</b> One more step than a plain undo</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state.st || 'idle';
+const why = !!this.state.why;
+return {
+steps: [
+{ k: 'NOTICED', c: '#2563EB', t: 'Seminar move clashes with Kestrel 14:30', m: 'Thu 21:10 · Calendar' },
+{ k: 'DID', c: '#57534E', t: 'Drafted note to Jana, planned block move', m: 'Fri 12:31' },
+{ k: 'YOU APPROVED', c: '#C2410C', t: 'Held to send in the pill', m: 'Fri 12:40' },
+{ k: 'RESULT', c: '#15803D', t: 'Email sent · block moved to 16:00', m: 'Fri 12:41' }
+],
+showWhy: why,
+whyLabel: why ? 'Hide why' : 'Why',
+toggleWhy: () => this.setState({ why: !why }),
+startUndo: () => this.setState({ st: 'check' }),
+checking: st === 'check',
+fixed: st === 'fix',
+undone: st === 'undo',
+pickFix: () => this.setState({ st: 'fix' }),
+pickUndo: () => this.setState({ st: 'undo' }),
+cancel: () => this.setState({ st: 'idle' }),
+receipts: [
+{ s: 'UNDO', bg: '#DCFCE7', fg: '#166534', t: 'Moved seminar block Fri 14:00 → 16:00', m: 'Calendar can be reversed · checks what changed first', v: 'Undo' },
+{ s: 'UNDO', bg: '#DCFCE7', fg: '#166534', t: 'Edited “Kestrel company notes” in Notion', m: '7-day snapshot kept · you edited it after, so Undo shows both versions', v: 'Compare & undo' },
+{ s: 'FIX', bg: '#FFEDD5', fg: '#9A3412', t: 'Sent reschedule email to Jana', m: 'Email can’t be unsent', v: 'Draft a correction' },
+{ s: 'FINAL', bg: '#F5F5F4', fg: '#44403C', t: 'Booked FlixBus Fri 18:40 · €19.99', m: 'Free cancel ended Fri 17:40', v: 'Open ticket ↗' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

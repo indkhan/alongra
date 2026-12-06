@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option C — Job stacks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">C · Job stacks</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">New: results are grouped by the job they belong to. Your quote, a Crew decision, the email and the final file that point at the same job sit together as clue chips, with the matched words highlighted and one main action for the job. Loose matches with no job stay as single lines below.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Board · "ride munich" → one job, five clues</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 30px; top: 24px; right: 30px; bottom: 60px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid #E7E5E4"><span style="font-size: 13px; font-weight: 600; color: #1C1917">alongra board</span><span style="font-size: 12px; color: #57534E">Today: 3 finished · 1 waiting on you · 2 open promises</span></div>
+<div style="padding: 14px 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="background: #F5F5F4; border-radius: 8px; padding: 8px 12px; font-size: 13px; color: #1C1917">ride munich</div>
+<div style="border: 1px solid #E7E5E4; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="width: 26px; height: 26px; border-radius: 13px; border: 2px dashed #3B82F6; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #1D4ED8">R</div>
+<div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600; color: #1C1917">Ride to Munich · Fri</span><span style="font-size: 12px; color: #57534E">Ride Finder · booked FlixBus 18:40 · €19.99 · done Wed</span></div>
+<button style="background: #1C1C1F; color: #F4F4F5; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 600">Open ticket ↗</button>
+<button style="background: #F5F5F4; color: #1C1917; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 12px">Why</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{clues}}" as="c" hint-placeholder-count="5">
+<span style="display: flex; gap: 6px; align-items: baseline; background: #F5F5F4; border-radius: 8px; padding: 6px 9px; font-size: 12px; color: #1C1917"><span style="font-size: 10px; font-weight: 600; color: #57534E">{{c.k}}</span>{{c.t}}</span>
+</sc-for>
+</div>
+</div>
+<span style="font-size: 11px; color: #57534E">Not part of a job</span>
+<sc-for list="{{loose}}" as="l" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid #F5F5F4"><span style="font-size: 10px; font-weight: 600; color: #57534E; width: 70px">{{l.k}}</span><span style="flex: 1; font-size: 13px; color: #1C1917">{{l.t}}</span><span style="font-size: 12px; color: #C2410C">{{l.v}}</span></div>
+</sc-for>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Alt+Space · the same grouping, smaller: one job line with its strongest clue</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 30px; width: 520px; height: 300px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15)">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">WhatsApp — Ali Rahman</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; width: 460px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="padding: 10px 12px; border-radius: 10px; background: #26262A; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #F4F4F5; flex: 1">Ride to Munich · Fri</span><span style="font-size: 11px; color: #4ADE80">booked</span></div>
+<span style="font-size: 12px; color: #A1A1AA">Matched: <span style="color: #F4F4F5">“I can only leave after <b>18:30</b>”</span> · +4 clues</span>
+<div style="display: flex; gap: 6px"><button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600">Open ticket ↗</button><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 12px">Ride Finder chat</button></div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; background: #2E2E33; border-radius: 10px; padding: 9px 12px"><span style="font-size: 14px; color: #F4F4F5; flex: 1">ride munich</span><span style="font-size: 11px; color: #A1A1AA">Show all ↗</span></div>
+</div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> One place per piece of work</span>
+<span><b style="color: #15803D">+</b> Shows why it matched</span>
+<span><b style="color: #B91C1C">−</b> Exact-phrase lookups take one more click</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+clues: [
+{ k: 'YOU SAID', t: '“I can only leave after 18:30”' },
+{ k: 'RIDE FINDER', t: 'Dropped Lukas’ 18:15 car' },
+{ k: 'APPROVED', t: 'Book FlixBus · Wed 09:12' },
+{ k: 'GMAIL', t: 'FlixBus booking confirmation' },
+{ k: 'RULE', t: 'never night buses' }
+],
+loose: [
+{ k: 'SCREEN', t: 'Seen in Chrome: bahn.de Munich → Stuttgart Sun', v: 'Open URL ↗' },
+{ k: 'SAID', t: 'You: “maybe visit Lena in Munich again in Jan”', v: 'Jump' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

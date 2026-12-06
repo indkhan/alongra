@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option E — Answer with sources</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">E · Answer with sources</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">New: for vague questions, Enter gets one honest answer line, the two or three sources behind it, and a strip saying exactly where it looked. It doesn't replace the hit list: the answer sits above it and every claim links to its source.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Alt+Space · "that german invoice from last week" + Enter (local matches were weak)</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 30px; width: 520px; height: 300px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15)">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Thesis draft</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; width: 470px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 14px; line-height: 1.5; color: #F4F4F5">It's the <b>Stadtwerke electricity bill, €84.20</b>, from 2 Dec. It's due 16 Dec and not paid yet.</span>
+<sc-for list="{{srcs}}" as="s" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 10px; background: #26262A; border-radius: 10px; padding: 8px 10px"><span style="font-size: 10px; font-weight: 600; color: #A1A1AA; width: 52px">{{s.k}}</span><span style="flex: 1; font-size: 12px; color: #F4F4F5">{{s.t}}</span><span style="font-size: 12px; color: #FDBA74">{{s.v}}</span></div>
+</sc-for>
+<div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center"><span style="font-size: 11px; color: #71717A">Searched:</span><sc-for list="{{searched}}" as="x" hint-placeholder-count="4"><span style="font-size: 11px; border-radius: 999px; padding: 2px 8px; background: #2E2E33; color: {{x.c}}">{{x.t}}</span></sc-for></div>
+<div style="display: flex; align-items: center; gap: 8px; background: #2E2E33; border-radius: 10px; padding: 9px 12px"><span style="font-size: 14px; color: #F4F4F5; flex: 1">that german invoice from last week</span><span style="font-size: 11px; color: #A1A1AA">Show all ↗</span></div>
+</div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Board · "what did ride finder do this week?"</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 30px; top: 24px; right: 30px; bottom: 60px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid #E7E5E4"><span style="font-size: 13px; font-weight: 600; color: #1C1917">alongra board</span><span style="font-size: 12px; color: #57534E">Search</span></div>
+<div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="background: #F5F5F4; border-radius: 8px; padding: 8px 12px; font-size: 13px; color: #1C1917">what did ride finder do this week?</div>
+<div style="display: flex; flex-direction: column; gap: 6px; border-left: 0; background: #FFF7ED; border-radius: 10px; padding: 12px 14px">
+<span style="font-size: 14px; line-height: 1.55; color: #1C1917">Ride Finder watched 3 sites for your Munich trip, dropped the 18:15 car after you said “after 18:30” <span style="color: #C2410C">[1]</span>, and booked FlixBus 18:40 for €19.99 after your OK on Wed <span style="color: #C2410C">[2]</span>. It skipped one night bus because of your rule <span style="color: #C2410C">[3]</span>.</span>
+<span style="font-size: 11px; color: #57534E">Searched: alongra (thread, receipts, Ride Finder chat) · 0 app searches needed</span>
+</div>
+<sc-for list="{{cites}}" as="c" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid #F5F5F4"><span style="font-size: 12px; color: #C2410C; width: 24px">{{c.n}}</span><span style="font-size: 10px; font-weight: 600; color: #57534E; width: 90px">{{c.k}}</span><span style="flex: 1; font-size: 13px; color: #1C1917">{{c.t}}</span><span style="font-size: 12px; color: #C2410C">{{c.v}}</span></div>
+</sc-for>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Vague questions just work</span>
+<span><b style="color: #15803D">+</b> Says where it looked</span>
+<span><b style="color: #B91C1C">−</b> Slower, costs a cloud call</span>
+<span><b style="color: #B91C1C">−</b> An answer can be wrong; sources must stay visible</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+srcs: [
+{ k: 'GMAIL', t: 'Stadtwerke · Ihre Rechnung Dezember', v: 'Open in Gmail ↗' },
+{ k: 'FILES', t: 'Downloads · Rechnung_2025-12.pdf', v: 'Open file ↗' }
+],
+searched: [
+{ t: 'alongra ✓', c: '#D4D4D8' }, { t: 'Gmail ✓', c: '#D4D4D8' }, { t: 'Files ✓', c: '#D4D4D8' }, { t: 'Notion – not needed', c: '#71717A' }
+],
+cites: [
+{ n: '[1]', k: 'RIDE FINDER CHAT', t: 'You: “I can only leave after 18:30” · Tue', v: 'Open chat' },
+{ n: '[2]', k: 'RECEIPT', t: 'Booked FlixBus Fri 18:40 · approved Wed 09:12', v: 'Why · Open ticket ↗' },
+{ n: '[3]', k: 'RULE', t: 'never night buses · Ride Finder', v: 'Change · Forget' }
+]
+};
+}
+}
+</script>
+</body>
+</html>
