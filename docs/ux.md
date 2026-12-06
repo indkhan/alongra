@@ -335,7 +335,7 @@ Source files: [design/10-settings/project/](design/10-settings/project/)
 
 **Recommendation:** the top board, which is C + D with B's single sheet. A and E are not used.
 
-**Recommended details (awaiting OK):**
+**Details (accepted with the decision below):**
 - **Four verbs, each doing one thing:**
   - **Pause:** stop watching. Connector reads in the background stop too. It stays paused until you resume, or for 1 hour. The pill shows Paused.
   - **Never watch:** not seen, not stored, not sent. It also wipes that app or site from the 14-day ring.
@@ -373,7 +373,7 @@ Source files: [design/10-settings/project/](design/10-settings/project/)
 - Telling alongra something ("quiet after 11pm") changes its own setting.
 - E is right underneath: one settings file is the truth. The user gets a UI over it, and the AI can read and change all of it.
 
-**Proposed shape (awaiting OK):**
+**Shape (accepted):**
 - **One settings file, with a schema:** `settings.toml` in the data folder. Every setting has a name, a type, a default and a one-line meaning.
 - **Three ways to change it, all writing the same file:**
   - The Settings page in the app, generated from the schema.
@@ -403,3 +403,14 @@ All three:
 - the groups are Accounts, Watching, Offers, Quiet, Models, Memory, Backups and Shortcuts.
 
 **Recommendation:** C. What you say and what you read match word for word.
+
+**Decision (2026-12-06): A · Two panes, together with the shape above.**
+- **Where it lives:** Settings is a page in the app, with a menu on the left (Accounts · Watching · Offers & quiet · Models · Memory · Backups · Shortcuts · Changes) and one group's settings on the right.
+- **How it changes:** the box at the top changes anything you say. Saying it anywhere else (Alt+Space, the thread) works too, and the pill confirms in one line with Undo.
+- **What shows a change:** the changed row is highlighted with "just now · you said it · Undo". The Changes page lists every change with Undo.
+- **What's underneath:** `settings.toml` is the single source. The page is generated from it, the orchestrator edits it through `settings.get` / `settings.set`, and hand edits are checked on save.
+- **Guardrails:** settings change only on your own words, and loosening privacy needs one OK.
+- **The pill** keeps only Pause.
+- **No spend cap.** Spend this month is shown on the Models page.
+- **Screen to cloud:** everything may be used, but nothing is streamed. Only the slice a job needs is sent, on a trigger and after redaction. Images go up only on your hotkey or when a task needs them. Each receipt shows "Sent to cloud".
+- **Problems** become calm Needs you cards, only when a job needs them.
