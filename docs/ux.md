@@ -7,6 +7,7 @@ Shared scenario across all mockups: I'm reading an email from Lena (seminar lead
 ## 1. Pill & Handoff
 
 Canvas: https://claude.ai/artifact/SkkQK2ye3qDvnBqCVB16yM
+Source files: [design/01-pill-handoff/project/](design/01-pill-handoff/project/)
 
 Each option shows three states: **Idle**, **Offer** (I reopen Lena's email; a draft prepared earlier appears), **Handoff** (hotkey over the email).
 
@@ -19,7 +20,14 @@ Each option shows three states: **Idle**, **Offer** (I reopen Lena's email; a dr
 
 Common to all: one proposed outcome pre-filled (Enter = hand off), pinned source chip, removable context chips + "Add", hold-to-talk, alternatives, "draft only — nothing sent without you".
 
-**Decision:** pending.
+**Decisions so far (2026-12-06):**
+- **Not anchored to windows (C) for the pill.** Hard to place on title bars/tabs, and it makes alongra feel tied to one app.
+- **Pill: free placement.** A, B and D are the same pill in different places → the pill is draggable anywhere on screen and remembers its spot. Current idle/offer look is good enough for now.
+- **Handoff look:** not A (side sheet). B, C and D bar styles are all acceptable — to refine.
+- **Offer delivery: two candidates kept open** — floating offer from the pill (A/B/D) vs. draft shown in place inside the source (C).
+- **New requirement: "view in app".** Any result/draft must be openable in its real application (e.g. the draft in Gmail, the page in Notion) to look at it there.
+
+**Still open:** final handoff bar look · in-place vs floating offer · how "view in app" works · Neon's alternative design.
 
 ## 2. Task board & live work — *next*
 ## 3. Answer surfaces (glance · card · live · in place) — *later*
