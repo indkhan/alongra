@@ -1,0 +1,23 @@
+# Architecture Decision Records
+
+One file per decision. Format: Context → Decision → Consequences. To change a decision, add a new ADR that supersedes the old one; don't rewrite history.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-one-orchestrator-no-chats.md) | One orchestrator, no chats — task cards over one log | Accepted |
+| [0002](0002-breathing-room.md) | Breathing room: capabilities, not scripted workflows | Accepted |
+| [0003](0003-draft-by-cost.md) | Draft by cost, with context prefetch | Accepted |
+| [0004](0004-commit-gate.md) | Commit gate: hard for APIs, soft for browser, schedulable | Accepted |
+| [0005](0005-trust-per-agent.md) | Trust lives in each agent's definition | Accepted |
+| [0006](0006-pill-and-handoff.md) | The pill is both proactive surface and command bar; handoff is a verb | Accepted |
+| [0007](0007-return-to-source-delivery.md) | Initiative results are delivered when I return to the source | Accepted |
+| [0008](0008-sensing.md) | Four sensors, UI Automation first, screenshots on demand | Accepted |
+| [0009](0009-stack.md) | TypeScript worker + Electron UI + Rust sensor + SQLite | Accepted |
+| [0010](0010-environments.md) | WSL for terminal, native Chrome on virtual desktop 2 for browser | Accepted |
+| [0011](0011-coding-delegation.md) | Coding is delegated to T3 Code / Claude Code / Codex | Accepted |
+| [0012](0012-model-agnostic-brains.md) | Provider-agnostic models ("brains") | Accepted |
+| [0013](0013-memory.md) | Markdown self-model + SQLite logs, distilled on completion | Accepted |
+| [0014](0014-crew.md) | Crew: user-owned persistent agents as markdown files | Accepted |
+| [0015](0015-local-execution-cloud-models.md) | Local execution, cloud models, no data restrictions by default | Accepted |
+| [0016](0016-whatsapp-web.md) | WhatsApp via WhatsApp Web in the agent browser | Accepted |
+| [0017](0017-prompt-injection-minimal.md) | Prompt injection: minimal mitigation in v1 | Accepted |
