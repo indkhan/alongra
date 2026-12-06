@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option A — Roster + one chat per Crew member</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">A · Roster + one chat per Crew member</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">Market (Grok Bot, OpenClaw channels). A roster window grows from the pill: every Crew member with avatar status, latest update and pending approvals. Open one and you get its chat. Creation is a form: name, avatar, role, instructions, routine.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Talk directly · @Ride Finder (quiet) — roster on the left, its chat on the right</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 30px; width: 440px; height: 300px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15)">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Thesis draft</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; width: 680px; height: 440px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); display: flex; overflow: hidden">
+<div style="width: 230px; border-right: 1px solid #2E2E33; padding: 14px 10px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 11px; color: #71717A; padding: 0 6px 6px">Crew</span>
+<sc-for list="{{roster}}" as="r" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 9px; padding: 8px 6px; border-radius: 10px; background: {{r.bg}}">
+<div style="position: relative; width: 30px; height: 30px; border-radius: 15px; background: {{r.color}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #1C1C1F; flex-shrink: 0">{{r.i}}<span style="position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; border-radius: 5px; background: {{r.dot}}; border: 2px solid #1C1C1F"></span></div>
+<div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 12px; font-weight: 600; color: #F4F4F5">{{r.name}}</span><span style="font-size: 11px; color: #A1A1AA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.line}}</span></div>
+</div>
+</sc-for>
+<span style="margin-top: auto; font-size: 12px; color: #FDBA74; padding: 6px">+ New bot</span>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; padding: 14px 16px; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">Ride Finder</span><span style="font-size: 11px; color: #A1A1AA">quiet · watching FlixBus, BlaBlaCar, DB</span></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: flex-end">
+<sc-for list="{{chat}}" as="c" hint-placeholder-count="4">
+<span style="align-self: {{c.side}}; max-width: 330px; background: {{c.bg}}; color: {{c.fg}}; border-radius: 12px; padding: 8px 11px; font-size: 12px; line-height: 1.45">{{c.t}}</span>
+</sc-for>
+</div>
+<div style="background: #2E2E33; border-radius: 10px; padding: 9px 11px; font-size: 12px; color: #71717A">Message Ride Finder…</div>
+</div>
+</div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Create · "+ New bot" opens a form</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; width: 560px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 14px; font-weight: 600; color: #F4F4F5">New bot</span>
+<sc-for list="{{form}}" as="f" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; color: #A1A1AA">{{f.k}}</span><span style="background: #2E2E33; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #E4E4E7; line-height: 1.45">{{f.v}}</span></div>
+</sc-for>
+<div style="display: flex; gap: 6px"><button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600">Create</button><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px">Cancel</button></div>
+</div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Familiar, everything in one place</span>
+<span><b style="color: #B91C1C">−</b> A chat list again (one per bot)</span>
+<span><b style="color: #B91C1C">−</b> Form-first creation, no rehearsal</span>
+<span><b style="color: #B91C1C">−</b> Results live in bubbles, not in apps</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+roster: [
+{ i: 'M', name: 'Mara', line: 'Brief for Kestrel ready', color: '#FDBA74', dot: '#4ADE80', bg: 'transparent' },
+{ i: 'R', name: 'Ride Finder', line: '3 rides found', color: '#93C5FD', dot: '#60A5FA', bg: '#2E2E33' },
+{ i: 'S', name: 'Scout', line: 'Next run Mon 08:00', color: '#C4B5FD', dot: '#C4B5FD', bg: 'transparent' },
+{ i: 'L', name: 'Ledger', line: 'Waiting: approve €12 split', color: '#86EFAC', dot: '#FB923C', bg: 'transparent' }
+],
+chat: [
+{ t: 'Any rides to Munich on Friday?', side: 'flex-end', bg: '#FB923C', fg: '#1C1C1F' },
+{ t: 'Three so far. Cheapest: FlixBus 18:40, €19.99. BlaBlaCar with Lukas at 18:15, €24.', side: 'flex-start', bg: '#2E2E33', fg: '#E4E4E7' },
+{ t: 'I can only leave after 18:30', side: 'flex-end', bg: '#FB923C', fg: '#1C1C1F' },
+{ t: 'Got it. Then FlixBus 18:40 is the best one. Want me to hold a seat?', side: 'flex-start', bg: '#2E2E33', fg: '#E4E4E7' }
+],
+form: [
+{ k: 'Name', v: 'Ride Finder' },
+{ k: 'Avatar', v: 'R · blue' },
+{ k: 'Role', v: 'Finds the cheapest bus or car share for my trips' },
+{ k: 'Instructions', v: 'Check FlixBus, BlaBlaCar and DB. Under €30. Do not book without asking.' },
+{ k: 'Routine', v: 'Every 3 hours · Mon–Fri' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

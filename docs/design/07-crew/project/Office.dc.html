@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option E — The office on desktop 2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">E · The office on desktop 2</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">New, bold: the agents already work on virtual desktop 2, so make that a place. Each Crew member has a desk: a live tile of the screen it's actually driving. Quiet ones are frosted until you look. You go there on purpose (Ctrl+Win+→ or “Go to the office” in the pill), talk to a desk, and come back. Your own desktop stays clean.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Talk directly · you walk into the office and talk to Ride Finder's desk</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #17171A; flex-shrink: 0">
+<div style="position: absolute; left: 24px; right: 24px; top: 16px; display: flex; align-items: center; gap: 10px"><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">The office</span><span style="font-size: 11px; color: #71717A">desktop 2 · 4 desks · Ctrl+Win+← back to your work</span></div>
+<div style="position: absolute; left: 24px; right: 24px; top: 48px; bottom: 60px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px">
+<sc-for list="{{desks}}" as="d" hint-placeholder-count="4">
+<div style="position: relative; border-radius: 12px; background: #222226; border: 2px solid {{d.border}}; overflow: hidden; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px">
+<div style="width: 22px; height: 22px; border-radius: 11px; box-sizing: border-box; border: 2px {{d.b}} {{d.c}}; background: {{d.bg}}; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: {{d.fg}}">{{d.i}}</div>
+<span style="font-size: 12px; font-weight: 600; color: #F4F4F5">{{d.name}}</span>
+<span style="font-size: 11px; color: {{d.sc}}">{{d.status}}</span>
+</div>
+<div style="flex: 1; margin: 0 10px 10px; border-radius: 8px; background: #F5F5F4; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; filter: {{d.blur}}">
+<span style="font-size: 10px; color: #57534E">{{d.app}}</span>
+<sc-for list="{{d.lines}}" as="l" hint-placeholder-count="3"><span style="font-size: 11px; color: #1C1917">{{l}}</span></sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="position: absolute; left: 24px; right: 24px; bottom: 14px; display: flex; gap: 8px; align-items: center">
+<span style="font-size: 12px; color: #93C5FD">To Ride Finder:</span>
+<div style="flex: 1; background: #2E2E33; border-radius: 10px; padding: 8px 11px; font-size: 12px; color: #E4E4E7">only after 18:30 please</div>
+<span style="font-size: 12px; color: #D4D4D8">→ “Dropped Lukas. FlixBus 18:40 is best.”</span>
+</div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Create · an empty desk appears; describe the job, then the desk replays your week as rehearsal</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #17171A; flex-shrink: 0">
+<div style="position: absolute; left: 24px; right: 24px; top: 16px; display: flex; align-items: center; gap: 10px"><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">The office</span><span style="font-size: 11px; color: #71717A">new desk</span></div>
+<div style="position: absolute; left: 24px; top: 48px; width: 470px; bottom: 24px; border-radius: 12px; border: 2px dashed #52525B; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; color: #A1A1AA">“find me cheap rides whenever I plan a trip”</span>
+<sc-for list="{{qs}}" as="q" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 10px; color: #71717A">{{q.k}}</span><span style="font-size: 12px; color: #F4F4F5; line-height: 1.4">{{q.v}}</span></div>
+</sc-for>
+<div style="margin-top: auto; display: flex; gap: 6px"><button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600">Open desk</button><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px">Bring updates: off</button></div>
+</div>
+<div style="position: absolute; left: 514px; right: 24px; top: 48px; bottom: 24px; border-radius: 12px; background: #222226; padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 600; color: #F4F4F5">Replaying last week · 4 moments</span>
+<div style="flex: 1; border-radius: 8px; background: #E7E5E4; padding: 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px">
+<span style="font-size: 10px; color: #57534E">WhatsApp · Flatmates · Thu 16:45</span>
+<span style="align-self: flex-start; background: #FFFFFF; border-radius: 8px; padding: 6px 8px; font-size: 12px; color: #1C1917">Jonas: anyone driving to Ulm Sat?</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 700; color: #FB923C">NEAR MISS</span><span style="font-size: 12px; color: #D4D4D8">Would wait: Jonas is asking, not you.</span></div>
+<div style="display: flex; gap: 4px"><sc-for list="{{scrub}}" as="s" hint-placeholder-count="4"><span style="flex: 1; height: 4px; border-radius: 2px; background: {{s}}"></span></sc-for></div>
+<div style="display: flex; gap: 6px"><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 12px">Right call</button><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 12px">It should act</button></div>
+</div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Crew feel real; watch them work</span>
+<span><b style="color: #15803D">+</b> Your desktop stays untouched</span>
+<span><b style="color: #B91C1C">−</b> A context switch to a second desktop</span>
+<span><b style="color: #B91C1C">−</b> Results far from the apps you use</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+desks: [
+{ i: 'M', name: 'Mara', status: 'writing brief · Kestrel', sc: '#60A5FA', b: 'solid', c: '#FDBA74', bg: '#FDBA74', fg: '#1C1C1F', border: '#222226', blur: 'none', app: 'Notion · Kestrel call brief', lines: ['Decisions you owe: start date, salary band', 'Open: team size, remote days', 'Jana’s last mail: Tue 09:12'] },
+{ i: 'R', name: 'Ride Finder', status: 'quiet · 3 found', sc: '#A1A1AA', b: 'dashed', c: '#93C5FD', bg: 'transparent', fg: '#93C5FD', border: '#93C5FD', blur: 'none', app: 'Chrome · flixbus.de', lines: ['1 · FlixBus 18:40 → 21:55 · €19.99', '2 · BlaBlaCar Mia 19:10 · €26', '3 · DB 18:52 · €0 extra'] },
+{ i: 'S', name: 'Scout', status: 'quiet · sleeping until Mon 08:00', sc: '#C4B5FD', b: 'dashed', c: '#C4B5FD', bg: 'transparent', fg: '#C4B5FD', border: '#222226', blur: 'blur(3px)', app: 'arXiv · weekly search', lines: ['4 new papers matched', 'from your reading list topics', 'last run Mon 08:00'] },
+{ i: 'L', name: 'Ledger', status: 'waiting on you · €12 split', sc: '#FB923C', b: 'solid', c: '#86EFAC', bg: '#86EFAC', fg: '#1C1C1F', border: '#222226', blur: 'none', app: 'Splitwise · Flat', lines: ['Groceries Sat · €36', 'Your share €12 to Jonas', 'Approve at the gate'] }
+],
+qs: [
+{ k: 'What it does', v: 'Finds the cheapest bus, train or car share for my trips' },
+{ k: 'When it starts', v: 'I say I need a ride, or a trip lands in my calendar' },
+{ k: 'What it can look at', v: 'WhatsApp, Calendar, FlixBus, BlaBlaCar, DB' },
+{ k: 'When it involves me', v: 'Never on its own. Booking waits at the gate.' }
+],
+scrub: ['#4ADE80', '#4ADE80', '#FB923C', '#3F3F46']
+};
+}
+}
+</script>
+</body>
+</html>

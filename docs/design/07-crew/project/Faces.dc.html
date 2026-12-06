@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option C — Faces in the pill</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1120px; height: 1540px; box-sizing: border-box; padding: 40px; background: #FAFAF9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #18181B">C · Faces in the pill</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">New: Crew members live inside the pill as small faces. They only show when you hover it. A filled ring means it brings updates to you; a hollow ring means quiet, with a tiny count if work waits on its page. Click a face and its page grows from the pill: the real results of its job, then one quiet line to talk to it. No bubbles, no history list.</p>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Talk directly · hover pill → click Ride Finder (quiet, 3 waiting)</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 40px; top: 30px; width: 440px; height: 300px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15)">
+<div style="height: 36px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #E7E5E4; font-size: 12px; color: #57534E">Notion — Thesis draft</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+
+<div style="position: absolute; right: 22px; bottom: 56px; width: 470px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end">
+<div style="width: 470px; box-sizing: border-box; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="width: 30px; height: 30px; border-radius: 15px; border: 2px dashed #93C5FD; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #93C5FD">R</div>
+<div style="display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 600; color: #F4F4F5">Ride Finder</span><span style="font-size: 11px; color: #A1A1AA">Quiet · Stuttgart → Munich, Fri after 18:30, under €30</span></div>
+<span style="margin-left: auto; font-size: 11px; color: #60A5FA">watching 3 sites</span>
+</div>
+<sc-for list="{{rides}}" as="r" hint-placeholder-count="3">
+<div style="background: #F5F5F4; border-radius: 10px; padding: 9px 11px; display: flex; align-items: center; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px; flex: 1"><span style="font-size: 13px; font-weight: 600; color: #1C1917">{{r.t}}</span><span style="font-size: 11px; color: #57534E">{{r.d}}</span></div>
+<span style="font-size: 13px; font-weight: 700; color: #1C1917">{{r.p}}</span>
+<span style="font-size: 11px; color: #C2410C">{{r.o}}</span>
+</div>
+</sc-for>
+<span style="font-size: 12px; color: #D4D4D8; line-height: 1.5"><span style="color: #71717A">You:</span> I can only leave after 18:30 · <span style="color: #71717A">Ride Finder:</span> Dropped Lukas' 18:15 car. FlixBus 18:40 is best.</span>
+<div style="display: flex; gap: 6px; align-items: center">
+<div style="flex: 1; background: #2E2E33; border-radius: 10px; padding: 9px 11px; font-size: 12px; color: #71717A">Tell Ride Finder…</div>
+<button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 8px 11px; font-size: 12px; font-weight: 600">Book FlixBus · gate</button>
+</div>
+</div>
+<div style="background: #1C1C1F; border-radius: 999px; padding: 6px 8px 6px 12px; display: flex; align-items: center; gap: 6px">
+<span style="font-size: 12px; color: #D4D4D8; margin-right: 4px">alongra</span>
+<sc-for list="{{faces}}" as="f" hint-placeholder-count="4">
+<div style="position: relative; width: 24px; height: 24px; border-radius: 12px; box-sizing: border-box; border: 2px {{f.b}} {{f.c}}; background: {{f.bg}}; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: {{f.fg}}">{{f.i}}<span style="position: absolute; top: -5px; right: -6px; font-size: 9px; background: #F4F4F5; color: #1C1C1F; border-radius: 6px; padding: 0 3px; display: {{f.show}}">{{f.n}}</span></div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<span style="font-size: 13px; font-weight: 600; color: #44403C; margin-top: 12px">Create · "Handle this next time" on Mara's first brief → the four questions grow from the result, rehearsal under it</span>
+<div style="position: relative; width: 1040px; height: 585px; border-radius: 12px; overflow: hidden; background: #D6D3CE; flex-shrink: 0">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #EDEBE8; border-top: 1px solid #C9C6C1"></div>
+<div style="position: absolute; right: 22px; bottom: 56px; width: 560px; background: #1C1C1F; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.4); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 11px; color: #A1A1AA">From: Kestrel call brief (today) · used as the example</span>
+<sc-for list="{{qs}}" as="q" hint-placeholder-count="4">
+<div style="display: flex; gap: 10px; align-items: baseline"><span style="width: 130px; flex-shrink: 0; font-size: 11px; color: #A1A1AA">{{q.k}}</span><span style="font-size: 12px; color: #F4F4F5; line-height: 1.45">{{q.v}}</span></div>
+</sc-for>
+<span style="font-size: 11px; color: #71717A; margin-top: 2px">Rehearsal · last 2 weeks</span>
+<div style="display: flex; gap: 6px">
+<sc-for list="{{reh}}" as="m" hint-placeholder-count="3">
+<div style="flex: 1; background: #26262A; border-radius: 10px; padding: 8px 9px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 10px; font-weight: 600; color: {{m.c}}">{{m.k}}</span><span style="font-size: 11px; color: #D4D4D8; line-height: 1.4">{{m.v}}</span></div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 6px; align-items: center"><button style="background: #FB923C; color: #1C1C1F; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600">Start as Mara</button><button style="background: #2E2E33; color: #F4F4F5; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 12px">Bring updates: on</button><span style="margin-left: auto; font-size: 11px; color: #A1A1AA">Trust: do-and-tell</span></div>
+</div>
+</div>
+
+<div style="display: flex; gap: 24px; font-size: 13px; color: #57534E; margin-top: 4px">
+<span><b style="color: #15803D">+</b> Everything grows from the pill</span>
+<span><b style="color: #15803D">+</b> Quiet vs reporting visible at a glance</span>
+<span><b style="color: #B91C1C">−</b> Gets crowded past ~6 faces</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+rides: [
+{ t: 'FlixBus · Fri 18:40 → 21:55', d: 'Direct · free cancel until 17:40', p: '€19.99', o: 'FlixBus ↗' },
+{ t: 'BlaBlaCar · Mia · Fri 19:10 → 21:40', d: 'Pickup Stuttgart Hbf · rated 4.9', p: '€26', o: 'BlaBlaCar ↗' },
+{ t: 'DB · Fri 18:52 → 21:31', d: '2 changes · Deutschlandticket', p: '€0 extra', o: 'DB ↗' }
+],
+faces: [
+{ i: 'M', b: 'solid', c: '#FDBA74', bg: '#FDBA74', fg: '#1C1C1F', show: 'none', n: '' },
+{ i: 'R', b: 'dashed', c: '#93C5FD', bg: 'transparent', fg: '#93C5FD', show: 'block', n: '3' },
+{ i: 'S', b: 'dashed', c: '#C4B5FD', bg: 'transparent', fg: '#C4B5FD', show: 'none', n: '' },
+{ i: 'L', b: 'solid', c: '#86EFAC', bg: '#86EFAC', fg: '#1C1C1F', show: 'none', n: '' }
+],
+qs: [
+{ k: 'What it does', v: 'Before client calls, gather the decisions and open questions I need' },
+{ k: 'When it starts', v: 'Calendar event with someone outside my uni, 1 day before' },
+{ k: 'What it can look at', v: 'Gmail threads with them, Notion project page, earlier briefs' },
+{ k: 'When it involves me', v: 'Brief waits in the event; asks only if a doc is missing' }
+],
+reh: [
+{ k: 'WOULD PREP', v: 'Tue · Kestrel interview (Jana)', c: '#4ADE80' },
+{ k: 'WOULD PREP', v: 'Thu · Mistral call (Thomas)', c: '#4ADE80' },
+{ k: 'NEAR MISS · skip?', v: 'Fri · seminar group meeting', c: '#FB923C' }
+]
+};
+}
+}
+</script>
+</body>
+</html>
