@@ -559,7 +559,7 @@ Source files: [design/11-onboarding/project/](design/11-onboarding/project/)
 - This works the same with every brain: harnesses and API models only need the alongra MCP server.
 - Anthropic's managed "programmatic tool calling" is API-only, so it isn't the base.
 
-**Setup wizard (drawn 2026-12-07, awaiting OK).** The canvas now shows the wizard. The earlier pill-based options are in git history.
+**Decision (2026-12-07): the setup wizard below.** The canvas now shows the wizard. The earlier pill-based options are in git history.
 1. **Welcome:** start fresh, or restore from a backup.
 2. **Brains:**
    - Plans are detected on the laptop and connected the best official way. API keys can be added.
