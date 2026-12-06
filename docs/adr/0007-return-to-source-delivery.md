@@ -1,6 +1,6 @@
 # 0007 — Return-to-source delivery
 
-- Status: Accepted
+- Status: Accepted — the "I handed it off" row is superseded by [0018](0018-offer-timing-coworker.md)
 - Date: 2026-12-06
 
 ## Context

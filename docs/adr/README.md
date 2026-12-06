@@ -10,7 +10,7 @@ One file per decision. Format: Context → Decision → Consequences. To change 
 | [0004](0004-commit-gate.md) | Commit gate: hard for APIs, soft for browser, schedulable | Accepted |
 | [0005](0005-trust-per-agent.md) | Trust lives in each agent's definition | Accepted |
 | [0006](0006-pill-and-handoff.md) | The pill is both proactive surface and command bar; handoff is a verb | Accepted |
-| [0007](0007-return-to-source-delivery.md) | Initiative results are delivered when I return to the source | Accepted |
+| [0007](0007-return-to-source-delivery.md) | Initiative results are delivered when I return to the source | Accepted (one row superseded by 0018) |
 | [0008](0008-sensing.md) | Four sensors, UI Automation first, screenshots on demand | Accepted |
 | [0009](0009-stack.md) | TypeScript worker + Electron UI + Rust sensor + SQLite | Accepted |
 | [0010](0010-environments.md) | WSL for terminal, native Chrome on virtual desktop 2 for browser | Accepted |
@@ -21,3 +21,4 @@ One file per decision. Format: Context → Decision → Consequences. To change 
 | [0015](0015-local-execution-cloud-models.md) | Local execution, cloud models, no data restrictions by default | Accepted |
 | [0016](0016-whatsapp-web.md) | WhatsApp via WhatsApp Web in the agent browser | Accepted |
 | [0017](0017-prompt-injection-minimal.md) | Prompt injection: minimal mitigation in v1 | Accepted |
+| [0018](0018-offer-timing-coworker.md) | Offer timing: at the source, plus confident taps; one reminder, then retire | Accepted |

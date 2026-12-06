@@ -155,5 +155,11 @@ Built from the pattern of earlier decisions: no side panels, chat panels, modals
 
 **Recommendation:** C + E with B's rule — offers are finished results (C), shown at natural breaks (E), and anything skipped also comes back at its source (B). No tray window.
 
-**Decision:** pending.
+**Decision (2026-12-06): B + confident taps — "a co-worker next to you"** (see [ADR 0018](adr/0018-offer-timing-coworker.md)).
+- At the source (you open the chat / email / event): offer right away.
+- Elsewhere: tap only when alongra is *sure* you'd do this; learned per kind of offer, or set by telling it. Never during calls, presenting or fullscreen.
+- Offers lead with what's ready (C's content), one line from the pill, ~12 s, paused on hover, no focus stealing.
+- While working: silent. When done: the result waits — click the pill, open the result, or return to the source.
+- Ignored offers come back once at the source, then retire. No missed list, ribbon or catch-up deck (A, D, E dropped).
+- Reviewed with a second opinion (GPT-6.2 Sol): agreed on few interruptions and the one-reminder limit.
 ## 7. Agents & Crew (definition, trust, longer conversations) — *later*
