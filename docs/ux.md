@@ -84,7 +84,10 @@ How alongra answers when I ask something (not a task). Two scenarios per option:
 
 **Recommendation:** D as the frame, E-style widgets inside cards when structure helps, C's page as the full view. Not A — a chat panel is the chatbot we're replacing.
 
-**Decision:** pending.
+**Decision (2026-12-06): D + E.**
+- The elastic pill is the answer surface: glance → card → full view → in app.
+- alongra adds an E-style live widget (calendar slice, re-weightable comparison, …) only when it judges structure would help; otherwise plain glance/card.
+- This covers quick answers. A longer conversational surface — talking with the orchestrator, a Crew member or an agent over many turns — is still open and will be designed with section 7 (Agents & Crew).
 
 ## 4. Commit approvals & receipts — *later*
 ## 5. Agents & Crew (definition, trust) — *later*
