@@ -234,3 +234,16 @@ Scenario: Ride Finder (quiet: bus or car share to Munich, Fri after 18:30) and M
   - A (roster window), B (rules form), E (office desktop).
   - D's "write on the work" as the way to talk. Chat is simpler; D survives only as the rehearsal screen and the lesson line.
 - **Agent wall:** Crew show on the wall like any running work.
+
+## 8. Memory
+
+Decision brief: [design/08-memory/memory-decisions.html](design/08-memory/memory-decisions.html). Open it in a browser: it has 11 decisions with pros and cons, and you click your picks.
+
+How it was made:
+- independent plans from Claude, GPT-6.2 Sol and Gemini 4 Neon;
+- three council rounds (Sol, Neon, then GPT-6.2 Astra);
+- a working session with Claude Opus.
+
+Core (agreed): one thread kept word for word, a commitment register, one knowledge table with time stamps, links to apps instead of copies, a fresh fixed-size context each turn, tagged decision cards for recall, a privacy gateway with a local event router, and correct-once / Forget that reaches everywhere.
+
+Decision: *pending, picks for decisions 1–11*.
