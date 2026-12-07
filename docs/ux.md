@@ -256,7 +256,7 @@ How it was made:
 
 Core (agreed): one thread kept word for word, a commitment register, one knowledge table with time stamps, links to apps instead of copies, a fresh fixed-size context each turn, tagged decision cards for recall, a privacy gateway with a local event router, and correct-once / Forget that reaches everywhere.
 
-**Status (2026-12-07): resume after the Brief Bar.** The architecture is agreed. All 11 picks are open in the HTML brief. Later sections use its recommendations as provisional defaults.
+**Status (2026-12-07): council 2 done, waiting for the owner's approval.** Market research ([market-research-2026-12.md](design/08-memory/market-research-2026-12.md)), a second council with Opus, Sol and Neon under the rule "built for the owner only, privacy is not a constraint" ([result](design/08-memory/council-2/RESULT.md)), a retrieval experiment ([hybrid + rerank 97 % vs text-only 68 %](design/08-memory/experiments/retrieval/README.md)) and a [big-picture review](design/08-memory/council-2/BIG-PICTURE.md). Once approved, the decision brief and a new ADR replace the earlier design.
 
 ## 9. Search & history
 
