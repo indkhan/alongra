@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alongra Memory System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAF9; --surface:#FFFFFF; --sunk:#F1F0EE; --ink:#1C1917; --ink2:#44403C; --muted:#57534E; --line:#D6D3D1;
+  --accent:#C2410C; --accent-bg:#FFF7ED; --accent-line:#FDBA74;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141416; --surface:#1C1C1F; --sunk:#232327; --ink:#F4F4F5; --ink2:#D4D4D8; --muted:#A1A1AA; --line:#3A3A40;
+    --accent:#FB923C; --accent-bg:#2A1D14; --accent-line:#9A4A17;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141416; --surface:#1C1C1F; --sunk:#232327; --ink:#F4F4F5; --ink2:#D4D4D8; --muted:#A1A1AA; --line:#3A3A40;
+  --accent:#FB923C; --accent-bg:#2A1D14; --accent-line:#9A4A17;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.55}
+main{max-width:1020px;margin:0 auto;padding:44px 16px 96px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.12;margin:0 0 10px;letter-spacing:-0.02em}
+h2{font-size:22px;margin:56px 0 6px;letter-spacing:-0.01em}
+h2 .n{color:var(--accent);font-size:14px;font-weight:700;margin-right:8px;vertical-align:2px}
+p{margin:0 0 10px;color:var(--ink2)}
+a{color:var(--accent)}
+.meta{font-size:13px;color:var(--muted);margin-bottom:20px}
+.lede{font-size:18px;color:var(--ink2);max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--muted)}
+.chip b{display:block;font-size:18px;color:var(--ink)}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0}
+.toc a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:var(--surface)}
+.toc a:hover{border-color:var(--accent-line)}
+ul.pts{margin:8px 0 0;padding-left:18px;color:var(--ink2);font-size:15px}
+ul.pts li{margin-bottom:4px}
+.not{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.not div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--ink2);background:var(--surface)}
+.not b{display:block;color:var(--ink)}
+
+figure{margin:14px 0 0}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+figure svg{display:block;width:100%;min-width:720px;height:auto;color:var(--ink)}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px;max-width:80ch}
+svg text{font-family:Inter,system-ui,sans-serif;font-size:12px;fill:currentColor}
+svg .t{font-weight:600;font-size:12.5px}
+svg .s{font-size:11px;fill:var(--muted)}
+svg .h{font-size:11px;font-weight:700;fill:var(--accent);letter-spacing:.06em}
+svg .lab{font-size:11px;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+svg .bx{fill:var(--surface);stroke:var(--line);stroke-width:1.2}
+svg .hot{fill:var(--accent-bg);stroke:var(--accent);stroke-width:1.4}
+svg .sunk{fill:var(--sunk);stroke:none}
+svg .ln{stroke:var(--muted);stroke-width:1.3;fill:none}
+svg .lh{stroke:var(--accent);stroke-width:1.6;fill:none}
+svg .dash{stroke-dasharray:4 4}
+svg .ah{fill:var(--muted)}
+svg .ahh{fill:var(--accent)}
+svg .dot{fill:var(--accent)}
+
+.scroll table{min-width:640px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
+th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+th{background:var(--sunk);font-weight:600;border-top:0}
+td.y{color:var(--accent);font-weight:600}
+td.no{color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}
+.steps div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);font-size:13px;color:var(--ink2)}
+.steps b{display:block;color:var(--accent);font-size:18px}
+.steps i{display:block;font-style:normal;font-weight:600;color:var(--ink);margin-bottom:2px}
+.next{margin-top:12px;border:1px solid var(--accent-line);background:var(--accent-bg);border-radius:12px;padding:14px 16px;font-size:15px}
+@media (max-width:760px){
+  .steps{grid-template-columns:1fr 1fr}
+  .not{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="meta">alongra · §8 Memory · how the system works · 7 Dec 2026 · plan from council 2 + Opus v2 · decisions page: <a href="memory-decisions.html">picks D1–D10</a></div>
+<h1>alongra's memory, end to end</h1>
+<p class="lede">A <b>full local copy of your apps</b>, a <b>live list of everything still open</b> in your life, and an <b>engine</b> that keeps that list current, checks what each change means for you, and speaks only when it matters. Everything alongra does reads from it.</p>
+<div class="chips">
+<div class="chip"><b>4 apps + web</b>Gmail · Calendar · Notion · WhatsApp</div>
+<div class="chip"><b>3 stores</b>core · archive · index</div>
+<div class="chip"><b>9 loop kinds</b>things still open</div>
+<div class="chip"><b>5 search lanes</b>97 % top-3 in our test</div>
+<div class="chip"><b>≤ 3 taps a day</b>the rest waits at the source</div>
+<div class="chip"><b>&lt; €3 a day</b>~1M tokens, mostly cheap models</div>
+</div>
+<div class="not">
+<div><b>Not a chat memory</b>It doesn't just remember what you told it. It reads everything you have.</div>
+<div><b>Not a reminder app</b>It tracks what's open and closes things on proof, so it doesn't nag.</div>
+<div><b>Not a second Notion</b>It never writes its memory into your Notion. It proposes edits to your own pages.</div>
+</div>
+<nav class="toc" aria-label="Sections">
+<a href="#big">1 Big picture</a><a href="#app">2 In the app</a><a href="#stores">3 Stores</a><a href="#write">4 Write path</a><a href="#time">5 Facts over time</a><a href="#read">6 Read path</a><a href="#thread">7 The thread</a><a href="#loops">8 Loops</a><a href="#judge">9 The judge</a><a href="#day">10 A day</a><a href="#learn">11 Learning</a><a href="#correct">12 Correct once</a><a href="#bounds">13 Boundaries</a><a href="#perf">14 Numbers</a><a href="#build">15 Build order</a>
+</nav>
+
+<!-- 1 BIG PICTURE -->
+<h2 id="big"><span class="n">1</span>The big picture</h2>
+<p>Five stages, left to right. Your reactions flow back and tune the engine.</p>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 440" role="img" aria-label="Sources feed a local copy, which is turned into knowledge; an engine reads knowledge and sends single lines to surfaces; reactions flow back.">
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="a1h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahh" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<text class="h" x="20" y="30">1 · SOURCES</text>
+<text class="h" x="200" y="30">2 · LOCAL COPY</text>
+<text class="h" x="400" y="30">3 · KNOWLEDGE</text>
+<text class="h" x="620" y="30">4 · ENGINE</text>
+<text class="h" x="830" y="30">5 · YOU SEE</text>
+<g>
+<rect class="bx" x="20" y="48" width="130" height="36" rx="8"/><text x="85" y="70" text-anchor="middle">Gmail</text>
+<rect class="bx" x="20" y="96" width="130" height="36" rx="8"/><text x="85" y="118" text-anchor="middle">Calendar</text>
+<rect class="bx" x="20" y="144" width="130" height="36" rx="8"/><text x="85" y="166" text-anchor="middle">Notion</text>
+<rect class="bx" x="20" y="192" width="130" height="36" rx="8"/><text x="85" y="214" text-anchor="middle">WhatsApp</text>
+<rect class="bx" x="20" y="240" width="130" height="36" rx="8"/><text x="85" y="262" text-anchor="middle">Watched web pages</text>
+<rect class="bx" x="20" y="288" width="130" height="36" rx="8"/><text x="85" y="310" text-anchor="middle">Thread + Crew chats</text>
+<rect class="bx" x="20" y="336" width="130" height="36" rx="8"/><text x="85" y="358" text-anchor="middle">Screen text</text>
+</g>
+<g>
+<rect class="bx" x="200" y="48" width="150" height="156" rx="10"/>
+<text class="t" x="214" y="72">Mirror</text>
+<text class="s" x="214" y="94">every item</text><text class="s" x="214" y="112">every version</text><text class="s" x="214" y="130">page snapshots</text><text class="s" x="214" y="148">voice-note text</text><text class="s" x="214" y="166">attachments</text>
+<rect class="bx" x="200" y="216" width="150" height="156" rx="10"/>
+<text class="t" x="214" y="240">Index</text>
+<text class="s" x="214" y="262">exact words</text><text class="s" x="214" y="280">word fragments</text><text class="s" x="214" y="298">meaning (vectors)</text><text class="s" x="214" y="316">time</text><text class="s" x="214" y="334">people + links</text>
+</g>
+<g>
+<rect class="bx" x="400" y="48" width="170" height="56" rx="10"/><text class="t" x="414" y="72">Facts about you</text><text class="s" x="414" y="90">labelled by source · dated</text>
+<rect class="hot" x="400" y="112" width="170" height="72" rx="10"/><text class="t" x="414" y="136">Loops + links</text><text class="s" x="414" y="154">9 kinds of open item</text><text class="s" x="414" y="170">what depends on what</text>
+<rect class="bx" x="400" y="192" width="170" height="44" rx="10"/><text class="t" x="414" y="219">People &amp; projects</text>
+<rect class="bx" x="400" y="244" width="170" height="44" rx="10"/><text class="t" x="414" y="271">Thread pyramid</text>
+<rect class="bx" x="400" y="296" width="170" height="76" rx="10"/><text class="t" x="414" y="320">Rule cards</text><text class="s" x="414" y="336">German rules + source</text><text class="t" x="414" y="356">Seen ledger</text>
+</g>
+<g>
+<rect class="bx" x="620" y="48" width="160" height="56" rx="10"/><text class="t" x="634" y="72">Watcher</text><text class="s" x="634" y="90">rules first, cheap AI</text>
+<rect class="bx" x="620" y="112" width="160" height="56" rx="10"/><text class="t" x="634" y="136">Meaning check</text><text class="s" x="634" y="154">"so what for you?"</text>
+<rect class="hot" x="620" y="176" width="160" height="56" rx="10"/><text class="t" x="634" y="200">Judge</text><text class="s" x="634" y="218">worth × sure × timing</text>
+<rect class="bx" x="620" y="256" width="160" height="116" rx="10"/><text class="t" x="634" y="280">Night shift</text><text class="s" x="634" y="300">loop review</text><text class="s" x="634" y="318">briefs for tomorrow</text><text class="s" x="634" y="336">retire stale guesses</text><text class="s" x="634" y="354">merge, tidy</text>
+</g>
+<g>
+<rect class="bx" x="830" y="48" width="130" height="36" rx="8"/><text x="895" y="70" text-anchor="middle">At the source</text>
+<rect class="hot" x="830" y="96" width="130" height="36" rx="8"/><text x="895" y="118" text-anchor="middle">Tap (≤ 3 a day)</text>
+<rect class="bx" x="830" y="144" width="130" height="36" rx="8"/><text x="895" y="166" text-anchor="middle">Day-start line</text>
+<rect class="bx" x="830" y="192" width="130" height="36" rx="8"/><text x="895" y="214" text-anchor="middle">Prep card</text>
+<rect class="bx" x="830" y="240" width="130" height="36" rx="8"/><text x="895" y="262" text-anchor="middle">Brief Bar chips</text>
+<rect class="bx" x="830" y="288" width="130" height="36" rx="8"/><text x="895" y="310" text-anchor="middle">Alt+Space answer</text>
+<rect class="bx" x="830" y="336" width="130" height="36" rx="8"/><text x="895" y="358" text-anchor="middle">Approval card</text>
+</g>
+<line class="ln" x1="152" y1="210" x2="197" y2="210" marker-end="url(#a1)"/><text class="lab" x="175" y="200" text-anchor="middle">sync</text>
+<line class="ln" x1="352" y1="210" x2="397" y2="210" marker-end="url(#a1)"/><text class="lab" x="375" y="200" text-anchor="middle">extract</text>
+<line class="ln" x1="572" y1="140" x2="617" y2="140" marker-end="url(#a1)"/><text class="lab" x="595" y="130" text-anchor="middle">reads</text>
+<line class="ln" x1="617" y1="300" x2="572" y2="300" marker-end="url(#a1)"/><text class="lab" x="595" y="290" text-anchor="middle">updates</text>
+<line class="lh" x1="782" y1="204" x2="827" y2="204" marker-end="url(#a1h)"/><text class="lab" x="805" y="194" text-anchor="middle">1 line</text>
+<path class="lh dash" d="M895 374 V412 H700 V376" marker-end="url(#a1h)"/><text class="lab" x="800" y="428" text-anchor="middle">your reactions → learning</text>
+</svg>
+</div>
+<figcaption>The mirror and index make it <b>know</b> everything. Knowledge turns raw items into facts and open loops. The engine decides what's worth saying, and everything you see is one line from the pill.</figcaption>
+</figure>
+
+<!-- 2 IN THE APP -->
+<h2 id="app"><span class="n">2</span>Where it sits in alongra</h2>
+<p>One memory service with one API (<code>memory.*</code>). Every part of alongra goes through it, and nothing keeps its own copy.</p>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 330" role="img" aria-label="The memory service in the middle; the pill, Brief Bar, Alt+Space and approval gate read from it; Crew and coding agents read scoped capsules and send proposals; connectors and the sensor feed it.">
+<defs>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="bx" x="20" y="20" width="180" height="50" rx="10"/><text class="t" x="110" y="50" text-anchor="middle">Pill + orchestrator</text>
+<rect class="bx" x="270" y="20" width="180" height="50" rx="10"/><text class="t" x="360" y="50" text-anchor="middle">Brief Bar</text>
+<rect class="bx" x="530" y="20" width="180" height="50" rx="10"/><text class="t" x="620" y="50" text-anchor="middle">Alt+Space</text>
+<rect class="bx" x="780" y="20" width="180" height="50" rx="10"/><text class="t" x="870" y="50" text-anchor="middle">Approval gate</text>
+<rect class="hot" x="370" y="135" width="240" height="64" rx="12"/><text class="t" x="490" y="163" text-anchor="middle">Memory service</text><text class="s" x="490" y="182" text-anchor="middle">memory.* · one API, scoped per caller</text>
+<rect class="bx" x="20" y="260" width="180" height="50" rx="10"/><text class="t" x="110" y="290" text-anchor="middle">Crew members</text>
+<rect class="bx" x="270" y="260" width="180" height="50" rx="10"/><text class="t" x="360" y="290" text-anchor="middle">Coding agents</text>
+<rect class="bx" x="530" y="260" width="180" height="50" rx="10"/><text class="t" x="620" y="290" text-anchor="middle">Connectors</text>
+<rect class="bx" x="780" y="260" width="180" height="50" rx="10"/><text class="t" x="870" y="290" text-anchor="middle">Sensor</text>
+<line class="ln" x1="110" y1="72" x2="410" y2="133" marker-start="url(#a2)" marker-end="url(#a2)"/><text class="lab" x="250" y="96" text-anchor="middle">capsule · Used line · "Saved · Undo"</text>
+<line class="ln" x1="360" y1="72" x2="460" y2="133" marker-start="url(#a2)"/><text class="lab" x="400" y="112" text-anchor="middle">chips</text>
+<line class="ln" x1="620" y1="72" x2="520" y2="133" marker-start="url(#a2)" marker-end="url(#a2)"/><text class="lab" x="582" y="112" text-anchor="middle">local search</text>
+<line class="ln" x1="870" y1="72" x2="570" y2="133" marker-start="url(#a2)" marker-end="url(#a2)"/><text class="lab" x="740" y="96" text-anchor="middle">facts a send depends on · holds</text>
+<line class="ln" x1="110" y1="258" x2="410" y2="201" marker-start="url(#a2)" marker-end="url(#a2)"/><text class="lab" x="250" y="238" text-anchor="middle">scoped read · proposals back</text>
+<line class="ln" x1="360" y1="258" x2="460" y2="201" marker-start="url(#a2)" marker-end="url(#a2)"/><text class="lab" x="380" y="226" text-anchor="middle">capsule in · proposals</text>
+<line class="ln" x1="620" y1="258" x2="520" y2="201" marker-end="url(#a2)"/><text class="lab" x="600" y="226" text-anchor="middle">items, deltas</text>
+<line class="ln" x1="870" y1="258" x2="570" y2="201" marker-end="url(#a2)"/><text class="lab" x="740" y="238" text-anchor="middle">screen text · what you've seen</text>
+</svg>
+</div>
+<figcaption>Crew members and coding agents (T3, Claude Code, Codex) get a <b>scoped capsule</b> and can only <b>propose</b> what they learned. Only you, or your own writing, can make something a fact about you.</figcaption>
+</figure>
+
+<!-- 3 STORES -->
+<h2 id="stores"><span class="n">3</span>Three stores, one engine (SQLite)</h2>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 300" role="img" aria-label="Core and archive are encrypted and backed up daily; the index can be rebuilt from them at any time.">
+<defs>
+<marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<path class="ln dash" d="M160 48 V24 H810 V46" marker-end="url(#a3)"/><path class="ln dash" d="M490 48 V24"/>
+<text class="lab" x="650" y="28" text-anchor="middle">rebuild the index anytime</text>
+<rect class="hot" x="20" y="48" width="280" height="150" rx="12"/>
+<text class="t" x="36" y="74">Core</text><text class="s" x="36" y="92">encrypted · backed up daily</text>
+<text x="36" y="120">facts about you · loops + links</text><text x="36" y="140">people · thread pyramid</text><text x="36" y="160">memory_uses · moments</text><text x="36" y="180">your rules · rule cards</text>
+<rect class="bx" x="350" y="48" width="280" height="150" rx="12"/>
+<text class="t" x="366" y="74">Archive</text><text class="s" x="366" y="92">encrypted · backed up daily</text>
+<text x="366" y="120">every revision of every item</text><text x="366" y="140">page snapshots</text><text x="366" y="160">transcripts, screen text</text><text x="366" y="180">things the apps can't give back</text>
+<rect class="bx" x="680" y="48" width="280" height="150" rx="12"/>
+<text class="t" x="696" y="74">Index</text><text class="s" x="696" y="92">rebuildable · memory-mapped · not encrypted (D10)</text>
+<text x="696" y="120">FTS5 words + trigram</text><text x="696" y="140">vectors (cloud embeddings)</text><text x="696" y="160">time</text><text x="696" y="180">people and links graph</text>
+<line class="ln" x1="160" y1="200" x2="160" y2="238" marker-end="url(#a3)"/><line class="ln" x1="490" y1="200" x2="490" y2="238" marker-end="url(#a3)"/>
+<rect class="bx" x="20" y="240" width="610" height="44" rx="10"/>
+<text x="36" y="267">Daily backup → a folder you choose (passphrase) · restore replays Forget, so deleted things stay deleted</text>
+</svg>
+</div>
+<figcaption>Losing the index costs a rebuild. Losing the core would cost alongra's knowledge, so the core and archive are the only things backed up. They're all SQLite files behind one access layer.</figcaption>
+</figure>
+
+<!-- 4 WRITE PATH -->
+<h2 id="write"><span class="n">4</span>Write path: how something becomes memory</h2>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 230" role="img" aria-label="A new item is mirrored, indexed, extracted, checked by the firewall and graded, then written with a write operation to the core; what you say goes straight to the write operation.">
+<defs>
+<marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="a4h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahh" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="bx" x="20" y="40" width="140" height="60" rx="10"/><text class="t" x="90" y="66" text-anchor="middle">New item</text><text class="s" x="90" y="84" text-anchor="middle">mail · message · edit</text>
+<rect class="bx" x="184" y="40" width="140" height="60" rx="10"/><text class="t" x="254" y="66" text-anchor="middle">Mirror</text><text class="s" x="254" y="84" text-anchor="middle">store this version</text>
+<rect class="bx" x="348" y="40" width="140" height="60" rx="10"/><text class="t" x="418" y="66" text-anchor="middle">Index</text><text class="s" x="418" y="84" text-anchor="middle">all 5 lanes</text>
+<rect class="bx" x="512" y="40" width="140" height="60" rx="10"/><text class="t" x="582" y="66" text-anchor="middle">Extract</text><text class="s" x="582" y="84" text-anchor="middle">a recipe per loop kind</text>
+<rect class="bx" x="676" y="40" width="140" height="60" rx="10"/><text class="t" x="746" y="66" text-anchor="middle">Firewall + label</text><text class="s" x="746" y="84" text-anchor="middle">outside text = evidence</text>
+<rect class="hot" x="840" y="40" width="130" height="60" rx="10"/><text class="t" x="905" y="66" text-anchor="middle">Write op</text><text class="s" x="905" y="84" text-anchor="middle">see below</text>
+<line class="ln" x1="162" y1="70" x2="181" y2="70" marker-end="url(#a4)"/>
+<line class="ln" x1="326" y1="70" x2="345" y2="70" marker-end="url(#a4)"/>
+<line class="ln" x1="490" y1="70" x2="509" y2="70" marker-end="url(#a4)"/>
+<line class="ln" x1="654" y1="70" x2="673" y2="70" marker-end="url(#a4)"/>
+<line class="ln" x1="818" y1="70" x2="837" y2="70" marker-end="url(#a4)"/>
+<rect class="bx" x="20" y="150" width="260" height="50" rx="10"/><text class="t" x="36" y="172">You said it</text><text class="s" x="36" y="189">thread · a Yes · your edits</text>
+<path class="lh" d="M282 175 H828 V92 H838" marker-end="url(#a4h)"/><text class="lab" x="555" y="168" text-anchor="middle">straight in · "Saved · Undo", no question asked</text>
+<rect class="bx" x="840" y="150" width="130" height="50" rx="10"/><text class="t" x="905" y="172" text-anchor="middle">Core</text><text class="s" x="905" y="189" text-anchor="middle">→ signal to watcher</text>
+<line class="ln" x1="905" y1="102" x2="905" y2="147" marker-end="url(#a4)"/>
+</svg>
+</div>
+<figcaption>Write ops: <b>ADD</b> · <b>REINFORCE</b> (seen again, but that never makes it truer) · <b>SUPERSEDE</b> (old one closes with a date) · <b>CORRECT</b> (it was wrong) · <b>CONFLICT</b> (two sources disagree, so it asks) · <b>NARROW_SCOPE</b> ("no calls before 10, except Kestrel") · <b>NOOP</b>. Extraction only targets what loops and meaning checks need. Everything else stays searchable in the mirror.</figcaption>
+</figure>
+<table>
+<thead><tr><th>Label</th><th>Comes from</th><th>Can drive a conclusion about you?</th><th>Fades?</th></tr></thead>
+<tbody>
+<tr><td><b>You said it</b></td><td>the thread, a Crew chat, a Yes</td><td class="y">yes</td><td>no</td></tr>
+<tr><td><b>You wrote it</b></td><td>your Notion, sent mail, calendar (shown with its age)</td><td class="y">yes</td><td>no, but "confirm" if old</td></tr>
+<tr><td><b>Noticed</b></td><td>other people's mail and messages, with the exact quote checked</td><td class="no">no, it only shapes drafts (labelled)</td><td>after 60 days unused</td></tr>
+<tr><td><b>Guessed</b></td><td>a pattern alongra worked out</td><td class="no">only after your Yes</td><td>yes</td></tr>
+</tbody>
+</table>
+
+<!-- 5 TIME -->
+<h2 id="time"><span class="n">5</span>Facts over time: nothing is overwritten</h2>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 190" role="img" aria-label="Two versions of the thesis deadline on a timeline: the Notion one valid until 20 November, the new one from 20 November; two query lines show what is true now and what was known in October.">
+<rect class="bx" x="60" y="46" width="757" height="28" rx="6"/><text x="72" y="65">Thesis due 15 Mar 2027 · your Notion (you wrote it)</text>
+<text class="s" x="812" y="65" text-anchor="end">closed 20 Nov</text>
+<rect class="hot" x="817" y="88" width="123" height="28" rx="6"/><text x="808" y="107" text-anchor="end">Thesis due 30 Apr 2027 · you said, 20 Nov →</text>
+<line class="ln dash" x1="720" y1="34" x2="720" y2="140"/><text class="lab" x="720" y="28" text-anchor="middle">"what did we know in Oct?" → 15 Mar</text>
+<line class="lh dash" x1="870" y1="34" x2="870" y2="140"/><text class="lab" x="905" y="134" text-anchor="middle">now → 30 Apr</text>
+<line class="ln" x1="60" y1="150" x2="940" y2="150"/>
+<text class="s" x="60" y="170" text-anchor="middle">Mar 2026</text><text class="s" x="236" y="170" text-anchor="middle">May</text><text class="s" x="412" y="170" text-anchor="middle">Jul</text><text class="s" x="588" y="170" text-anchor="middle">Sep</text><text class="s" x="764" y="170" text-anchor="middle">Nov</text><text class="s" x="940" y="170" text-anchor="middle">Jan 2027</text>
+</svg>
+</div>
+<figcaption>Every fact carries <b>when it was true</b>, <b>when alongra learned it</b>, and when the source was written. So it can answer "now", "back then" and "what did we know then". A meaning check never treats an expired fact as current.</figcaption>
+</figure>
+
+<!-- 6 READ PATH -->
+<h2 id="read"><span class="n">6</span>Read path: finding the evidence</h2>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 270" role="img" aria-label="A query fans out to five search lanes, which are fused with weights, re-ordered by a cross-encoder, checked by the citation lock and packed into a capsule.">
+<defs>
+<marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="a6h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahh" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="bx" x="20" y="108" width="120" height="54" rx="10"/><text class="t" x="80" y="132" text-anchor="middle">Query</text><text class="s" x="80" y="149" text-anchor="middle">you, or a loop</text>
+<rect class="bx" x="190" y="30" width="170" height="34" rx="8"/><text x="202" y="52">Exact words (FTS5)</text>
+<rect class="bx" x="190" y="76" width="170" height="34" rx="8"/><text x="202" y="98">Fragments (trigram)</text>
+<rect class="hot" x="190" y="122" width="170" height="34" rx="8"/><text x="202" y="144">Meaning (vectors)</text>
+<rect class="bx" x="190" y="168" width="170" height="34" rx="8"/><text x="202" y="190">Time</text>
+<rect class="bx" x="190" y="214" width="170" height="34" rx="8"/><text x="202" y="236">People + links</text>
+<g class="ln"><path d="M142 135 L188 47"/><path d="M142 135 L188 93"/><path d="M142 135 L188 139"/><path d="M142 135 L188 185"/><path d="M142 135 L188 231"/></g>
+<g class="ln"><path d="M362 47 L408 135"/><path d="M362 93 L408 135"/><path d="M362 139 L408 135"/><path d="M362 185 L408 135"/><path d="M362 231 L408 135"/></g>
+<rect class="bx" x="410" y="108" width="130" height="54" rx="10"/><text class="t" x="475" y="132" text-anchor="middle">Weighted fusion</text><text class="s" x="475" y="149" text-anchor="middle">tuned on our bench</text>
+<rect class="hot" x="580" y="108" width="120" height="54" rx="10"/><text class="t" x="640" y="132" text-anchor="middle">Re-order</text><text class="s" x="640" y="149" text-anchor="middle">cross-encoder</text>
+<rect class="bx" x="740" y="108" width="110" height="54" rx="10"/><text class="t" x="795" y="132" text-anchor="middle">Citation lock</text><text class="s" x="795" y="149" text-anchor="middle">quote must match</text>
+<rect class="bx" x="880" y="108" width="90" height="54" rx="10"/><text class="t" x="925" y="132" text-anchor="middle">Capsule</text><text class="s" x="925" y="149" text-anchor="middle">12–48k</text>
+<line class="ln" x1="542" y1="135" x2="577" y2="135" marker-end="url(#a6)"/><text class="lab" x="560" y="124" text-anchor="middle">top 50</text>
+<line class="lh" x1="702" y1="135" x2="737" y2="135" marker-end="url(#a6h)"/>
+<line class="ln" x1="852" y1="135" x2="877" y2="135" marker-end="url(#a6)"/>
+</svg>
+</div>
+<figcaption>Right answer in the top 3, over 38 test questions: text only <b>68 %</b> → equal fusion 79 % → weighted 89 % → meaning only 92 % → <b>fusion + re-order 97 %</b>. Text lanes catch train numbers and emails. Meaning catches German↔English and paraphrase. The people lane resolves "mum" and "my supervisor". While you type in Alt+Space, only the local lanes run.</figcaption>
+</figure>
+
+<!-- 7 THREAD -->
+<h2 id="thread"><span class="n">7</span>The thread: one forever, kept small</h2>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 230" role="img" aria-label="Four compression levels: recent talk word for word, dated notes, monthly summaries, chapters; original words always stay in the archive.">
+<rect class="hot" x="340" y="16" width="300" height="40" rx="8"/><text class="t" x="490" y="41" text-anchor="middle">Recent talk, word for word (pinned)</text>
+<rect class="bx" x="250" y="64" width="480" height="40" rx="8"/><text class="t" x="490" y="89" text-anchor="middle">Dated notes: what was said and decided</text>
+<rect class="bx" x="160" y="112" width="660" height="40" rx="8"/><text class="t" x="490" y="137" text-anchor="middle">Monthly summaries</text>
+<rect class="bx" x="90" y="160" width="800" height="40" rx="8"/><text class="t" x="490" y="185" text-anchor="middle">Chapters per project and person</text>
+<text class="s" x="16" y="41">newest</text><text class="s" x="16" y="185">oldest</text>
+<line class="ln" x1="34" y1="50" x2="34" y2="168"/>
+<text class="s" x="490" y="222" text-anchor="middle">Under all of it, the archive keeps every original word, so any line can open the real sentence.</text>
+</svg>
+</div>
+<figcaption>Older talk is compressed in batches, and the pinned recent part is reused as a fixed prefix, so it stays cheap. Before anything is compressed, open promises and facts are saved first. Nothing is deleted.</figcaption>
+</figure>
+
+<!-- 8 LOOPS -->
+<h2 id="loops"><span class="n">8</span>Loops: the heart of it</h2>
+<p>Anything not finished is a loop: <b>question · my promise · their promise · plan · deadline · money · expiry · goal · person event</b>. Each has stakes, evidence, a close rule and a watch plan.</p>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 270" role="img" aria-label="Loop lifecycle: born, open and watched, woken by a signal, judged, then surfaced, waiting or silent, returning to watching; it ends as closed on proof, dropped by you, or expired.">
+<defs>
+<marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="a8h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahh" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="bx" x="20" y="100" width="100" height="48" rx="10"/><text class="t" x="70" y="129" text-anchor="middle">Born</text>
+<rect class="hot" x="170" y="100" width="150" height="48" rx="10"/><text class="t" x="245" y="121" text-anchor="middle">Open + watched</text><text class="s" x="245" y="138" text-anchor="middle">watch plan running</text>
+<rect class="bx" x="380" y="100" width="110" height="48" rx="10"/><text class="t" x="435" y="129" text-anchor="middle">Signal</text>
+<rect class="bx" x="540" y="100" width="150" height="48" rx="10"/><text class="t" x="615" y="121" text-anchor="middle">Meaning + judge</text><text class="s" x="615" y="138" text-anchor="middle">new? matters? when?</text>
+<rect class="hot" x="740" y="44" width="120" height="36" rx="8"/><text x="800" y="66" text-anchor="middle">Said once</text>
+<rect class="bx" x="740" y="106" width="120" height="36" rx="8"/><text x="800" y="128" text-anchor="middle">Waits for source</text>
+<rect class="bx" x="740" y="168" width="120" height="36" rx="8"/><text x="800" y="190" text-anchor="middle">Nothing new</text>
+<line class="ln" x1="122" y1="124" x2="167" y2="124" marker-end="url(#a8)"/><text class="lab" x="145" y="114" text-anchor="middle">extracted</text>
+<line class="ln" x1="322" y1="124" x2="377" y2="124" marker-end="url(#a8)"/><text class="lab" x="350" y="114" text-anchor="middle">wakes</text>
+<line class="ln" x1="492" y1="124" x2="537" y2="124" marker-end="url(#a8)"/><text class="lab" x="515" y="114" text-anchor="middle">evidence</text>
+<path class="ln" d="M692 124 L737 62" marker-end="url(#a8)"/><path class="ln" d="M692 124 L737 124" marker-end="url(#a8)"/><path class="ln" d="M692 124 L737 186" marker-end="url(#a8)"/>
+<path class="ln dash" d="M862 62 H900 V186 H862 M900 124 H862"/>
+<path class="ln dash" d="M900 62 V20 H245 V97" marker-end="url(#a8)"/><text class="lab" x="570" y="24" text-anchor="middle">back to watching</text>
+<rect class="bx" x="40" y="214" width="150" height="40" rx="8"/><text x="115" y="239" text-anchor="middle">Closed · proof found</text>
+<rect class="bx" x="210" y="214" width="150" height="40" rx="8"/><text x="285" y="239" text-anchor="middle">Dropped · by you</text>
+<rect class="bx" x="380" y="214" width="150" height="40" rx="8"/><text x="455" y="239" text-anchor="middle">Expired · date passed</text>
+<path class="lh" d="M230 150 L120 211" marker-end="url(#a8h)"/><path class="lh" d="M250 150 L282 211" marker-end="url(#a8h)"/><path class="lh" d="M270 150 L450 211" marker-end="url(#a8h)"/>
+</svg>
+</div>
+<figcaption>A loop closes only on <b>proof</b> (the sent mail, the arrived file, the payment), never because time passed or the model thinks so. Silence counts as a signal only for sources alongra fully copies.</figcaption>
+</figure>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 150" role="img" aria-label="Links chain loops: a permit renewal needs an enrolment certificate, which needs the semester fee; a change to the fee walks the chain.">
+<defs>
+<marker id="a8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahh" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="bx" x="20" y="40" width="200" height="54" rx="10"/><text class="t" x="36" y="63">Expiry · permit</text><text class="s" x="36" y="81">ends in 12 weeks</text>
+<rect class="bx" x="290" y="40" width="200" height="54" rx="10"/><text class="t" x="306" y="63">Deadline · certificate</text><text class="s" x="306" y="81">from the uni portal</text>
+<rect class="hot" x="560" y="40" width="200" height="54" rx="10"/><text class="t" x="576" y="63">Money · semester fee</text><text class="s" x="576" y="81">€320 by 15 Jan</text>
+<rect class="bx" x="830" y="40" width="130" height="54" rx="10"/><text class="t" x="846" y="63">Rule card</text><text class="s" x="846" y="81">uni rules page</text>
+<line class="lh" x1="288" y1="67" x2="222" y2="67" marker-end="url(#a8b)"/><text class="lab" x="255" y="58" text-anchor="middle">needed by</text>
+<line class="lh" x1="558" y1="67" x2="492" y2="67" marker-end="url(#a8b)"/><text class="lab" x="525" y="58" text-anchor="middle">needed by</text>
+<line class="ln" x1="828" y1="67" x2="762" y2="67"/><text class="lab" x="795" y="58" text-anchor="middle">source</text>
+<text class="s" x="20" y="130">A change to any loop walks its links, so a fee reminder becomes "pay first, then book the appointment".</text>
+</svg>
+</div>
+</figure>
+
+<!-- 9 JUDGE -->
+<h2 id="judge"><span class="n">9</span>The judge: whether, where and when</h2>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 290" role="img" aria-label="Worth, sure and timing feed the judge, which picks one of seven outcomes from hold to drop.">
+<defs>
+<marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="bx" x="20" y="24" width="230" height="60" rx="10"/><text class="t" x="36" y="49">Worth</text><text class="s" x="36" y="68">stakes × new to you × something to do</text>
+<rect class="bx" x="20" y="114" width="230" height="60" rx="10"/><text class="t" x="36" y="139">Sure</text><text class="s" x="36" y="158">evidence strength × this kind's record</text>
+<rect class="bx" x="20" y="204" width="230" height="60" rx="10"/><text class="t" x="36" y="229">Timing</text><text class="s" x="36" y="248">window · where you are · today's budget</text>
+<rect class="hot" x="310" y="100" width="140" height="88" rx="12"/><text class="t" x="380" y="140" text-anchor="middle">Judge</text><text class="s" x="380" y="158" text-anchor="middle">picks one outcome</text>
+<path class="ln" d="M252 54 L307 120" marker-end="url(#a9)"/><path class="ln" d="M252 144 L307 144" marker-end="url(#a9)"/><path class="ln" d="M252 234 L307 168" marker-end="url(#a9)"/>
+<g>
+<rect class="bx" x="520" y="10" width="440" height="30" rx="7"/><text x="534" y="30">In a call, presenting, quiet hours → <tspan font-weight="600">hold</tspan></text>
+<rect class="hot" x="520" y="48" width="440" height="30" rx="7"/><text x="534" y="68">Sure + waiting costs you + budget left → <tspan font-weight="600">tap</tspan></text>
+<rect class="bx" x="520" y="86" width="440" height="30" rx="7"/><text x="534" y="106">You're at anything tied to the loop → <tspan font-weight="600">offer there</tspan></text>
+<rect class="bx" x="520" y="124" width="440" height="30" rx="7"/><text x="534" y="144">Due this week, not urgent → <tspan font-weight="600">day-start line</tspan></text>
+<rect class="bx" x="520" y="162" width="440" height="30" rx="7"/><text x="534" y="182">A meeting with these people is next → <tspan font-weight="600">prep card</tspan></text>
+<rect class="bx" x="520" y="200" width="440" height="30" rx="7"/><text x="534" y="220">A draft depends on it → <tspan font-weight="600">hold at the approval card</tspan></text>
+<rect class="bx" x="520" y="238" width="440" height="30" rx="7"/><text x="534" y="258">Otherwise → <tspan font-weight="600">wait for the source, or drop</tspan></text>
+</g>
+<g class="ln"><path d="M452 144 L518 25"/><path d="M452 144 L518 63"/><path d="M452 144 L518 101"/><path d="M452 144 L518 139"/><path d="M452 144 L518 177"/><path d="M452 144 L518 215"/><path d="M452 144 L518 253"/></g>
+</svg>
+</div>
+<figcaption>Hard limits: at most <b>3 taps a day</b> and 1 per loop. Quiet from 22:00 to 08:00 and at weekends unless it's due that day. Never repeats itself without new evidence. Never tells you what the seen ledger says you already know. No guesses about feelings or health.</figcaption>
+</figure>
+
+<!-- 10 A DAY -->
+<h2 id="day"><span class="n">10</span>What runs when</h2>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 220" role="img" aria-label="A 24-hour timeline: the event router runs all day; watches check pages several times; the night shift runs 2 to 5; you see a day-start line at first unlock and at most three taps.">
+<rect class="sunk" x="150" y="20" width="263" height="160"/><rect class="sunk" x="874" y="20" width="66" height="160"/>
+<text class="s" x="281" y="36" text-anchor="middle">quiet hours</text><text class="s" x="907" y="36" text-anchor="middle">quiet</text>
+<text class="t" x="140" y="62" text-anchor="end">Event router</text><line class="lh" x1="150" y1="58" x2="940" y2="58"/><text class="lab" x="660" y="52" text-anchor="middle">every new item, instantly, no AI</text>
+<text class="t" x="140" y="98" text-anchor="end">Watches</text><line class="ln dash" x1="150" y1="94" x2="940" y2="94"/>
+<circle class="dot" cx="380" cy="94" r="5"/><circle class="dot" cx="446" cy="94" r="5"/><circle class="dot" cx="545" cy="94" r="5"/><circle class="dot" cx="644" cy="94" r="5"/><circle class="dot" cx="743" cy="94" r="5"/><circle class="dot" cx="841" cy="94" r="5"/>
+<text class="t" x="140" y="134" text-anchor="end">Night shift</text><rect class="hot" x="216" y="122" width="99" height="20" rx="5"/><text class="lab" x="370" y="137">loop review · briefs · tidy</text>
+<text class="t" x="140" y="170" text-anchor="end">You see</text>
+<circle class="dot" cx="430" cy="166" r="6"/><text class="lab" x="440" y="160">day-start line</text>
+<circle class="dot" cx="523" cy="166" r="4"/><circle class="dot" cx="680" cy="166" r="4"/><text class="lab" x="690" y="160">taps (≤ 3)</text>
+<line class="ln" x1="150" y1="190" x2="940" y2="190"/>
+<text class="s" x="150" y="208" text-anchor="middle">00</text><text class="s" x="347" y="208" text-anchor="middle">06</text><text class="s" x="545" y="208" text-anchor="middle">12</text><text class="s" x="742" y="208" text-anchor="middle">18</text><text class="s" x="940" y="208" text-anchor="middle">24</text>
+</svg>
+</div>
+<figcaption>Watches check more often as a deadline nears, and a check with no change costs no AI. Whether watches keep running while the laptop sleeps is pick <b>D7</b>.</figcaption>
+</figure>
+
+<!-- 11 LEARNING -->
+<h2 id="learn"><span class="n">11</span>How it learns</h2>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 260" role="img" aria-label="Three learning loops: reactions tune per-kind scores for the judge; misses become bench cases that gate releases; edits teach style at once and rules after three edits plus a yes.">
+<defs>
+<marker id="a11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<text class="h" x="20" y="14">REACTIONS</text>
+<rect class="bx" x="20" y="22" width="200" height="50" rx="10"/><text class="t" x="36" y="44">Moment shown</text><text class="s" x="36" y="61">tap, source, day line</text>
+<rect class="bx" x="270" y="22" width="200" height="50" rx="10"/><text class="t" x="286" y="44">Your reaction</text><text class="s" x="286" y="61">used · ignored · dismissed · wrong</text>
+<rect class="hot" x="520" y="22" width="200" height="50" rx="10"/><text class="t" x="536" y="44">Score per kind</text><text class="s" x="536" y="61">ignored twice → source only</text>
+<rect class="bx" x="770" y="22" width="190" height="50" rx="10"/><text class="t" x="786" y="44">Judge</text><text class="s" x="786" y="61">bolder or quieter</text>
+<line class="ln" x1="222" y1="47" x2="267" y2="47" marker-end="url(#a11)"/><line class="ln" x1="472" y1="47" x2="517" y2="47" marker-end="url(#a11)"/><line class="ln" x1="722" y1="47" x2="767" y2="47" marker-end="url(#a11)"/>
+<path class="ln dash" d="M865 74 V90 H120 V76" marker-end="url(#a11)"/>
+<text class="h" x="20" y="112">MISSES</text>
+<rect class="bx" x="20" y="120" width="200" height="50" rx="10"/><text class="t" x="36" y="142">"You should have told me"</text><text class="s" x="36" y="159">or a wrong moment</text>
+<rect class="bx" x="270" y="120" width="200" height="50" rx="10"/><text class="t" x="286" y="142">Miss log + cause</text><text class="s" x="286" y="159">not spotted · not watched · too low</text>
+<rect class="hot" x="520" y="120" width="200" height="50" rx="10"/><text class="t" x="536" y="142">Proactive bench</text><text class="s" x="536" y="159">replays your real months</text>
+<rect class="bx" x="770" y="120" width="190" height="50" rx="10"/><text class="t" x="786" y="142">Release gates</text><text class="s" x="786" y="159">≥ 90 % useful · 0 false source</text>
+<line class="ln" x1="222" y1="145" x2="267" y2="145" marker-end="url(#a11)"/><line class="ln" x1="472" y1="145" x2="517" y2="145" marker-end="url(#a11)"/><line class="ln" x1="722" y1="145" x2="767" y2="145" marker-end="url(#a11)"/>
+<text class="h" x="20" y="210">EDITS</text>
+<rect class="bx" x="20" y="218" width="200" height="40" rx="10"/><text class="t" x="36" y="243">Your edits to drafts</text>
+<rect class="bx" x="270" y="218" width="200" height="40" rx="10"/><text x="286" y="243">Style: learned at once</text>
+<rect class="bx" x="520" y="218" width="200" height="40" rx="10"/><text x="536" y="243">Rule: 3 edits + your Yes</text>
+<line class="ln" x1="222" y1="238" x2="267" y2="238" marker-end="url(#a11)"/><path class="ln" d="M222 238 H245 V200 H620 V215" marker-end="url(#a11)"/>
+</svg>
+</div>
+<figcaption>Each new kind of moment first runs <b>2 weeks in shadow mode</b>: silent, logging what it would have said. It's allowed to tap only once 90 % of those would-be taps were useful. You can also just say "always tell me about money".</figcaption>
+</figure>
+
+<!-- 12 CORRECT ONCE -->
+<h2 id="correct"><span class="n">12</span>Correct once, fixed everywhere</h2>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 210" role="img" aria-label="Correcting one fact follows memory_uses to every draft, reminder, brief and approved send that used it; sends that depended on it are held.">
+<defs>
+<marker id="a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="a12h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahh" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="bx" x="20" y="80" width="210" height="50" rx="10"/><text class="t" x="36" y="102">You: "it's 30 April now"</text><text class="s" x="36" y="119">or Change on a Used line</text>
+<rect class="hot" x="280" y="80" width="160" height="50" rx="10"/><text class="t" x="296" y="102">Fact superseded</text><text class="s" x="296" y="119">old one closed, kept</text>
+<line class="ln" x1="232" y1="105" x2="277" y2="105" marker-end="url(#a12)"/>
+<rect class="bx" x="560" y="10" width="400" height="36" rx="8"/><text x="574" y="33">Draft to Lena → rewritten</text>
+<rect class="bx" x="560" y="58" width="400" height="36" rx="8"/><text x="574" y="81">Reminder → re-dated</text>
+<rect class="bx" x="560" y="106" width="400" height="36" rx="8"/><text x="574" y="129">Tomorrow's brief → rebuilt</text>
+<rect class="hot" x="560" y="154" width="400" height="36" rx="8"/><text x="574" y="177">Approved send that depended on it → <tspan font-weight="600">held, asks you</tspan></text>
+<path class="ln" d="M442 105 L557 28" marker-end="url(#a12)"/><path class="ln" d="M442 105 L557 76" marker-end="url(#a12)"/><path class="ln" d="M442 105 L557 124" marker-end="url(#a12)"/><path class="lh" d="M442 105 L557 172" marker-end="url(#a12h)"/>
+<text class="lab" x="500" y="60" text-anchor="middle">memory_uses</text>
+</svg>
+</div>
+<figcaption>Every output records which facts it read. Correcting a fact follows that record. <b>Forget</b> uses the same record to delete everywhere, with a 7-day Undo, and leaves a marker so a restored backup can't bring it back.</figcaption>
+</figure>
+
+<!-- 13 BOUNDARIES -->
+<h2 id="bounds"><span class="n">13</span>Boundaries: who can write what</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Writer</th><th>Facts about you</th><th>Rules for alongra</th><th>Loops</th><th>Send, pay, cancel</th></tr></thead>
+<tbody>
+<tr><td><b>You</b> (thread, Yes, edits)</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="y">at the approval card, every time</td></tr>
+<tr><td><b>Your writing</b> (Notion, sent mail, calendar)</td><td class="y">yes, "you wrote it"</td><td class="no">no</td><td class="y">yes</td><td class="no">—</td></tr>
+<tr><td><b>Other people's mail, messages, web pages</b></td><td class="no">no, evidence only</td><td class="no">never</td><td class="y">evidence for loops</td><td class="no">never</td></tr>
+<tr><td><b>alongra's own guesses</b></td><td class="no">only after your Yes</td><td class="no">only after your Yes</td><td class="y">yes, labelled</td><td class="no">never alone</td></tr>
+<tr><td><b>Watches, scouts, Crew</b></td><td class="no">proposals</td><td class="no">no</td><td class="y">evidence</td><td class="no">read-only</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:10px;font-size:14px;color:var(--muted)">Secrets never go to models. The "From:" line on every moment is built by code from what was actually read, so alongra can't claim a source it didn't use.</p>
+
+<!-- 14 NUMBERS -->
+<h2 id="perf"><span class="n">14</span>Numbers it's held to</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>What</th><th>Target</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Right evidence in the top 3</td><td>≥ 97 %</td><td>97 % on our synthetic test; to re-run at 100k+ items with cloud models</td></tr>
+<tr><td>Loop spotting precision, per kind and source</td><td>≥ 97 % before it's switched on</td><td>to measure on your real mail</td></tr>
+<tr><td>Useful taps</td><td>≥ 90 %</td><td>proactive bench + shadow mode</td></tr>
+<tr><td>"Wish I'd known" caught</td><td>≥ 70 %, rising</td><td>proactive bench</td></tr>
+<tr><td>Unwanted moments</td><td>≤ 1 a day</td><td>proactive bench</td></tr>
+<tr><td>False source claims · creepy moments · double nags</td><td>0 · 0 · 0</td><td>one false source claim fails the build</td></tr>
+<tr><td>Context per request</td><td>12k–48k tokens, per route</td><td>set by evaluation</td></tr>
+<tr><td>Cost</td><td>&lt; €3 a day (~1M tokens, mostly cheap models)</td><td>estimate; checks with no change cost nothing</td></tr>
+<tr><td>First day</td><td>fast first read, then backfill newest-first while idle</td><td>design</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- 15 BUILD -->
+<h2 id="build"><span class="n">15</span>Build order</h2>
+<div class="steps">
+<div><b>1</b><i>Loops from your data</i>Gmail, Calendar and Notion copies · thread · questions, promises, deadlines, money · judge v1 · bench</div>
+<div><b>2</b><i>Watches + meaning</i>page watches · "where else" search · dated facts about you · meaning check</div>
+<div><b>3</b><i>Travel + paperwork</i>plans, expiries · links and chains · rule cards · holds on drafts</div>
+<div><b>4</b><i>People + WhatsApp</i>voice notes · person events · person cards</div>
+<div><b>5</b><i>Goals + scouts</i>read-only Crew scouts for jobs, papers, grants</div>
+<div><b>6</b><i>Always on</i>a small host for watches · phone for urgent things</div>
+</div>
+<div class="next">Ten picks are still open (day-start line, tap budget, bank, web watching, always-on host and more). They're on the <a href="memory-decisions.html#decisions">decisions page</a>. Once they're picked, this becomes the new memory ADR.</div>
+<p style="margin-top:14px;font-size:13px;color:var(--muted)">Sources: <a href="v2-plan/opus-plan.md">Opus v2 plan</a> · <a href="council-2/RESULT.md">council 2 result</a> · <a href="council-2/BIG-PICTURE.md">big-picture review</a> · <a href="experiments/retrieval/README.md">retrieval test</a> · <a href="v2-plan/x-moments.md">market scan</a></p>
+</main>
+</body>
+</html>
