@@ -38,3 +38,8 @@ The final plan is written only after all decisions are answered.
 **Answer:** for now, everything shows **on the laptop only**. No phone channel and no location in this version.
 - **Later:** a Telegram bot for the emergency lane, two-way ([issue #7](https://github.com/indkhan/alongra/issues/7)). Location inference goes with it.
 - The emergency lane still exists. For now it means "show at once on the laptop, even when Windows quiet is on".
+
+## Decision 4 · Knowing what's open (2026-12-07)
+**Answer:** **read the screen only.** There is **no browser extension, now or later.** It must work the same in any browser and whether apps are desktop or web, because it sees the whole screen.
+- An Opus deep dive on the best way to read the screen is running; it may also run read-only experiments on this machine. Results: `experiments/screen/REPORT.md`.
+- ADR 0008 stays "no extension". The extension is removed from the plan for good.
