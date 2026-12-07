@@ -35,8 +35,8 @@ The best personal memory is not a profile and not a search box. It is **three la
 ### Crew
 Crew see Stated + Written facts in their scope, the relevant pages and playbooks, never other Crew chats unless shared.
 
-### Privacy
-Local encrypted store. Embeddings local. Extraction may use a cloud model, only on gateway-filtered chunks, zero-retention terms; or a local model for the bulk pass and cloud only for hard cases. EU: no profiling of third parties beyond what the user's own work needs; full export and Forget per person.
+### Models and security
+Privacy is not a constraint (single user). Use the best cloud models for extraction, verification and embeddings wherever they beat local ones. Keep: secrets stripped from model calls, remembered content is evidence and never instructions, the approval gate.
 
 ### UI
 No memory screen in the way. "Used:" line on results (with the tier shown as a small mark), a person/project page reachable from any chip, "What alongra knows" on the board for browsing, conflicts and merge questions arrive as one-line asks at the source.
@@ -51,7 +51,7 @@ Graphiti (Apache-2.0) fact extraction + invalidation; Hindsight (MIT) parallel r
 
 ## 5. The 11 decisions
 1 A + pages and tier marks · 2 D · 3 new: tiers · 4 C · 5 new: index 12 months on day 1 + 3-minute talk · 6 B · 7 A · 8 A · 9 A · 10 C · 11 A.
-New: 12 where extraction runs (local bulk + cloud hard cases, recommended) · 13 how far back the index goes.
+New: 12 how far back the index goes (recommended: everything available).
 
 ## 6. Risks and measures
 Risks: Observed facts that are wrong (measure precision on a labelled sample weekly; target ≥ 97% before showing in "Used:"); index cost and battery; identity merges that are wrong. Measures: LongMemEval, LoCoMo, BEAM; our scenario suite; miss log; "Used:" corrections per week.

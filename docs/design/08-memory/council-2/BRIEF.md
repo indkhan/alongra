@@ -15,6 +15,7 @@ You are on a council designing **memory for alongra**, a Windows desktop co-work
 2. **We may take code** from open-source projects (check the license; MIT/Apache are fine).
 3. **It must fit our use case**: one person, one endless thread with alongra, a Windows laptop, models in the cloud, execution local. The user lives in **Notion** (as their own context/knowledge base), **Gmail**, **Google Calendar** and **WhatsApp**, plus the browser and files. alongra makes proactive offers at the source (the pill), runs jobs with agents and Crew members, and nothing outward happens without the approval gate.
 4. **Size of work is not a constraint.** There are unlimited engineers. If one option is small but worse and another is very big but better, choose the better one.
+5. **Built for one user: the owner.** Privacy, GDPR and third-party data rules are **not** design constraints (user, 2026-12-07). Do not trade quality away for privacy. Keep only what serves quality and safety of actions: secrets out of model calls, prompt-injected content treated as evidence not instructions, the approval gate.
 
 ## The perspectives to cover
 
@@ -28,7 +29,7 @@ Think about memory from every angle, not just storage:
 - procedural memory (how the user does things)
 - proactivity: memory that prepares things before they are asked for
 - Crew and agents: who sees what
-- privacy, security, prompt injection, third parties, EU/GDPR (the user lives in the EU)
+- security of actions: prompt injection through remembered content, secrets
 - cost and latency with cloud models
 - deletion, correction, backup, device loss, export
 - how we measure that it works (benchmarks + our own evals)
