@@ -1,0 +1,260 @@
+{
+ "summary": {
+  "minutes": 25.0,
+  "events": {
+   "fg": 20,
+   "minend": 2,
+   "name_all": 1022,
+   "name_toplevel_fg": 8
+  },
+  "reads": 15,
+  "cpu_seconds": 3.44,
+  "avg_cpu_pct_one_core": 0.23,
+  "avg_cpu_pct_machine": 0.019
+ },
+ "records": [
+  {
+   "t": 1796678045.8,
+   "proc": "T3 Code (Nightly).exe",
+   "title": "<50c>",
+   "addr_ms": 17.2,
+   "doc_ms": 13.7,
+   "url": "t3code://app<0c>/<0c>#<0c>/<36c>/<36c>",
+   "kind": "app",
+   "snap": {
+    "fetch_ms": 55.56,
+    "walk_ms": 9.36,
+    "nodes": 796,
+    "chars": 29073,
+    "visible_chars": 3383
+   },
+   "total_ms": 99.2
+  },
+  {
+   "t": 1796678187.1,
+   "proc": "WindowsTerminal.exe",
+   "title": "<57c>",
+   "addr_ms": 2.0,
+   "doc_ms": 24.7,
+   "url": null,
+   "kind": "app",
+   "snap": {
+    "fetch_ms": 19.83,
+    "walk_ms": 0.51,
+    "nodes": 23,
+    "chars": 435,
+    "visible_chars": 354
+   },
+   "total_ms": 47.8
+  },
+  {
+   "t": 1796678187.5,
+   "proc": "T3 Code (Nightly).exe",
+   "title": "<50c>",
+   "addr_ms": 6.8,
+   "doc_ms": 16.0,
+   "url": "t3code://app<0c>/<0c>#<0c>/<36c>/<36c>",
+   "kind": "app",
+   "snap": {
+    "fetch_ms": 92.98,
+    "walk_ms": 10.71,
+    "nodes": 712,
+    "chars": 25656,
+    "visible_chars": 3380
+   },
+   "total_ms": 131.1
+  },
+  {
+   "t": 1796678277.5,
+   "proc": "brave.exe",
+   "title": "<35c>",
+   "addr_ms": 10.8,
+   "doc_ms": 12.3,
+   "url": "https://youtube.com<0c>/watch",
+   "kind": "web",
+   "snap": {
+    "fetch_ms": 40.63,
+    "walk_ms": 14.81,
+    "nodes": 446,
+    "chars": 8404,
+    "visible_chars": 1622
+   },
+   "total_ms": 80.5
+  },
+  {
+   "t": 1796678315.4,
+   "proc": "T3 Code (Nightly).exe",
+   "title": "<50c>",
+   "addr_ms": 3.8,
+   "doc_ms": 19.9,
+   "url": "t3code://app<0c>/<0c>#<0c>/<36c>/<36c>",
+   "kind": "app",
+   "snap": {
+    "fetch_ms": 102.24,
+    "walk_ms": 12.29,
+    "nodes": 716,
+    "chars": 25704,
+    "visible_chars": 3731
+   },
+   "total_ms": 144.7
+  },
+  {
+   "t": 1796678330.3,
+   "proc": "brave.exe",
+   "title": "<35c>",
+   "addr_ms": 15.8,
+   "doc_ms": 22.8,
+   "url": "https://youtube.com<0c>/watch",
+   "kind": "web",
+   "snap": {
+    "fetch_ms": 54.71,
+    "walk_ms": 14.44,
+    "nodes": 446,
+    "chars": 8403,
+    "visible_chars": 1621
+   },
+   "total_ms": 110.5
+  },
+  {
+   "error": "COMError(-2147467259, 'Unspecified error', (None, None, None, 0, None))",
+   "total_ms": 3770.5
+  },
+  {
+   "t": 1796678351.8,
+   "proc": "brave.exe",
+   "title": "<35c>",
+   "addr_ms": 19.1,
+   "doc_ms": 24.0,
+   "url": "https://youtube.com<0c>/watch",
+   "kind": "web",
+   "snap": {
+    "fetch_ms": 87.72,
+    "walk_ms": 8.56,
+    "nodes": 445,
+    "chars": 8440,
+    "visible_chars": 1658
+   },
+   "total_ms": 143.0
+  },
+  {
+   "t": 1796678442.2,
+   "proc": "WhatsApp.Root.exe",
+   "title": "<10c>",
+   "addr_ms": 126.3,
+   "doc_ms": 141.9,
+   "url": null,
+   "kind": "whatsapp",
+   "snap": {
+    "fetch_ms": 47.78,
+    "walk_ms": 1.05,
+    "nodes": 26,
+    "chars": 203,
+    "visible_chars": 186
+   },
+   "snap_retry": {
+    "fetch_ms": 29.97,
+    "walk_ms": 0.35,
+    "nodes": 26,
+    "chars": 203,
+    "visible_chars": 186
+   },
+   "total_ms": 1849.3
+  },
+  {
+   "t": 1796678449.2,
+   "proc": "brave.exe",
+   "title": "<35c>",
+   "addr_ms": 12.4,
+   "doc_ms": 16.4,
+   "url": "https://youtube.com<0c>/watch",
+   "kind": "web",
+   "snap": {
+    "fetch_ms": 43.65,
+    "walk_ms": 11.78,
+    "nodes": 447,
+    "chars": 8443,
+    "visible_chars": 1661
+   },
+   "total_ms": 86.5
+  },
+  {
+   "t": 1796678460.5,
+   "proc": "WhatsApp.Root.exe",
+   "title": "<10c>",
+   "addr_ms": 3.0,
+   "doc_ms": 28.1,
+   "url": null,
+   "kind": "whatsapp",
+   "snap": {
+    "fetch_ms": 34.56,
+    "walk_ms": 0.74,
+    "nodes": 26,
+    "chars": 203,
+    "visible_chars": 186
+   },
+   "snap_retry": {
+    "fetch_ms": 74.27,
+    "walk_ms": 0.64,
+    "nodes": 39,
+    "chars": 308,
+    "visible_chars": 276
+   },
+   "total_ms": 1642.1
+  },
+  {
+   "t": 1796678508.8,
+   "proc": "brave.exe",
+   "title": "<35c>",
+   "addr_ms": 8.9,
+   "doc_ms": 10.3,
+   "url": "https://youtube.com<0c>/watch",
+   "kind": "web",
+   "snap": {
+    "fetch_ms": 30.22,
+    "walk_ms": 4.75,
+    "nodes": 444,
+    "chars": 8397,
+    "visible_chars": 1615
+   },
+   "total_ms": 55.6
+  },
+  {
+   "error": "COMError(-2147467259, 'Unspecified error', (None, None, None, 0, None))",
+   "total_ms": 3954.9
+  },
+  {
+   "t": 1796678822.5,
+   "proc": "brave.exe",
+   "title": "<35c>",
+   "addr_ms": 35.9,
+   "doc_ms": 21.2,
+   "url": "https://youtube.com<0c>/watch",
+   "kind": "web",
+   "snap": {
+    "fetch_ms": 83.8,
+    "walk_ms": 8.62,
+    "nodes": 444,
+    "chars": 8399,
+    "visible_chars": 1617
+   },
+   "total_ms": 152.4
+  },
+  {
+   "t": 1796678980.2,
+   "proc": "brave.exe",
+   "title": "<39c>",
+   "addr_ms": 10.2,
+   "doc_ms": 17.8,
+   "url": "https://youtube.com<0c>/watch",
+   "kind": "web",
+   "snap": {
+    "fetch_ms": 34.42,
+    "walk_ms": 4.31,
+    "nodes": 299,
+    "chars": 5359,
+    "visible_chars": 1693
+   },
+   "total_ms": 68.4
+  }
+ ]
+}
