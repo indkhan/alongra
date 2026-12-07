@@ -200,6 +200,7 @@ ul.agreed li{margin-bottom:6px}
 <body>
 <main>
 <div class="meta">alongra · UX §8 Memory · v2 plan · 7 Dec 2026 · Opus 5.5 (architect), Claude (chair), Haiku (market scan), council 2 (Opus, Sol, Neon) · built for one owner, privacy is not a constraint</div>
+<p class="src" style="border:1px solid var(--accent-line);background:var(--accent-bg);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--ink2)">This page shows the use cases and the picks. How the system works is in the <a href="memory-system.html">system explainer</a>, and the current plan (v3, reviewed by Sol) is <a href="PLAN.md">PLAN.md</a>. Where the two differ, PLAN.md wins.</p>
 <h1>Memory that follows your life through</h1>
 <p class="lede">Other assistants remember, or remind. alongra keeps track of everything in your life that's still <b>open</b>: questions you asked, promises, plans, deadlines, money, goals, things people told you. It looks for news wherever it could appear, works out what that news means for you, and says so only when it's worth it.</p>
 <div class="idea">
@@ -307,7 +308,7 @@ ul.agreed li{margin-bottom:6px}
 <tr><td class="o">A Claude morning list added tasks it made up</td><td><b>No evidence, no moment.</b> Every item points to a real mail, message, page or something you said.</td></tr>
 <tr><td class="o">Muse said "Gmail isn't connected", then quoted Gmail</td><td><b>Never lie about sources.</b> The From: line is built by code. Missing sources are named: "I can't see your bank."</td></tr>
 <tr><td class="o">A Gmail AI card showed the wrong flight time</td><td><b>Quote, don't paraphrase</b> times, amounts and dates. Show how old each fact is.</td></tr>
-<tr><td class="o">Muse shared a home address under a standing approval; OpenClaw ignored "stop"</td><td><b>No standing approvals for sends.</b> Watches and scouts only read. Every send, payment or cancellation passes the approval card each time.</td></tr>
+<tr><td class="o">Muse shared a home address under a standing approval; OpenClaw ignored "stop"</td><td><b>Effects are checked when they happen.</b> Narrow standing grants are fine (a fixed recipient and format). A free-form send shaped by outside text shows its exact effect for approval. Only you can create rules or grants.</td></tr>
 <tr><td class="o">Friend: "You okay, Eva?"; Gemini: "loves golf"</td><td><b>No guesses about feelings, health or relationships.</b> Health comes only from what you said.</td></tr>
 <tr><td class="o">96 % of ChatGPT memories were added by the model itself</td><td>Facts about you come from you or your own writing. Things alongra only noticed are never used to draw conclusions about you.</td></tr>
 <tr><td class="o">Reminders about things already done</td><td><b>Seen ledger:</b> never reminds you about what you opened, replied to, called or paid.</td></tr>
@@ -355,7 +356,7 @@ ul.agreed li{margin-bottom:6px}
 </div>
 <div class="card" style="margin-top:12px">
 <ul class="agreed">
-<li><b>Shadow mode:</b> each new kind of moment spends 2 weeks silent, logging the taps it would have made. It may tap only once 90 % of those would have been useful.</li>
+<li><b>New kinds of moment</b> start at the source only until replay shows they're useful. You can widen any kind at once.</li>
 <li><b>Spotting loops</b> must be ≥ 97 % precise for each kind and each source before it's switched on.</li>
 <li><b>"You should have told me"</b> goes into a miss log with the cause (not spotted, not watched, judged too low, wrong timing) and becomes a test case.</li>
 <li><b>You can set it in words:</b> "always tell me about money", "never tap me about newsletters".</li>
@@ -392,7 +393,7 @@ ul.agreed li{margin-bottom:6px}
 <p class="src" style="margin-top:8px">Market facts come from public reviews (<a href="v2-plan/x-moments.md">scan</a>). No verified market stories were found for money, opportunities or health, so that ground is open.</p>
 
 <h2 id="decisions">Your picks</h2>
-<p>Ten choices. Click an option, and your picks collect at the bottom. Everything else in this page is the plan, unless you object.</p>
+<p>Eleven choices. Click an option, and your picks collect at the bottom. Everything else in this page is the plan, unless you object.</p>
 <div>
 <div id="decisions-list"></div>
 <div class="picks" aria-live="polite">
@@ -584,7 +585,10 @@ var DECISIONS = [
   {k:"C",t:"Off; only when asked",p:"No judgement at all",c:"Wastes the best data alongra has"}]},
  {id:"D10",q:"Encrypt the search index? (council 2 tie, 2–2)",why:"The core and archive are encrypted either way. The index can be rebuilt and holds no passwords.",rec:"A",opts:[
   {k:"A",t:"No: the index stays unencrypted for speed; BitLocker covers theft",p:"Faster search, simpler",c:"Someone with your unlocked disk could read the index"},
-  {k:"B",t:"Yes: encrypt everything",p:"Everything protected at rest",c:"Slower search; more engineering"}]}
+  {k:"B",t:"Yes: encrypt everything",p:"Everything protected at rest",c:"Slower search; more engineering"}]},
+ {id:"D11",q:"What can Crew agents read?",why:"The orchestrator reads everything. Sol suggested grants per job; you asked for openness. Sends are checked by the executor either way, and rules or grants only ever come from you.",rec:"A",opts:[
+  {k:"A",t:"Everything, by default",p:"Agents use their full ability; no access requests mid-job",c:"A bad page an agent reads could steer what it looks at (but not your rules or its sends)"},
+  {k:"B",t:"Grants per job, which you can widen any time",p:"Tighter blast radius",c:"Agents stop to ask for access; less capable by default"}]}
 ];
 var picks = {};
 try { picks = JSON.parse(localStorage.getItem('alongra-mem-picks-v4') || '{}'); } catch (e) { picks = {}; }
