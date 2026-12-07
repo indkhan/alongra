@@ -9,51 +9,78 @@
 <style>
 :root{
   --bg:#FAFAF9; --surface:#FFFFFF; --sunk:#F5F5F4; --ink:#1C1917; --ink2:#44403C; --muted:#57534E; --line:#E7E5E4;
-  --accent:#C2410C; --accent-bg:#FFF7ED; --accent-line:#FDBA74; --good:#15803D; --bad:#B91C1C; --pill:#1C1C1F; --pill-ink:#F4F4F5; --pill-2:#26262B; --pill-line:#3A3A42; --pill-muted:#A1A1AA;
+  --accent:#C2410C; --accent-bg:#FFF7ED; --accent-line:#FDBA74; --good:#15803D; --bad:#B91C1C;
+  --pill:#1C1C1F; --pill-ink:#F4F4F5; --pill-2:#26262B; --pill-line:#3A3A42; --pill-muted:#A1A1AA;
   --blue:#1D4ED8; --blue-bg:#EFF6FF; --blue-line:#BFDBFE;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#141416; --surface:#1C1C1F; --sunk:#232327; --ink:#F4F4F5; --ink2:#D4D4D8; --muted:#A1A1AA; --line:#2E2E33;
-    --accent:#FB923C; --accent-bg:#2A1D14; --accent-line:#9A4A17; --good:#4ADE80; --bad:#F87171; --pill:#0E0E10; --pill-ink:#F4F4F5; --pill-2:#1F1F23; --pill-line:#34343B;
+    --accent:#FB923C; --accent-bg:#2A1D14; --accent-line:#9A4A17; --good:#4ADE80; --bad:#F87171;
+    --pill:#0E0E10; --pill-ink:#F4F4F5; --pill-2:#1F1F23; --pill-line:#34343B;
     --blue:#93C5FD; --blue-bg:#172033; --blue-line:#1E3A8A;
   }
 }
 :root[data-theme="dark"]{
   --bg:#141416; --surface:#1C1C1F; --sunk:#232327; --ink:#F4F4F5; --ink2:#D4D4D8; --muted:#A1A1AA; --line:#2E2E33;
-  --accent:#FB923C; --accent-bg:#2A1D14; --accent-line:#9A4A17; --good:#4ADE80; --bad:#F87171; --pill:#0E0E10; --pill-ink:#F4F4F5; --pill-2:#1F1F23; --pill-line:#34343B;
+  --accent:#FB923C; --accent-bg:#2A1D14; --accent-line:#9A4A17; --good:#4ADE80; --bad:#F87171;
+  --pill:#0E0E10; --pill-ink:#F4F4F5; --pill-2:#1F1F23; --pill-line:#34343B;
   --blue:#93C5FD; --blue-bg:#172033; --blue-line:#1E3A8A;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.6}
-main{max-width:980px;margin:0 auto;padding:48px 16px 96px}
-h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0 0 8px;letter-spacing:-0.02em}
-h2{font-size:24px;margin:64px 0 12px;letter-spacing:-0.01em}
+main{max-width:1000px;margin:0 auto;padding:48px 16px 120px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:0 0 10px;letter-spacing:-0.02em}
+h2{font-size:24px;margin:72px 0 10px;letter-spacing:-0.01em}
 h3{font-size:17px;margin:0 0 6px}
 p{margin:0 0 12px;color:var(--ink2)}
-.lede{font-size:18px;color:var(--muted);max-width:70ch}
+a{color:var(--accent)}
+.lede{font-size:18px;color:var(--muted);max-width:72ch}
 .meta{font-size:13px;color:var(--muted);margin-bottom:24px}
+.sub{font-size:15px;color:var(--muted);max-width:75ch}
 .toc{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0}
 .toc a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
 .toc a:hover{border-color:var(--accent-line)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.goal b{display:block;margin-bottom:4px}
-.goal span{font-size:14px;color:var(--muted)}
-.goal.newgoal{border-color:var(--accent-line);background:var(--accent-bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .src{font-size:12px;color:var(--muted)}
-.src b{color:var(--ink2);font-weight:600}
-a{color:var(--accent)}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;margin:4px 4px 0 0;border:1px solid var(--line);color:var(--ink2);background:var(--sunk)}
+.tag.k{border-color:var(--blue-line);background:var(--blue-bg);color:var(--blue)}
+.tag.o{border-color:var(--accent-line);background:var(--accent-bg);color:var(--accent)}
 
-/* Dot moment */
-.dot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}
-.quote{border-left:3px solid var(--accent-line);padding:4px 0 4px 14px;color:var(--ink2);font-size:15px}
-.verdict{background:var(--accent-bg);border:1px solid var(--accent-line);border-radius:14px;padding:16px 18px}
-.verdict p{margin:0 0 8px}
-.verdict p:last-child{margin:0}
+/* idea */
+.idea{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.idea .card{padding:14px 16px}
+.idea b{display:block;font-size:15px}
+.idea span{font-size:14px;color:var(--muted)}
+.idea .n{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.06em}
+
+/* flagships */
+.flags{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin-top:16px}
+.flag{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.flag .fh{display:flex;gap:8px;align-items:baseline}
+.flag .fn{font-size:12px;font-weight:700;color:var(--accent)}
+.flag .ft{font-weight:600}
+.flag .joins{font-size:12px;color:var(--muted)}
+.mini{background:var(--pill);color:var(--pill-ink);border:1px solid var(--pill-line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5}
+.mini .d{display:inline-block;width:7px;height:7px;border-radius:4px;background:#FB923C;margin-right:6px;vertical-align:1px}
+.mini .fr{display:block;font-size:11px;color:var(--pill-muted);margin-top:6px}
+
+/* all moments */
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 12px}
+.filters button{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:34px}
+.filters button[aria-pressed="true"]{background:var(--accent-bg);border-color:var(--accent-line);color:var(--accent);font-weight:600}
+.moments{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.mo{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);font-size:14px}
+.mo b{display:block;font-size:14px}
+.mo span{color:var(--muted);font-size:13px}
+.mo .mn{font-size:11px;font-weight:700;color:var(--muted);margin-right:6px}
+.mo.f{border-color:var(--accent-line)}
+.mo.f .mn{color:var(--accent)}
+.count{font-size:13px;color:var(--muted);margin-bottom:8px}
 
 /* timeline */
-.tl{display:flex;flex-direction:column;gap:0;margin-top:12px}
+.tl{display:flex;flex-direction:column;margin-top:12px}
 .step{display:grid;grid-template-columns:92px 22px minmax(0,1fr);gap:12px}
 .step .when{font-size:13px;font-weight:600;color:var(--muted);text-align:right;padding-top:14px}
 .step .rail{position:relative;display:flex;justify-content:center}
@@ -62,12 +89,9 @@ a{color:var(--accent)}
 .step .body{padding:10px 0 14px}
 .step .body b{display:block}
 .step .body span{font-size:14px;color:var(--muted)}
-.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;margin:4px 4px 0 0;border:1px solid var(--line);color:var(--ink2);background:var(--sunk)}
-.tag.k{border-color:var(--blue-line);background:var(--blue-bg);color:var(--blue)}
-.tag.o{border-color:var(--accent-line);background:var(--accent-bg);color:var(--accent)}
 
 /* pill mock */
-.pill{background:var(--pill);color:var(--pill-ink);border:1px solid var(--pill-line);border-radius:16px;padding:14px 16px;max-width:520px;box-shadow:0 14px 34px rgba(0,0,0,.22);font-size:14px}
+.pill{background:var(--pill);color:var(--pill-ink);border:1px solid var(--pill-line);border-radius:16px;padding:14px 16px;max-width:540px;box-shadow:0 14px 34px rgba(0,0,0,.22);font-size:14px}
 .pill .row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .pill .dotc{width:8px;height:8px;border-radius:4px;background:#FB923C;flex:0 0 8px}
 .pill .ttl{font-weight:600}
@@ -78,23 +102,20 @@ a{color:var(--accent)}
 .pill .b1{background:#FB923C;color:#18181B;border-radius:8px;padding:6px 12px;font-weight:600;font-size:13px}
 .pill .b2{background:#2E2E33;border:1px solid #3F3F46;color:#F4F4F5;border-radius:8px;padding:6px 12px;font-size:13px}
 .pill .b3{color:#A1A1AA;padding:6px 4px;font-size:13px}
+.dayline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--pill);color:var(--pill-ink);border:1px solid var(--pill-line);border-radius:999px;padding:8px 16px;font-size:14px;max-width:max-content;box-shadow:0 10px 26px rgba(0,0,0,.2)}
+.dayline .sep{color:#71717A}
 
-/* map */
-.map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:16px;align-items:stretch}
-.stage{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative;display:flex;flex-direction:column;gap:8px}
-.stage .h{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
-.stage .t{font-weight:600;font-size:15px;line-height:1.3}
-.stage ul{margin:0;padding-left:16px;font-size:13px;color:var(--ink2)}
-.stage li{margin-bottom:3px}
-.stage .note{font-size:12px;color:var(--muted);margin-top:auto}
-.stage:not(:last-child)::after{content:"→";position:absolute;right:-10px;top:50%;transform:translate(50%,-50%);font-weight:700;color:var(--accent);background:var(--bg);width:18px;text-align:center;z-index:1}
-.loop{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
-.loop .lp{background:var(--accent-bg);border:1px solid var(--accent-line);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:500}
-.loop .ar{color:var(--accent);font-weight:700}
-.surfaces{margin-top:14px}
-.surfaces table{width:100%;border-collapse:collapse;font-size:14px}
-.surfaces td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
-.surfaces td:first-child{font-weight:600;width:28%}
+/* machine */
+.machine{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.mrow{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.mrow > div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);font-size:14px}
+.mrow .st{background:var(--accent-bg);border-color:var(--accent-line)}
+.mrow .st b{display:block;font-size:15px}
+.mrow .st span{font-size:12px;color:var(--muted)}
+.mrow .ex{background:var(--sunk);color:var(--ink2)}
+.mhead{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:12px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.05em;padding:0 4px}
+.found{margin-top:10px;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--ink2);background:var(--surface)}
+.found b{color:var(--ink)}
 
 /* tables */
 .scroll{overflow-x:auto}
@@ -102,6 +123,8 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--su
 table.cmp th,table.cmp td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
 table.cmp th{background:var(--sunk);font-weight:600;border-top:0}
 table.cmp td.o{color:var(--muted);font-size:13px}
+table.cmp td.us{background:var(--accent-bg);font-weight:500}
+table.cmp th.us{color:var(--accent)}
 
 /* labels */
 .ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -117,13 +140,23 @@ table.cmp td.o{color:var(--muted);font-size:13px}
 .bar .fill{height:100%;background:var(--muted)}
 .bar.best .fill{background:var(--accent)}
 .bar .v{font-weight:600;text-align:right}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}
+.gate{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
+.gate b{display:block;font-size:22px;color:var(--accent);line-height:1.2}
+.gate span{font-size:13px;color:var(--muted)}
 
-/* stories */
-.story ol{margin:8px 0 0;padding-left:20px;color:var(--ink2);font-size:15px}
-.story li{margin-bottom:4px}
+/* build */
+.build{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.bs{display:grid;grid-template-columns:44px minmax(0,1.4fr) minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);font-size:14px;align-items:start}
+.bs .bn{font-size:22px;font-weight:700;color:var(--accent);line-height:1}
+.bs b{display:block;font-size:15px}
+.bs span{color:var(--muted)}
+
+ul.agreed{margin:0;padding-left:20px;color:var(--ink2)}
+ul.agreed li{margin-bottom:6px}
 
 /* decisions */
-.decision{margin-bottom:20px}
+.decision{margin-bottom:18px}
 .decision .q{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .decision .num{font-size:13px;font-weight:700;color:var(--accent)}
 .decision .why{font-size:14px;color:var(--muted);margin:4px 0 12px}
@@ -139,136 +172,168 @@ table.cmp td.o{color:var(--muted);font-size:13px}
 .pc div{color:var(--ink2)}
 .pc .p::before{content:"+ ";color:var(--good);font-weight:700}
 .pc .c::before{content:"− ";color:var(--bad);font-weight:700}
-.picks{position:sticky;bottom:16px;margin-top:32px;background:var(--pill);color:var(--pill-ink);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 18px 40px rgba(0,0,0,0.25)}
+.picks{position:sticky;bottom:16px;margin-top:28px;background:var(--pill);color:var(--pill-ink);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 18px 40px rgba(0,0,0,0.25)}
 .picks code{font-family:Inter,sans-serif;font-weight:600;font-size:15px;letter-spacing:0.02em}
 .picks button{font:600 14px Inter,sans-serif;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px}
 .picks .go{background:#FB923C;color:#1C1C1F}
 .picks .ghost{background:#2E2E33;color:#F4F4F5}
 .picks span.hint{font-size:13px;color:#A1A1AA}
-ul.agreed{margin:0;padding-left:20px;color:var(--ink2)}
-ul.agreed li{margin-bottom:6px}
 
 @media (max-width:860px){
-  .map{grid-template-columns:1fr}
-  .stage:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-10px;transform:translate(50%,50%)}
-  .dot{grid-template-columns:1fr}
+  .idea{grid-template-columns:1fr 1fr}
   .ladder{grid-template-columns:1fr 1fr}
+  .mrow,.mhead{grid-template-columns:1fr}
+  .mhead{display:none}
+  .mrow{gap:4px;margin-bottom:8px}
+  .bs{grid-template-columns:36px minmax(0,1fr)}
+  .bs > div:last-child{grid-column:2}
 }
 @media (max-width:640px){
+  .idea{grid-template-columns:1fr}
   .pc{grid-template-columns:1fr}
   .bar{grid-template-columns:120px minmax(0,1fr) 44px;font-size:13px}
   .step{grid-template-columns:64px 18px minmax(0,1fr)}
-  .surfaces td:first-child{width:auto}
+  .dayline{border-radius:16px}
 }
 </style>
 </head>
 <body>
 <main>
-<div class="meta">alongra · UX §8 Memory · 7 Dec 2026 · Council 2: Claude (chair), Opus 5.5, GPT-6.2 Sol, Gemini 4 Neon · built for one owner, privacy is not a constraint</div>
-<h1>Memory: how alongra knows you, and follows up on its own</h1>
-<p class="lede">alongra keeps a copy of everything in your apps, remembers what you said and what was promised, keeps track of what you're still waiting to find out, and checks back on its own. When something changes your plans, it tells you once, with the source.</p>
+<div class="meta">alongra · UX §8 Memory · v2 plan · 7 Dec 2026 · Opus 5.5 (architect), Claude (chair), Haiku (market scan), council 2 (Opus, Sol, Neon) · built for one owner, privacy is not a constraint</div>
+<h1>Memory that follows your life through</h1>
+<p class="lede">Other assistants remember, or remind. alongra keeps track of everything in your life that's still <b>open</b>: questions you asked, promises, plans, deadlines, money, goals, things people told you. It looks for news wherever it could appear, works out what that news means for you, and says so only when it's worth it.</p>
+<div class="idea">
+<div class="card"><div class="n">1 · KNOW</div><b>A full copy of your apps</b><span>Gmail, Calendar, Notion, WhatsApp and the thread, with every version, searchable in milliseconds.</span></div>
+<div class="card"><div class="n">2 · TRACK</div><b>Everything still open</b><span>Each open item is a "loop", with what it's waiting for, what depends on it, and the proof that closes it.</span></div>
+<div class="card"><div class="n">3 · WATCH</div><b>Where news could appear</b><span>Reply threads, web pages, strike pages, portals, job boards, re-checked on a plan.</span></div>
+<div class="card"><div class="n">4 · TELL</div><b>Only what's worth it</b><span>What it means for you, cited, at the right moment. Usually where you already are.</span></div>
+</div>
 <nav class="toc" aria-label="Sections">
-<a href="#want">What we want</a><a href="#dot">The Dot moment</a><a href="#map">How it's wired into the app</a><a href="#learn">How it learns</a><a href="#find">How it finds</a><a href="#stories">Stories</a><a href="#origin">Where each piece came from</a><a href="#decisions">Your picks</a><a href="#agreed">Decided</a>
+<a href="#flagships">10 flagship moments</a><a href="#all">All 59 moments</a><a href="#dot">The Dot moment</a><a href="#machine">How it works</a><a href="#loops">Loop kinds</a><a href="#surfaces">Where you see it</a><a href="#rules">No nagging</a><a href="#trust">Trust</a><a href="#good">How it gets good</a><a href="#build">Build order</a><a href="#best">vs the market</a><a href="#decisions">Your picks</a><a href="#origin">Where it came from</a>
 </nav>
 
-<h2 id="want">What we want</h2>
-<div class="grid">
-<div class="card goal"><b>Nothing gets lost</b><span>Every promise, intention and open question is tracked until it's done, answered or dropped.</span></div>
-<div class="card goal"><b>Never re-explain</b><span>People, projects, preferences and past decisions are there when the work needs them.</span></div>
-<div class="card goal"><b>Finds anything, exactly</b><span>Years later, across apps and languages, with the real words and a link to the original.</span></div>
-<div class="card goal newgoal"><b>Follows up on its own</b><span>It checks back on what you're waiting for, notices when the answer appears somewhere else, and tells you what it means for you.</span></div>
-</div>
+<h2 id="flagships">Ten moments that make you say "how did it know?"</h2>
+<p class="sub">The pattern behind every one: it joins <b>two or more sources you never looked at together</b>, adds <b>one rule or fact about you</b>, and arrives <b>before the window closes</b>.</p>
+<div class="flags" id="flags"></div>
 
-<h2 id="dot">The Dot moment</h2>
-<div class="dot">
-<div>
-<p class="quote">You emailed Mistral asking whether they cover travel for the Paris hackathon. They never replied. Two days later Dot saw on the hackathon page that travel and accommodation aren't covered, and told you on its own. It added: the event is for master's students and recent graduates, so don't book until Mistral confirms they'll accept a bachelor's student.</p>
-<p>That is the bar. Dot did four things: it <b>noticed you had an open question</b>, <b>knew where else the answer could appear</b>, <b>checked back on its own</b>, and <b>connected the answer to facts about you</b>.</p>
-</div>
-<div class="verdict">
-<p><b>Could the council design do this?</b> Only partly. It would have kept your email, tracked "waiting on Mistral", and closed the loop when Mistral replied. But Mistral never replied, so the loop would have gone quiet after 7 days, and nothing would ever have looked at the website.</p>
-<p><b>What this page adds:</b> open questions as their own kind of memory, <b>watches</b> that re-check the places an answer could appear, a <b>"what does this mean for you"</b> check, and a rule that the answer to your own question may tap you once.</p>
-<p><b>Is it the best way for us?</b> Yes. Dot does this in a chat. alongra does it at the source, with the page one click away, a draft question to Mistral ready, and every claim citing where it came from.</p>
-</div>
-</div>
+<h2 id="all">Everything it can do: 59 moments</h2>
+<p class="sub">These aren't extra features. Each one is the same machine (below) running on a different kind of loop. Adding a new kind of moment means adding a recipe, not new storage.</p>
+<div class="filters" id="filters" role="group" aria-label="Filter moments by area"></div>
+<div class="count" id="count"></div>
+<div class="moments" id="moments"></div>
 
-<h3 style="margin-top:28px">How alongra would handle it</h3>
+<h2 id="dot">Your Dot moment, in alongra</h2>
+<p class="sub">You emailed Mistral asking whether hackathon travel is reimbursed. They never replied. Two days later their page said it isn't, and that the event targets master's students. Here's every step.</p>
 <div class="tl">
-<div class="step"><div class="when">Day 0, 10:14</div><div class="rail"><span></span></div><div class="body"><b>You send the email to Mistral</b><span>The copy of your Gmail stores it. Because you wrote it, it counts as your own words.</span><br><span class="tag">Gmail copy</span><span class="tag k">you wrote it</span></div></div>
-<div class="step"><div class="when">Day 0, 10:14</div><div class="rail"><span></span></div><div class="body"><b>alongra writes down an open question</b><span>"Does Mistral cover travel for the Paris hackathon?" It's linked to the hackathon (date, city), to your plan to go, and to the decision it blocks: booking travel.</span><br><span class="tag o">open question</span><span class="tag">project: Mistral hackathon</span></div></div>
-<div class="step"><div class="when">Day 0, 10:15</div><div class="rail"><span></span></div><div class="body"><b>It plans where the answer could appear</b><span>1) a reply in that email thread, checked the moment mail arrives; 2) the hackathon page and its FAQ, checked every morning; 3) Mistral's event announcements, checked every two days. It checks more often as the event gets closer.</span><br><span class="tag o">watches</span></div></div>
-<div class="step"><div class="when">Day 1, night</div><div class="rail"><span></span></div><div class="body"><b>Night shift: checks the page</b><span>Nothing has changed. It keeps a copy of the page so tomorrow's check can see exactly what changed.</span><br><span class="tag">night shift</span><span class="tag">page copy</span></div></div>
-<div class="step"><div class="when">Day 2, 08:30</div><div class="rail"><span></span></div><div class="body"><b>The page changed</b><span>It now says: "Travel and accommodation are not covered. Meals provided. Open to master's students and recent graduates." A model reads only the changed part and asks: does this answer an open question? Yes.</span><br><span class="tag o">answer found</span></div></div>
-<div class="step"><div class="when">Day 2, 08:30</div><div class="rail"><span></span></div><div class="body"><b>"What does this mean for you?"</b><span>It checks what it knows about you. "You're a bachelor's student" (from your university profile in Notion, so you wrote it) doesn't match "master's students and recent graduates". So: don't book until Mistral confirms.</span><br><span class="tag k">your Notion</span><span class="tag">consequence check</span></div></div>
-<div class="step"><div class="when">Day 2, 08:31</div><div class="rail"><span></span></div><div class="body"><b>It taps you once</b><span>The answer to your own question changed a plan, so it counts as something you'd want to know now. It waits if you're in a call. It keeps one open question: "Will they accept a bachelor's student?", and the reply watch stays on.</span><br><span class="tag o">tap once</span></div></div>
+<div class="step"><div class="when">Day 0, 10:14</div><div class="rail"><span></span></div><div class="body"><b>A loop is born</b><span>Your sent mail asks a question, so alongra writes a <i>question</i> loop: asked Mistral; blocks "book the train"; at stake: about €120.</span><br><span class="tag">Gmail copy</span><span class="tag o">question loop</span></div></div>
+<div class="step"><div class="when">Day 0, 10:15</div><div class="rail"><span></span></div><div class="body"><b>Linked and watched</b><span>It's linked to the calendar event and the event page (found from the links in the mail). The watch plan: the reply thread on every new mail, the event page daily (twice a day in the final week), the FAQ every 3 days.</span><br><span class="tag o">links</span><span class="tag o">watch plan</span></div></div>
+<div class="step"><div class="when">Day 1</div><div class="rail"><span></span></div><div class="body"><b>No change</b><span>The page is compared with its last copy, without any AI. Nothing new, so nothing is said. Fetches without a change cost nothing.</span><br><span class="tag">snapshot</span></div></div>
+<div class="step"><div class="when">Day 2, 09:12</div><div class="rail"><span></span></div><div class="body"><b>Signal: one paragraph changed</b><span>A cheap model reads only the changed part and answers one question: "does this answer the open question?" Yes: travel isn't covered.</span><br><span class="tag o">watcher</span></div></div>
+<div class="step"><div class="when">Day 2, 09:12</div><div class="rail"><span></span></div><div class="body"><b>Meaning check: "so what for you?"</b><span>It follows the links: the booking plan is affected. The page also says the event is for master's students. It compares that with your degree (a fact you wrote, with its date), so the conclusion is: not covered, and confirm you're eligible before booking.</span><br><span class="tag k">your own words</span><span class="tag o">meaning check</span></div></div>
+<div class="step"><div class="when">Day 2, 09:13</div><div class="rail"><span></span></div><div class="body"><b>The judge: worth × sure × timing</b><span>Worth is high (money and a plan). Sure is high (an exact quote from the official page). Waiting has a cost (you might book). No call is running, and today's tap budget isn't used up. So it taps once, and the eligibility part stays open.</span><br><span class="tag o">judge</span><span class="tag">tap 1 of 3 today</span></div></div>
 </div>
-
-<div class="pill" style="margin-top:12px" role="img" aria-label="Pill notification mockup">
-<div class="row"><span class="dotc"></span><span class="ttl">Mistral hackathon: travel isn't covered</span></div>
-<div class="txt">The hackathon page now says travel and accommodation aren't covered (meals are). It's open to master's students and recent graduates, so I wouldn't book anything until Mistral confirms they'll take a bachelor's student. They haven't replied to your email from Monday.</div>
-<div class="used">Used: <b>you're a bachelor's student</b> · your Notion · <b>your question to Mistral</b> · Gmail, Mon</div>
-<div class="acts"><span class="b1">Open page ↗</span><span class="b2">Draft question to Mistral</span><span class="b3">Later</span></div>
+<div class="pill" style="margin-top:12px" role="img" aria-label="Pill tap mockup">
+<div class="row"><span class="dotc"></span><span class="ttl">Mistral hackathon: travel isn't reimbursed</span></div>
+<div class="txt">Mistral's page now says travel and accommodation aren't covered. It also says the event is for master's students, so confirm you can join before you book anything. They haven't replied to your mail.</div>
+<div class="used">From: <b>event page</b> · checked 09:12 · <b>your mail to Mistral</b> · 3 Dec · <b>your degree</b> · your Notion</div>
+<div class="acts"><span class="b1">Open page ↗</span><span class="b2">Draft question to Mistral</span><span class="b3">Why?</span></div>
 </div>
+<p class="src" style="margin-top:8px">The "From:" line is built by code from what was actually read. The model never writes it, so it can't claim a source it didn't use (Muse was caught doing exactly that).</p>
 
-<h2 id="map">How it's wired into the app</h2>
-<p>Five stages, left to right. Everything you see in the app comes out of stage 5, and every line in it points back to stage 1.</p>
-<div class="map">
-<div class="stage"><div class="h">1 · SOURCES</div><div class="t">Where things come from</div>
-<ul><li>Your thread with alongra and Crew chats</li><li>Gmail · Calendar · Notion · WhatsApp</li><li>Web pages it watches</li><li>Screen text (90 days)</li><li>Your edits to drafts</li></ul>
-<div class="note">Connectors, the WhatsApp Web box, the sensor</div></div>
-<div class="stage"><div class="h">2 · COPY</div><div class="t">A full copy, every version</div>
-<ul><li>Every mail, page, event and chat, with each past version</li><li>Search index: words, word fragments, meaning, dates, links</li><li>Archive for things the app can't give back</li></ul>
-<div class="note">Rebuildable index + backed-up archive</div></div>
-<div class="stage"><div class="h">3 · KNOWLEDGE</div><div class="t">What alongra knows</div>
-<ul><li>Facts, each labelled by how sure it is, with its quote</li><li>Promises, both ways</li><li><b>Open questions</b></li><li>Intentions ("when I prep for Kestrel…")</li><li>Goals</li><li>People and projects across apps</li><li>Playbooks: how you do things</li></ul>
-<div class="note">Core database, backed up daily</div></div>
-<div class="stage"><div class="h">4 · THINKING</div><div class="t">What runs on its own</div>
-<ul><li><b>Event router</b>: instant, no AI. A new mail or message is matched to promises, questions and people</li><li><b>Watches</b>: on a schedule, re-check the places an answer could appear</li><li><b>Night shift</b>: tidy, merge, retire stale guesses, write briefs for tomorrow</li><li><b>Consequence check</b>: what does this change for you?</li></ul>
-<div class="note">Cheap models, batched; idle and charging when possible</div></div>
-<div class="stage"><div class="h">5 · NOW</div><div class="t">Your situation today</div>
-<ul><li>Active projects and their state</li><li>This week's priorities and deadlines</li><li>Who is waiting on whom</li><li>Open questions about to matter</li><li>Briefs for today's meetings</li></ul>
-<div class="note">Rebuilt nightly, updated on every event</div></div>
+<h2 id="machine">How it works: one machine for every moment</h2>
+<p class="sub">Read it left to right: the stage, what it does, and what it did in the Mistral case.</p>
+<div class="machine">
+<div class="mhead"><span>STAGE</span><span>WHAT IT DOES</span><span>MISTRAL EXAMPLE</span></div>
+<div class="mrow"><div class="st"><b>1 · Signals</b><span>what wakes things up</span></div><div>A new mail, message, Notion edit or calendar change · time (due soon, before a meeting) · a web page changed · silence (nothing came, only for sources we fully copy) · arrival · what's on your screen.</div><div class="ex">The event page changed one paragraph.</div></div>
+<div class="mrow"><div class="st"><b>2 · Watcher</b><span>rules first, cheap AI only when stuck</span></div><div>Matches the signal to open loops by hard keys: thread ID, sender, booking number, person, date. A cheap model reads only the changed text when rules can't decide. Keeps each loop's watch plan.</div><div class="ex">Event page → the "travel reimbursed?" question.</div></div>
+<div class="mrow"><div class="st"><b>3 · Loops + links</b><span>things in flight</span></div><div>Nine kinds of open item (below). Links say what depends on what: "permit needs the certificate, which needs the fee". A change walks the links.</div><div class="ex">Question → blocks "book the train" → linked to the hackathon dates.</div></div>
+<div class="mrow"><div class="st"><b>4 · Meaning check</b><span>so what for you?</span></div><div>Compares the news with facts about you (only what you said or wrote, with dates) and German rules from rule cards (each with a source page and a checked date). Writes one cited conclusion.</div><div class="ex">Not covered + master's only → confirm before booking.</div></div>
+<div class="mrow"><div class="st"><b>5 · Judge</b><span>worth × sure × timing</span></div><div>Worth = stakes × new to you × something to do. Sure = strength of the evidence × this kind's track record. Timing = when the window closes, where you are, quiet hours, today's budget. The outcome: tap, wait for the source, prep, gate hold, day-start line, or drop.</div><div class="ex">High, high, waiting costs → tap.</div></div>
+<div class="mrow"><div class="st"><b>6 · Surface</b><span>always from the pill</span></div><div>Where you are (the source), a rare tap, a prep card, a hold in the approval card, a Brief Bar chip, a person card, an Alt+Space answer, the day-start line.</div><div class="ex">One tap with the "From:" line.</div></div>
+<div class="mrow"><div class="st"><b>7 · Your reaction</b><span>how it learns</span></div><div>Used, ignored, dismissed, "wrong", or did it yourself later. That trains the judge for each kind of moment, and every miss becomes a test case.</div><div class="ex">You clicked Draft → "answers to your questions" gets bolder.</div></div>
 </div>
+<div class="found"><b>The foundation underneath (council 2, kept):</b> a full local copy of Gmail, Calendar, Notion and WhatsApp with every version · the thread kept word for word · facts labelled by how alongra knows them, with dates · quotes checked against the original · five searches + a reranker (97 % in our test) · people merged only on an exact email or phone number · Forget with a 7-day Undo · backups. <b>Two new helpers:</b> <i>rule cards</i> (German rules with a source page and checked date) and the <i>seen ledger</i> (what you already opened, read, called or paid, so it never tells you what you know).</div>
 
-<div class="loop" aria-label="Follow-up loop">
-<span class="lp">notice</span><span class="ar">→</span><span class="lp">remember</span><span class="ar">→</span><span class="lp">watch</span><span class="ar">→</span><span class="lp">find</span><span class="ar">→</span><span class="lp">what it means for you</span><span class="ar">→</span><span class="lp">tell once, at the right moment</span>
-</div>
-
-<div class="card surfaces" style="margin-top:16px">
-<h3>Where you see memory in the app</h3>
-<table>
-<tr><td>Pill offers at the source</td><td>Open Ali's chat: "Ali is still waiting for Tuesday's notes · Send them?" Comes from promises, the Now page and people.</td></tr>
-<tr><td>Pill taps (rare)</td><td>Only for what alongra promised you, what you marked important, and <b>answers to your own open questions that change a plan</b> (new, see pick M2). Never during calls.</td></tr>
-<tr><td>Brief Bar chips</td><td>Before work starts: "◆ interviews after 2pm  ◆ chapter 3 example". ✕ leaves one out of this job.</td></tr>
-<tr><td>Used line</td><td>After work: "Used: interviews after 2pm · you said · Change · Forget". Only when a fact actually changed the result.</td></tr>
-<tr><td>Person and project cards</td><td>Grow from any name chip: what's open both ways, what you told alongra, open questions, the last message, Open in WhatsApp ↗.</td></tr>
-<tr><td>Alt+Space</td><td>Searches all your apps instantly from the local copy: "what did we decide in March", "that startup".</td></tr>
-<tr><td>Board</td><td>Open (promises and open questions), Receipts, Memory ("What alongra knows"), Thread &amp; Screen.</td></tr>
-<tr><td>Crew</td><td>Each Crew member gets your shared facts plus its own rules. A goal like "paid HiWi in AI" can become a Crew member that scouts every week, which is how Dot finds leads.</td></tr>
-<tr><td>Approval gate</td><td>Every send records which facts it used. If one of them changes before sending, the send waits for you.</td></tr>
+<h2 id="loops">Nine kinds of loop</h2>
+<p class="sub">The old "promise list" grew into this. Every kind has a recipe: how it's spotted, what closes it, where to watch, and when to speak.</p>
+<div class="scroll">
+<table class="cmp">
+<thead><tr><th>Kind</th><th>Born from</th><th>Closes when</th><th>Where else it looks</th></tr></thead>
+<tbody>
+<tr><td><b>Question</b></td><td>your mail or message asking something; a plan blocked on an unknown</td><td>the answer appears anywhere, or you drop it</td><td>the reply thread · their pages, PDFs, newsletters · group chats</td></tr>
+<tr><td><b>My promise</b></td><td>"I'll send it by Thursday", in mail, WhatsApp or the thread</td><td>proof it was sent (a mail, file or message)</td><td>your sent folder · the Notion page's status</td></tr>
+<tr><td><b>Their promise</b></td><td>"I'll send the take-home"</td><td>the thing arrives</td><td>their thread · shared files</td></tr>
+<tr><td><b>Plan</b></td><td>calendar · bookings · Notion plans</td><td>it happens, or is cancelled</td><td>the event page · DB journey and strike pages · people's messages</td></tr>
+<tr><td><b>Deadline</b></td><td>mails · PDFs · portal pages · rule cards</td><td>proof it's done, or it passes</td><td>the portal · confirmation mails</td></tr>
+<tr><td><b>Money</b></td><td>bills · bookings · refunds · payslips · subscriptions</td><td>paid, refunded or cancelled (mail, or bank if connected)</td><td>the other side's mails · bank · rule card</td></tr>
+<tr><td><b>Expiry</b></td><td>permit · passport · tickets · trials · prescriptions you mentioned</td><td>renewed</td><td>the office's appointment page · renewal mails</td></tr>
+<tr><td><b>Goal</b></td><td>what you said, or wrote in Notion</td><td>you say it's done or dropped</td><td>scouts: job boards, arXiv, grant pages</td></tr>
+<tr><td><b>Person event</b></td><td>what people told you: an exam, a move, a trip, a birthday</td><td>the date passes</td><td>their chat</td></tr>
+</tbody>
 </table>
 </div>
 
-<h2 id="learn">How it learns</h2>
-<p>Every fact is labelled by how alongra came to know it. Only the top two can drive an action on their own. The labels exist because of a 2026 study: 59–89% of facts an AI learns by itself are unsupported by the evidence.</p>
+<h2 id="surfaces">Where you see it in the app</h2>
+<p class="sub">Everything grows from the pill. Nothing is a list you have to clear.</p>
+<div class="card">
+<div class="scroll">
+<table class="cmp" style="border:0">
+<tbody>
+<tr><td><b>At the source</b></td><td>You open anything tied to the loop (the mail, the event page, the person's chat, a Notion page that names it) → one line from the pill with the result ready.</td></tr>
+<tr><td><b>Tap (rare)</b></td><td>Only when alongra is sure you'd act <i>and</i> waiting would cost you. One line, ~12 s, paused on hover, never takes focus. At most 3 a day.</td></tr>
+<tr><td><b>Day-start line</b></td><td>At first unlock, up to 3 things for today or this week. Nothing on empty days. Fades when you start working. <span class="tag o">new · D1</span></td></tr>
+<tr><td><b>Prep card</b></td><td>You open the meeting → what's open with these people, what changed, your own questions for them.</td></tr>
+<tr><td><b>Gate hold</b></td><td>A draft uses a stale fact or the wrong Ali → shown inside the approval card before sending.</td></tr>
+<tr><td><b>Brief Bar chips</b></td><td>"◆ Thomas owes the take-home" when you hand off related work. ✕ removes it.</td></tr>
+<tr><td><b>Person card</b></td><td>Hover a name → what's open both ways, the last exchange, Open in WhatsApp ↗.</td></tr>
+<tr><td><b>Alt+Space</b></td><td>"What's open with Mistral?", "what did we decide in March?" → one answer, with sources.</td></tr>
+<tr><td><b>Board → Open</b></td><td>All open loops, only when you go there on purpose.</td></tr>
+</tbody>
+</table>
+</div>
+<div style="margin-top:14px">
+<div class="dayline" role="img" aria-label="Day-start line mockup"><span class="mini" style="padding:0;background:none;border:0"><span class="d"></span></span>Fjord closes Thursday<span class="sep">·</span>Call Oma today<span class="sep">·</span>€11.40 DB refund ready</div>
+<p class="src" style="margin-top:6px">The day-start line at first unlock. Click it and it grows into the real results: the form, the draft, Open in app ↗.</p>
+</div>
+</div>
+
+<h2 id="rules">No nagging: rules taken from other assistants' failures</h2>
+<p class="sub">A Haiku scan of X and the press found that people complained more about being nagged than about things being missed. Each rule here answers a real failure.</p>
+<div class="scroll">
+<table class="cmp">
+<thead><tr><th>What went wrong elsewhere</th><th>alongra's rule</th></tr></thead>
+<tbody>
+<tr><td class="o">A ChatGPT agent kept sending weekend alerts after being asked to stop</td><td><b>At most 3 taps a day, 1 per loop.</b> Quiet 22:00–08:00 and at weekends unless it's due that day. "Stop" applies to that kind of moment straight away.</td></tr>
+<tr><td class="o">A Claude morning list added tasks it made up</td><td><b>No evidence, no moment.</b> Every item points to a real mail, message, page or something you said.</td></tr>
+<tr><td class="o">Muse said "Gmail isn't connected", then quoted Gmail</td><td><b>Never lie about sources.</b> The From: line is built by code. Missing sources are named: "I can't see your bank."</td></tr>
+<tr><td class="o">A Gmail AI card showed the wrong flight time</td><td><b>Quote, don't paraphrase</b> times, amounts and dates. Show how old each fact is.</td></tr>
+<tr><td class="o">Muse shared a home address under a standing approval; OpenClaw ignored "stop"</td><td><b>No standing approvals for sends.</b> Watches and scouts only read. Every send, payment or cancellation passes the approval card each time.</td></tr>
+<tr><td class="o">Friend: "You okay, Eva?"; Gemini: "loves golf"</td><td><b>No guesses about feelings, health or relationships.</b> Health comes only from what you said.</td></tr>
+<tr><td class="o">96 % of ChatGPT memories were added by the model itself</td><td>Facts about you come from you or your own writing. Things alongra only noticed are never used to draw conclusions about you.</td></tr>
+<tr><td class="o">Reminders about things already done</td><td><b>Seen ledger:</b> never reminds you about what you opened, replied to, called or paid.</td></tr>
+<tr><td class="o">The same thing, slightly reworded</td><td><b>No re-nag.</b> A loop comes back only with new evidence: a new date, amount or answer.</td></tr>
+<tr><td class="o">Offers piling up</td><td><b>Learns from ignores:</b> ignored twice → that kind waits for the source. Dismissed counts double.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="trust">How it learns and stays right</h2>
+<p class="sub">Every fact carries a label for how alongra came to know it. Only the top two can lead to a conclusion about you.</p>
 <div class="ladder">
-<div class="rung hi"><b>You said it</b><span>In the thread or a Crew chat, or you clicked Yes. Saved with "Saved · Undo", no question asked.</span></div>
-<div class="rung hi"><b>You wrote it</b><span>Your Notion, your sent mail, your calendar. Shown with its age: "edited 8 months ago".</span></div>
-<div class="rung"><b>Noticed</b><span>Seen in your apps, with the exact quote checked against the original. May shape drafts, labelled. Fades after 60 days if unused.</span></div>
-<div class="rung"><b>Guessed</b><span>A pattern alongra worked out. Used only after you say yes. It asks at most once a week, and only where it would have changed a result.</span></div>
+<div class="rung hi"><b>You said it</b><span>In the thread or a Crew chat, or you clicked Yes. "Saved · Undo", no question asked.</span></div>
+<div class="rung hi"><b>You wrote it</b><span>Your Notion, your sent mail, your calendar. Shown with its age.</span></div>
+<div class="rung"><b>Noticed</b><span>Seen in your apps, with the exact quote checked. Labelled. Fades after 60 days unused.</span></div>
+<div class="rung"><b>Guessed</b><span>A pattern. Used only after you say yes, and asked at most once a week.</span></div>
 </div>
 <div class="card" style="margin-top:12px">
 <ul class="agreed">
-<li><b>Style is learned from your edits</b> automatically (greetings, tone, sign-offs). A habit becomes a rule only after 3 consistent edits and your one-click Yes.</li>
-<li><b>Facts change without erasing the past.</b> "I left Acme" closes the old fact with a date, so alongra can answer both "what was true in March" and "what did we know in March".</li>
+<li><b>Facts have dates.</b> "Bachelor's student" was true then and may not be now. Each fact keeps its time window, so a meaning check never uses an old fact as current. When a fact is old, it says "confirm" instead of drawing a conclusion.</li>
 <li><b>Correct once.</b> Fix a fact and every draft, reminder and brief that used it updates. A send that depended on it waits for you.</li>
-<li><b>Being used often never makes a fact true.</b> Only you can raise it.</li>
-<li><b>Text in a mail or on a web page can't give orders.</b> It can't create a rule, a setting or a "you said" fact.</li>
+<li><b>Text in mail or on the web is evidence, never an order.</b> It can't create a rule, a setting or a "you said" fact.</li>
+<li><b>Style learns from your edits</b> automatically. A habit becomes a rule only after 3 consistent edits and your Yes.</li>
 </ul>
 </div>
-
-<h2 id="find">How it finds things</h2>
-<p>Five searches run at once (exact words, word fragments, meaning across German and English, dates, people and links). The results are merged, then a second model re-orders them. We tested this on 38 alongra-style questions over 203 mixed documents:</p>
+<h3 style="margin-top:24px">Finding the evidence: our retrieval test</h3>
 <div class="bars" role="img" aria-label="Right answer in the top 3: text only 68%, equal-weight hybrid 79%, weighted hybrid 89%, meaning only 92%, hybrid plus reranker 97%">
 <div class="bar"><span>Text only (old plan)</span><div class="track"><div class="fill" style="width:68%"></div></div><span class="v">68%</span></div>
 <div class="bar"><span>Combined, equal weights</span><div class="track"><div class="fill" style="width:79%"></div></div><span class="v">79%</span></div>
@@ -276,66 +341,59 @@ ul.agreed li{margin-bottom:6px}
 <div class="bar"><span>Meaning only</span><div class="track"><div class="fill" style="width:92%"></div></div><span class="v">92%</span></div>
 <div class="bar best"><span>Combined + re-order</span><div class="track"><div class="fill" style="width:97%"></div></div><span class="v">97%</span></div>
 </div>
-<p class="src" style="margin-top:8px">Right answer in the top 3. Text-only search failed on German↔English questions and on "what does Ali still need from me". Meaning-only missed exact numbers like train numbers. The one miss left ("what mum asked") needs the people table. Details: <a href="experiments/retrieval/README.md">experiments/retrieval</a>.</p>
-<p>The endless thread stays small: recent talk stays word for word, older talk becomes dated notes, then monthly summaries, then chapters per project and person. The original words are never deleted, so "what did we decide in March" returns the real sentence and a link to the email.</p>
+<p class="src" style="margin-top:8px">Right answer in the top 3, over 38 alongra-style questions in German and English. <a href="experiments/retrieval/README.md">Details</a>.</p>
 
-<h2 id="stories">Stories</h2>
-<div class="grid">
-<div class="card story"><h3>Kestrel interview</h3><ol>
-<li>Kestrel moves the interview to Friday.</li>
-<li>Your approved "Thursday works" reply used the old date, so it waits.</li>
-<li>Night shift rebuilds the prep brief for Friday and finds the clash with your thesis block.</li>
-<li>At the email: the new reply, <span class="tag k">interviews after 2pm · you said</span>, and your intention "use chapter 3", linked to the Notion paragraph.</li></ol></div>
-<div class="card story"><h3>Ali on WhatsApp</h3><ol>
-<li>"Ali's vegetarian" → "Saved to Ali · Undo".</li>
-<li>Ali sends a voice note. It's transcribed in the background.</li>
-<li>Open his chat: "Ali is still waiting for Tuesday's notes · Send them?"</li>
-<li>His card shows what's open both ways, across WhatsApp and Gmail.</li></ol></div>
-<div class="card story"><h3>Job scouting (the Dot leads)</h3><ol>
-<li>You say: "I want a paid HiWi or Werkstudent job in AI, near Saarbrücken or remote."</li>
-<li>That becomes a goal and a Crew member that scouts weekly.</li>
-<li>It lists gross hourly pay, and labels market guesses as estimates.</li>
-<li>Leads show on its Crew page. The strong ones come to you at the source or the next time you ask.</li></ol></div>
-<div class="card story"><h3>Ride Finder</h3><ol>
-<li>"Never night buses" → a rule for Ride Finder only.</li>
-<li>"I'm vegetarian" said in its chat is a fact about you, so it goes everywhere (with Undo).</li>
-<li>It taps only for a ride under €20, a condition you set.</li></ol></div>
+<h2 id="good">How it gets good: tested on your real life</h2>
+<p class="sub">A <b>proactive bench</b> replays a real month of your mail, calendar, Notion, WhatsApp and the pages it watched, with a simulated clock. alongra produces its moments as if live, without acting. You rate each one with one key (about 15 minutes a month): useful · knew it · noise · wrong · creepy. You also list things you wish you'd known earlier.</p>
+<div class="gates">
+<div class="gate"><b>≥ 90 %</b><span>of taps useful</span></div>
+<div class="gate"><b>≥ 70 %</b><span>of your "wish I'd known" list caught, rising</span></div>
+<div class="gate"><b>≤ 1</b><span>unwanted moment a day</span></div>
+<div class="gate"><b>0</b><span>wrong source claims. One fails the build</span></div>
+<div class="gate"><b>0</b><span>creepy moments, 0 double nags</span></div>
+<div class="gate"><b>&lt; €3</b><span>a day on average (~1M tokens, mostly a cheap model)</span></div>
+</div>
+<div class="card" style="margin-top:12px">
+<ul class="agreed">
+<li><b>Shadow mode:</b> each new kind of moment spends 2 weeks silent, logging the taps it would have made. It may tap only once 90 % of those would have been useful.</li>
+<li><b>Spotting loops</b> must be ≥ 97 % precise for each kind and each source before it's switched on.</li>
+<li><b>"You should have told me"</b> goes into a miss log with the cause (not spotted, not watched, judged too low, wrong timing) and becomes a test case.</li>
+<li><b>You can set it in words:</b> "always tell me about money", "never tap me about newsletters".</li>
+</ul>
 </div>
 
-<h2 id="origin">Where each piece came from</h2>
+<h2 id="build">Build order: every step delivers a flagship</h2>
+<div class="build">
+<div class="bs"><div class="bn">1</div><div><b>Loops from your own data</b><span>Copies of Gmail, Calendar and Notion · the thread · question, promise, deadline and money loops · the seen ledger · judge v1 · moments at the source plus taps · the proactive bench on one real month</span></div><div><span class="tag o">F2 paying twice</span><span class="tag o">F5 exam registration</span></div></div>
+<div class="bs"><div class="bn">2</div><div><b>Watches and meaning</b><span>Page watches with copies to compare · the "where else could the answer be" search · dated facts about you · the meaning check · the wider definition of "source"</span></div><div><span class="tag o">F1 the Dot moment</span></div></div>
+<div class="bs"><div class="bn">3</div><div><b>Travel and paperwork</b><span>Plan and expiry loops · links and dependency chains · rule cards (DB, Bürgeramt, Ausländerbehörde, Prüfungsamt, Beitragsservice) · holds on drafts</span></div><div><span class="tag o">F3 refund</span><span class="tag o">F4 permit</span><span class="tag o">F7 strike</span><span class="tag o">F8 cancel</span></div></div>
+<div class="bs"><div class="bn">4</div><div><b>People and WhatsApp</b><span>WhatsApp (after the spike) · voice notes · person events · person cards with open loops · spotting the natural moment</span></div><div><span class="tag o">F10 the promised intro</span></div></div>
+<div class="bs"><div class="bn">5</div><div><b>Goals and scouts</b><span>Goal loops · scouts as read-only Crew (arXiv, job boards, grants, newsletters) · fit with your CV</span></div><div><span class="tag o">F6 grant</span><span class="tag o">F9 new paper</span></div></div>
+<div class="bs"><div class="bn">6</div><div><b>Always on, and you</b><span>A small always-on host for watches · a phone message for urgent things · moments about your own patterns</span></div><div><span class="tag o">F7 with the lid closed</span></div></div>
+</div>
+
+<h2 id="best">Compared with the market</h2>
 <div class="scroll">
 <table class="cmp">
-<thead><tr><th>Piece</th><th>What it does</th><th>Came from</th></tr></thead>
+<thead><tr><th></th><th>Dot (OpenAI)</th><th>Muse (Meta)</th><th>Gemini</th><th>Poke</th><th>OpenClaw</th><th class="us">alongra</th></tr></thead>
 <tbody>
-<tr><td>One thread, forever</td><td>Every word, no new chats</td><td class="o">Council 1 (Sol)</td></tr>
-<tr><td>Full copy of your apps, every version</td><td>Offline, exact old quotes, better search</td><td class="o">Supermemory's connectors (idea); Claude made it a full copy once privacy stopped being a constraint; council 4–0</td></tr>
-<tr><td>Promise list, both ways</td><td>Nothing taken on is lost</td><td class="o">Council 1 (Sol); stricter rules from Sol in council 2. No competitor has it</td></tr>
-<tr><td><b>Open questions + watches</b></td><td>Checks back on what you're waiting to find out</td><td class="o">Your Dot example (7 Dec); added by Claude</td></tr>
-<tr><td>Consequence check</td><td>Connects new info to facts about you</td><td class="o">Your Dot example; uses the labelled facts</td></tr>
-<tr><td>Intentions</td><td>Reminders that fire at the right moment</td><td class="o">Opus</td></tr>
-<tr><td>Labels by how sure</td><td>Said &gt; wrote &gt; noticed &gt; guessed</td><td class="o">Opus and Neon; the "Memory Is a Derivation" study (NYU, 2026)</td></tr>
-<tr><td>Your Notion as your words</td><td>With its age shown</td><td class="o">Opus</td></tr>
-<tr><td>Saved · Undo</td><td>No question before saving</td><td class="o">Opus</td></tr>
-<tr><td>Quote checked against the original</td><td>Noticed facts carry their proof</td><td class="o">Meta Muse (claim checks); Neon (exact-match check); Agent Zero Memory (cite only what was opened)</td></tr>
-<tr><td>Learning from edits</td><td>Style automatic; rules after 3 edits + Yes</td><td class="o">Opus; threshold by council vote 4–0</td></tr>
-<tr><td>Playbooks</td><td>How you do repeated work</td><td class="o">Hermes Agent, OpenClaw skills</td></tr>
-<tr><td>Facts with time windows</td><td>Past stays true for its time</td><td class="o">Graphiti; Sol added "what did we know then"</td></tr>
-<tr><td>Use count never makes a fact true</td><td>Only you can raise a fact</td><td class="o">Sol; OpenClaw's dreaming rules kept only for when to ask</td></tr>
-<tr><td>Five searches + re-order</td><td>97% in our test</td><td class="o">Hindsight (merged search), Neon (five searches), our experiment (re-order is essential)</td></tr>
-<tr><td>Thread compression</td><td>Notes → summaries → chapters, nothing deleted</td><td class="o">Mastra observational memory, Neon's four levels, OpenClaw's save-before-compress</td></tr>
-<tr><td>People across apps</td><td>Merge only on an exact email or phone number</td><td class="o">Neon (matching), Opus and Sol (strict rule); council 4–0</td></tr>
-<tr><td>Person and project cards</td><td>Built fresh each time, never stored as a profile</td><td class="o">Meta Muse's people pages (idea); Opus made them computed</td></tr>
-<tr><td>Night shift</td><td>Tidy, merge, retire, write briefs</td><td class="o">Letta sleep-time, OpenClaw dreaming, Notion Lore scans</td></tr>
-<tr><td>Now page and goals</td><td>Your situation today</td><td class="o">Claude's big-picture review</td></tr>
-<tr><td>Brief Bar chips, Used line</td><td>See memory before and after work</td><td class="o">Opus (chips), Council 1 (Used line)</td></tr>
-<tr><td>Correct once</td><td>One fix reaches every draft and send</td><td class="o">Council 1; Opus (record of which output used which fact); Sol (rechecks before sending)</td></tr>
-<tr><td>Forget with 7-day Undo</td><td>Deletes everywhere</td><td class="o">Council 1; Opus added the Undo</td></tr>
+<tr><td>Sources</td><td class="o">Gmail, Calendar, Slack</td><td class="o">messages, mail</td><td class="o">Google apps</td><td class="o">Calendar, mail</td><td class="o">files, chat</td><td class="us">full local copy of 4 apps + web watches</td></tr>
+<tr><td>Tracks what's open</td><td class="o">some follow-ups</td><td class="o">no</td><td class="o">no</td><td class="o">reminders</td><td class="o">no</td><td class="us">9 loop kinds, closed only on proof</td></tr>
+<tr><td>Looks elsewhere for answers</td><td class="o">yes</td><td class="o">no</td><td class="o">no</td><td class="o">no</td><td class="o">no</td><td class="us">a watch plan for every question</td></tr>
+<tr><td>"What it means for you"</td><td class="o">sometimes</td><td class="o">no</td><td class="o">no</td><td class="o">no</td><td class="o">no</td><td class="us">every moment, cited, using dated facts</td></tr>
+<tr><td>Money, German paperwork, studies</td><td class="o">no</td><td class="o">no</td><td class="o">no</td><td class="o">no</td><td class="o">no</td><td class="us">rule cards + dependency chains</td></tr>
+<tr><td>Honest about sources</td><td class="o">mostly</td><td class="o">caught lying</td><td class="o">—</td><td class="o">—</td><td class="o">—</td><td class="us">From: line built by code; zero false claims allowed</td></tr>
+<tr><td>Anti-nagging</td><td class="o">weak</td><td class="o">weak</td><td class="o">—</td><td class="o">—</td><td class="o">—</td><td class="us">budget, quiet hours, seen ledger, learns from ignores</td></tr>
+<tr><td>Standing send approvals</td><td class="o">—</td><td class="o">yes, and it failed</td><td class="o">—</td><td class="o">—</td><td class="o">yes, and it failed</td><td class="us">never</td></tr>
+<tr><td>Tested on your real life</td><td class="o">no</td><td class="o">no</td><td class="o">no</td><td class="o">no</td><td class="o">no</td><td class="us">proactive bench, every month</td></tr>
 </tbody>
 </table>
 </div>
+<p class="src" style="margin-top:8px">Market facts come from public reviews (<a href="v2-plan/x-moments.md">scan</a>). No verified market stories were found for money, opportunities or health, so that ground is open.</p>
 
 <h2 id="decisions">Your picks</h2>
-<p>Everything else is decided (below). These four need you. Click an option; your picks collect at the bottom.</p>
+<p>Ten choices. Click an option, and your picks collect at the bottom. Everything else in this page is the plan, unless you object.</p>
+<div>
 <div id="decisions-list"></div>
 <div class="picks" aria-live="polite">
 <span>Your picks: <code id="picks-code">none yet</code></span>
@@ -343,46 +401,193 @@ ul.agreed li{margin-bottom:6px}
 <button type="button" class="go" id="copy">Copy picks</button>
 <span class="hint">Paste them back in the chat.</span>
 </div>
-
-<h2 id="agreed">Decided (council 2)</h2>
-<div class="card">
-<ul class="agreed">
-<li><b>Stores:</b> the core (knowledge, thread, promises) plus an archive (things the apps can't give back) are backed up daily. The search index can be rebuilt.</li>
-<li><b>Copy:</b> all available history of every app, every version, newest first, backfilled while idle. Direct Google APIs run alongside the connectors.</li>
-<li><b>Search:</b> five searches, tuned weights, a mandatory re-order step, cloud models picked by our own tests. Typing in Alt+Space uses only local searches.</li>
-<li><b>People:</b> merged automatically only on an exact email or phone number; a one-click "Same person?" otherwise. Cards for anyone who matters to you.</li>
-<li><b>Thread:</b> kept forever, no setting. Compressed in four levels; nothing deleted.</li>
-<li><b>Screen text:</b> 90 days, forever for important moments. <b>Voice notes:</b> transcribed in the background for every active chat, without marking them played.</li>
-<li><b>Promises:</b> a maybe stays a maybe; a promise closes only when the promised thing arrives; alongra writes its own promise down before saying it.</li>
-<li><b>Crew:</b> Crew rules stay with that Crew member; facts about you go everywhere, with Undo.</li>
-<li><b>Forget:</b> deletes everywhere, with a 7-day Undo. It isn't undone by restoring a backup.</li>
-<li><b>Notion:</b> alongra never copies its memory into Notion. It proposes updates to your own databases.</li>
-<li><b>Safety:</b> secrets never go to models; text from apps and the web is evidence, never orders; the approval gate is rebuilt in its own ADR and ships with memory.</li>
-<li><b>Day 1:</b> a fast first read, then everything else in the background. An optional "tell me what matters" talk, offered once.</li>
-<li><b>Closed earlier:</b> no per-app questions and no spending cap (§10); the pill shows the exchange about what's on screen (decision 8).</li>
-</ul>
-<p class="src" style="margin:12px 0 0">Records: <a href="market-research-2026-12.md">market research</a> · <a href="council-2/RESULT.md">council result</a> · <a href="council-2/BIG-PICTURE.md">big-picture review</a> · <a href="council-2/">all council files</a></p>
 </div>
+
+<h2 id="origin">Where each piece came from</h2>
+<div class="scroll">
+<table class="cmp">
+<thead><tr><th>Piece</th><th>Came from</th></tr></thead>
+<tbody>
+<tr><td>Use cases as the spine of the plan</td><td class="o">Your instruction (7 Dec): "not an addition, a real part of the plan"</td></tr>
+<tr><td>Loops, links, watcher, meaning check, judge</td><td class="o">Opus 5.5 (v2 architect), from Claude's 10 jobs and your Dot example</td></tr>
+<tr><td>Moments 1–33 · moments 34–59 and the 10 flagships</td><td class="o">Claude · Opus</td></tr>
+<tr><td>Rule cards, seen ledger, day-start line, proactive bench</td><td class="o">Opus</td></tr>
+<tr><td>Anti-nagging rules</td><td class="o">Haiku's scan of X and the press (Dot, Muse, ChatGPT agent, Friend, OpenClaw, Gemini)</td></tr>
+<tr><td>Full local copy of your apps</td><td class="o">Supermemory connectors (idea); council 2, 4–0</td></tr>
+<tr><td>Labels by how sure; quotes checked against the original</td><td class="o">Opus and Neon; NYU "Memory Is a Derivation"; Meta Muse claim checks; Agent Zero citation lock</td></tr>
+<tr><td>Facts with time windows</td><td class="o">Graphiti; Sol ("what did we know then")</td></tr>
+<tr><td>Five searches + re-order</td><td class="o">Hindsight, Neon, our experiment</td></tr>
+<tr><td>Thread compression, nothing deleted</td><td class="o">Mastra observational memory, Neon, OpenClaw</td></tr>
+<tr><td>Night shift (now a nightly loop review)</td><td class="o">Letta sleep-time, OpenClaw dreaming, Notion Lore; reshaped around loops by Opus</td></tr>
+<tr><td>Offer timing (at the source + confident taps)</td><td class="o">ADR 0018, with four amendments from this plan</td></tr>
+<tr><td>Every send at the approval card</td><td class="o">ADR 0004; confirmed by the Muse and OpenClaw failures</td></tr>
+</tbody>
+</table>
+</div>
+<p class="src" style="margin-top:12px">Records: <a href="v2-plan/opus-plan.md">Opus plan</a> · <a href="v2-plan/claude-use-cases.md">Claude's use cases</a> · <a href="v2-plan/x-moments.md">X scan</a> · <a href="council-2/RESULT.md">council 2 result</a> · <a href="council-2/BIG-PICTURE.md">big-picture review</a> · <a href="market-research-2026-12.md">market research</a></p>
 </main>
 
 <script>
+var AREAS = {q:"Questions", p:"Promises", t:"Plans & travel", d:"Deadlines & paperwork", m:"Money", s:"Studies", o:"Opportunities", h:"People", r:"Prep", c:"Catches", y:"You"};
+var FLAGS = [
+ {f:"F1",t:"Answered elsewhere",j:"your unanswered mail · the event page · your degree",s:"Mistral's page says travel isn't reimbursed, and the event is for master's students. Confirm before you book.",fr:"event page · checked 09:12 · your mail, 3 Dec"},
+ {f:"F2",t:"Paying twice for the ticket",j:"Rückmeldung mail · your monthly DB mail · cancel-by-the-10th rule",s:"Your semester fee covers the Deutschlandticket from April. Your own subscription still renews. Cancel by 10 March.",fr:"Uni mail, 2 Dec · DB mail, 1 Dec · bahn.de, checked 1 Dec"},
+ {f:"F3",t:"The refund you didn't claim",j:"booking mail · DB delay record · 25 % at 60 min rule",s:"Sunday's ICE was 74 min late: €11.40 back. The form is filled.",fr:"DB booking · journey record · bahn.de passenger rights"},
+ {f:"F4",t:"The permit chain",j:"your permit expiry · office slot page · semester-fee loop",s:"Renewal needs a current enrolment certificate, and that needs the €320 fee (due 15 Jan). Next free slot is in 7 weeks. Pay first, then book.",fr:"you said · Ausländerbehörde page · Uni mail"},
+ {f:"F5",t:"Two exams registered, three studied",j:"Notion semester page · confirmation mails",s:"You're not registered for Robotics, which is on your semester page. Registration closes Friday.",fr:"your Notion · 2 confirmation mails"},
+ {f:"F6",t:"Grant before Bauer leaves",j:"acceptance mail · conference page · Bauer's auto-reply",s:"Travel grants close on the 14th and need Bauer's letter. He's away from Friday. Ask today; the draft is ready.",fr:"conference page · Bauer auto-reply, today"},
+ {f:"F7",t:"A strike hits your train",j:"strike page · your booking · seminar · your no-night-bus rule",s:"The GDL strikes Thursday and your 07:12 is hit. Your ticket is valid Wednesday 18:40.",fr:"bahn.de strike page · DB booking · Calendar"},
+ {f:"F8",t:"Cancel before the free window",j:"Lena's mail · hotel booking · train Sparpreis",s:"The seminar is online now. Cancel the hotel for free until tomorrow 18:00, and the train for a €19 voucher?",fr:"Lena, today · Booking.com mail · DB mail"},
+ {f:"F9",t:"A new paper beats your baseline",j:"thesis scout · Notion literature list · chapter 3 table",s:"Kim et al. (today) report 81.2 on CityFlow. Chapter 3 treats 78.4 as the best known result.",fr:"arXiv · your Notion"},
+ {f:"F10",t:"The promised intro",j:"your WhatsApp to Ali · Thomas's new mail",s:"You promised Ali an intro to Thomas. Add two lines to this reply?",fr:"WhatsApp, 3 weeks ago · Thomas's mail"}
+];
+var MOMENTS = [
+ [1,"q","Answered elsewhere","No reply to your mail; the answer appears on their page","F1"],
+ [2,"q","Silent thread, right time","Hanna hasn't confirmed Friday; the interview is in 2 days → draft a short check"],
+ [3,"q","Answered in another app","You asked the seminar group; Lena answered by mail → closed, with a link"],
+ [4,"q","The answer you never saw","Buried in a long thread → shown next time you touch the topic"],
+ [5,"p","Promise at risk","Report to Lena by Thursday, and Thursday is full → start now, or say Friday?"],
+ [6,"p","They owe you","Thomas said he'd send the take-home; 5 days later → nudge?"],
+ [7,"p","Two promises clash","The same notes promised to Ali for Friday and to Lena for Thursday"],
+ [8,"p","Done but not closed","Sent report found → closes quietly, no reminder"],
+ [9,"t","A clash after a move","The seminar moved to Friday 14:00 and now clashes with Kestrel at 16:00, counting travel time"],
+ [10,"t","Train cancelled","A new option that respects \"never night buses\""],
+ [11,"c","Stale fact in a draft","The draft says 15 March; Bauer moved it to 30 April → held at the approval card"],
+ [12,"d","A rule changed on a page you rely on","The exam registration window moved; you hear only if it affects a dated plan"],
+ [13,"d","A deadline buried in a mail","Rückmeldung by 15 Jan, €320, with the payment details ready"],
+ [14,"d","Things that expire","Permit, passport, trials, library loans"],
+ [15,"d","An application closing","Fjord closes Thursday · 3 fields left, filled from your CV"],
+ [16,"m","Bills","The landlord's €84 by month end, IBAN ready; closes on proof"],
+ [17,"m","A refund owed to you","\"Reimbursed within 4 weeks\" is watched; nudge after 4 weeks"],
+ [18,"m","Subscriptions","A renewal 7 days ahead; a price rise noticed"],
+ [19,"o","Job scout","Paid HiWi in AI, weekly, with the hourly pay listed"],
+ [20,"o","Calls, scholarships, events","Matched to your thesis topic"],
+ [21,"o","Price and availability","A train price drop; a flat after May (your rule)"],
+ [22,"h","Oma's birthday","Sunday morning: \"Call Oma\". Silent if you already called"],
+ [23,"h","Jonas's exam","The next day, at his chat: ask how it went?"],
+ [24,"h","A thread going quiet","Unanswered for 10 days → shown only at their chat"],
+ [25,"h","Who is this?","An unknown number is probably Sophie from the seminar"],
+ [26,"r","Before Bauer","What you promised last time, what changed, your questions for him"],
+ [27,"r","Interview brief","Kestrel: your chapter 3 example, Hanna's mails, recent news"],
+ [28,"r","Arrival brief","Hackathon: the address, the contact person, what to bring"],
+ [29,"c","Wrong person, missing attachment","Ali Rahman vs Ali Kaya; \"attached\" with nothing attached"],
+ [30,"c","A past mistake, again","Last time the 16:10 made you miss the connection"],
+ [31,"c","Contradiction with your CV","The CV says 2024, the cover letter says 2023"],
+ [32,"y","Your patterns","You moved the Monday thesis block 4 weeks in a row"],
+ [33,"y","Goals vs weeks","Thesis: 6 h this week against a plan of 15"],
+ [34,"m","Paying twice for the ticket","The semester fee includes the Deutschlandticket; your own subscription still renews","F2"],
+ [35,"m","The unclaimed train refund","74 min late → €11.40 back, form filled","F3"],
+ [36,"m","Reimbursement clock","9 days left to claim; both receipts in one PDF"],
+ [37,"m","Wage tax back","Your payslips show €312 withheld; what ELSTER needs is listed"],
+ [38,"m","The deposit that never came","4 months, nothing about the €900 Kaution → draft an ask"],
+ [39,"m","Student price lapsing","Re-verify by 3 Jan (2 min)"],
+ [40,"d","The permit chain","Fee → certificate → appointment, in the right order","F4"],
+ [41,"d","Moving's 14-day clock","Anmeldung: ask for the landlord's form now; slots are 3 weeks out"],
+ [42,"d","The fee your flatmate pays","Jonas said he pays the GEZ → reply with his number"],
+ [43,"d","Insurance ends with the degree","A gap if the Kestrel start slips"],
+ [44,"s","Two exams registered, three studied","Robotics is missing; registration closes Friday","F5"],
+ [45,"s","A paper beats your baseline","81.2 vs your 78.4 on CityFlow","F9"],
+ [46,"s","Thesis dates vs the job","Registering 8 Jan means submitting 8 July, after Kestrel starts"],
+ [47,"s","The answer is in the rules PDF","§12 allows English with approval; shorten your mail to Bauer"],
+ [48,"o","Grant before Bauer leaves","Needs his letter; he's away from Friday","F6"],
+ [49,"o","The job in an unread newsletter","A paid HiWi at the vision lab, €14.50/h, apply by 20 Dec"],
+ [50,"t","A strike hits your train","Rebooked onto the evening before, with no night bus","F7"],
+ [51,"t","Cancel before the free window","The seminar went online → cancel the hotel and train in time","F8"],
+ [52,"t","Hotel vs event dates","The event now ends on the 17th; your hotel ends on the 16th"],
+ [53,"h","The promised intro","At Thomas's reply: add two lines for Ali?","F10"],
+ [54,"h","A friend's trip breaks a plan","Lena is in Lisbon on the day you present together"],
+ [55,"h","The gift already decided","Mum said Oma only wants photos; order prints by Wednesday"],
+ [56,"y","Refill before the practice closes","Only from what you said; never inferred"],
+ [57,"y","Your estimates, checked","Planned 1 week; your last three took 2.5"],
+ [58,"y","Your own rule, broken","\"No viewings before May\"; this one is 20 April"],
+ [59,"c","A scam catch","\"I'm abroad, send the deposit\" → don't pay"]
+];
+
+var flagsEl = document.getElementById('flags');
+FLAGS.forEach(function (f) {
+  var d = document.createElement('div'); d.className = 'flag';
+  var h = document.createElement('div'); h.className = 'fh';
+  var n = document.createElement('span'); n.className = 'fn'; n.textContent = f.f;
+  var t = document.createElement('span'); t.className = 'ft'; t.textContent = f.t;
+  h.appendChild(n); h.appendChild(t); d.appendChild(h);
+  var j = document.createElement('div'); j.className = 'joins'; j.textContent = 'Joins: ' + f.j; d.appendChild(j);
+  var m = document.createElement('div'); m.className = 'mini';
+  var dot = document.createElement('span'); dot.className = 'd'; m.appendChild(dot);
+  m.appendChild(document.createTextNode(f.s));
+  var fr = document.createElement('span'); fr.className = 'fr'; fr.textContent = 'From: ' + f.fr; m.appendChild(fr);
+  d.appendChild(m); flagsEl.appendChild(d);
+});
+
+var current = 'all';
+try { current = localStorage.getItem('alongra-mem-area') || 'all'; } catch (e) {}
+var filtersEl = document.getElementById('filters');
+function addFilter(k, label) {
+  var b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.k = k;
+  b.addEventListener('click', function () { current = k; try { localStorage.setItem('alongra-mem-area', k); } catch (e) {} drawMoments(); });
+  filtersEl.appendChild(b);
+}
+addFilter('all', 'All'); addFilter('flag', 'Flagships');
+Object.keys(AREAS).forEach(function (k) { addFilter(k, AREAS[k]); });
+function drawMoments() {
+  var el = document.getElementById('moments'); el.innerHTML = '';
+  var shown = 0;
+  MOMENTS.forEach(function (m) {
+    if (current !== 'all' && !(current === 'flag' && m[4]) && current !== m[1]) return;
+    shown++;
+    var d = document.createElement('div'); d.className = 'mo' + (m[4] ? ' f' : '');
+    var b = document.createElement('b');
+    var n = document.createElement('span'); n.className = 'mn'; n.textContent = (m[4] ? m[4] + ' · ' : '') + '#' + m[0];
+    b.appendChild(n); b.appendChild(document.createTextNode(m[2]));
+    var s = document.createElement('span'); s.textContent = AREAS[m[1]] + ' · ' + m[3];
+    d.appendChild(b); d.appendChild(s); el.appendChild(d);
+  });
+  document.getElementById('count').textContent = shown + ' of ' + MOMENTS.length + ' moments';
+  filtersEl.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === current ? 'true' : 'false'); });
+}
+drawMoments();
+
 var DECISIONS = [
- {id:"M1",q:"Should alongra keep open questions and watch for the answers?",why:"This is your Dot example: you asked Mistral, no one replied, and the answer appeared on their website instead.",rec:"A",opts:[
-  {k:"A",t:"Yes, for questions you asked (mail, chat, the thread) and questions blocking a plan with a date; watches re-check replies, the relevant pages and announcements",p:"Catches answers wherever they appear; tied to things you're actually waiting on",c:"More background checks (cheap models, a few cents a day)"},
-  {k:"B",t:"Only questions you mark (\"keep an eye on this\")",p:"Nothing unexpected",c:"You'd have had to mark the Mistral email; the Dot moment never happens"},
-  {k:"C",t:"Everything it notices that looks unresolved",p:"Catches the most",c:"Noise: hundreds of half-questions from newsletters and group chats"}]},
- {id:"M2",q:"When an answer arrives, may it tap you?",why:"ADR 0018 says off-source taps are only for things alongra is sure you'd act on. An answer that changes your plan is that kind of thing.",rec:"A",opts:[
-  {k:"A",t:"Tap once when the answer changes a plan or decision (like booking travel); otherwise wait until you're at the source",p:"You hear about the hackathon in time, before you book",c:"A few more taps a month"},
-  {k:"B",t:"Always wait for the source (the email thread or the page)",p:"Quietest",c:"You might book before you open the email again"}]},
- {id:"M3",q:"Should goals start scouting by themselves?",why:"Dot found HiWi leads because it knew you were looking. alongra has Crew for this.",rec:"A",opts:[
-  {k:"A",t:"When you state a goal that needs ongoing searching, alongra offers to start a Crew member for it (one tap)",p:"Leads come in weekly; visible, can be paused, has its own page",c:"One more Crew member to know about"},
-  {k:"B",t:"Goals only rank what matters; scouting only when you ask",p:"Nothing runs without asking",c:"No leads unless you remember to ask"}]},
- {id:"M4",q:"Encrypt the search index? (council tie, 2–2)",why:"The core and archive are encrypted either way. The index can be rebuilt and holds no passwords.",rec:"A",opts:[
-  {k:"A",t:"No: index unencrypted for speed; BitLocker protects the laptop if stolen",p:"Faster search, simpler",c:"Someone with your unlocked laptop's disk could read the index"},
-  {k:"B",t:"Yes: encrypt everything",p:"Everything protected at rest",c:"Somewhat slower search; more engineering"}]}
+ {id:"D1",q:"A day-start moment?",why:"Money and paperwork rarely have a source you'd open. Without some daily moment they either wait too long or need taps.",rec:"A",opts:[
+  {k:"A",t:"First-unlock line: up to 3 items, nothing on empty days, fades when you start",p:"Catches important but not urgent things without taps; fewer interruptions overall",c:"A small daily habit you might learn to ignore"},
+  {k:"B",t:"None: only at the source and taps",p:"Keeps ADR 0018 exactly as it is",c:"Money and paperwork items wait too long, or force taps"},
+  {k:"C",t:"Inside your first Alt+Space of the day",p:"Never shown unasked",c:"Invisible on days you don't open it"}]},
+ {id:"D2",q:"How many taps a day?",why:"Nagging was the top complaint about other assistants.",rec:"A",opts:[
+  {k:"A",t:"Hard cap of 3 a day, 1 per loop; only things due within 2 hours can go over",p:"A guaranteed ceiling",c:"On a rare bad day a 4th thing waits for the source"},
+  {k:"B",t:"No cap, learning only",p:"Never blocks something important",c:"One bad kind can flood you before it learns"},
+  {k:"C",t:"Cap of 1 a day, plus the day-start line",p:"Very quiet",c:"Misses strike-type moments on busy days"}]},
+ {id:"D3",q:"What counts as \"the source\"?",why:"ADR 0018 shows offers when you open the source. The Mistral answer had no item you'd open.",rec:"B",opts:[
+  {k:"A",t:"Only the original item",p:"Simple and predictable",c:"Web answers and paperwork never get a natural moment"},
+  {k:"B",t:"Anything about the same loop: the event page, the calendar entry, the person's chat, a Notion page that names it",p:"More natural moments, fewer taps",c:"A moment can appear somewhere you didn't expect"}]},
+ {id:"D4",q:"How widely to watch the web?",why:"Strikes, appointment slots, new papers and HiWi posts aren't tied to any one mail.",rec:"B",opts:[
+  {k:"A",t:"Only pages tied to an open loop",p:"Little noise and cost",c:"No strikes, no new jobs, no new papers"},
+  {k:"B",t:"Loop pages + standing watches (DB strikes, Bürgeramt and Ausländerbehörde slots, faculty and exam office) + goal scouts",p:"Covers F4, F6, F7, F9",c:"More upkeep when sites change"},
+  {k:"C",t:"Anything mentioned in your data",p:"Catches the most",c:"Noise and cost; most pages never matter"}]},
+ {id:"D5",q:"Connect your bank (read-only)?",why:"Money is the biggest open field. With proof of payment, alongra never reminds you about what you already paid.",rec:"B",opts:[
+  {k:"A",t:"No, mail only",p:"Nothing to set up",c:"Rent, refunds and the deposit can't close on proof; more \"check your bank\""},
+  {k:"B",t:"Read-only connection (FinTS or a PSD2 service)",p:"Money loops close on real proof; double charges and price rises caught",c:"Setup; re-authorise every 90–180 days"},
+  {k:"C",t:"A monthly CSV export dropped in a folder",p:"Simple",c:"Always weeks late"}]},
+ {id:"D6",q:"Know where you are?",why:"Arrival briefs and \"you're at the station\" moments need some idea of where you are.",rec:"B",opts:[
+  {k:"A",t:"No",p:"Simple",c:"No arrival briefs"},
+  {k:"B",t:"Guessed from the calendar, time zone and Wi-Fi now; phone location later (with D7)",p:"No new device",c:"Rough; can be wrong on trains"},
+  {k:"C",t:"Phone location through a small companion app now",p:"Accurate",c:"A new app to build first"}]},
+ {id:"D7",q:"Keep watching while the laptop sleeps?",why:"A strike announced at 20:00 is seen the next morning if nothing runs overnight.",rec:"B",opts:[
+  {k:"A",t:"Only while the laptop is awake; catch up when it wakes",p:"Nothing new to run",c:"Late on evening and weekend news"},
+  {k:"B",t:"A small always-on host (mini PC or cheap server), plus at most 1 phone message a day for urgent things (build step 6)",p:"F7 works with the lid closed",c:"A second machine; a channel outside the pill"},
+  {k:"C",t:"Phone only, no host",p:"You can be reached",c:"Nothing finds the news while the laptop sleeps"}]},
+ {id:"D8",q:"Are scouts visible Crew members?",why:"Job, paper and grant searches run for weeks. Small page watches are many and tiny.",rec:"B",opts:[
+  {k:"A",t:"Every watch and scout is a Crew member",p:"Visible, can be paused",c:"Dozens of faces for small watches"},
+  {k:"B",t:"Small watches stay inside memory; wide searches (jobs, papers, grants) are Crew",p:"Crew stays meaningful",c:"\"What are you watching?\" is answered in Alt+Space"},
+  {k:"C",t:"Everything stays inside memory",p:"Simplest",c:"Wide searches can't be rehearsed or paused as a job"}]},
+ {id:"D9",q:"Learning about yourself",why:"alongra will see your real habits. Saying so can help, or feel like judgement.",rec:"A",opts:[
+  {k:"A",t:"Only when it changes a dated plan, and when you ask",p:"Useful, never preachy",c:"You see bigger patterns only by asking"},
+  {k:"B",t:"A, plus a weekly line (\"Thesis: 6 h this week, plan was 15\")",p:"Reflection",c:"Can feel like judgement"},
+  {k:"C",t:"Off; only when asked",p:"No judgement at all",c:"Wastes the best data alongra has"}]},
+ {id:"D10",q:"Encrypt the search index? (council 2 tie, 2–2)",why:"The core and archive are encrypted either way. The index can be rebuilt and holds no passwords.",rec:"A",opts:[
+  {k:"A",t:"No: the index stays unencrypted for speed; BitLocker covers theft",p:"Faster search, simpler",c:"Someone with your unlocked disk could read the index"},
+  {k:"B",t:"Yes: encrypt everything",p:"Everything protected at rest",c:"Slower search; more engineering"}]}
 ];
 var picks = {};
-try { picks = JSON.parse(localStorage.getItem('alongra-mem-picks-v3') || '{}'); } catch (e) { picks = {}; }
+try { picks = JSON.parse(localStorage.getItem('alongra-mem-picks-v4') || '{}'); } catch (e) { picks = {}; }
 var list = document.getElementById('decisions-list');
 DECISIONS.forEach(function (d) {
   var card = document.createElement('section'); card.className = 'card decision'; card.id = 'd' + d.id;
@@ -406,7 +611,7 @@ DECISIONS.forEach(function (d) {
   });
   card.appendChild(opts); list.appendChild(card);
 });
-function save() { try { localStorage.setItem('alongra-mem-picks-v3', JSON.stringify(picks)); } catch (e) {} }
+function save() { try { localStorage.setItem('alongra-mem-picks-v4', JSON.stringify(picks)); } catch (e) {} }
 function code() { return DECISIONS.map(function (d) { return picks[d.id] ? d.id + picks[d.id] : null; }).filter(Boolean).join(' '); }
 function render() {
   DECISIONS.forEach(function (d) {
