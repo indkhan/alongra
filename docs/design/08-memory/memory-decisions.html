@@ -280,7 +280,7 @@ ul.agreed li{margin-bottom:6px}
 <table class="cmp" style="border:0">
 <tbody>
 <tr><td><b>At the source</b></td><td>You open anything tied to the loop (the mail, the event page, the person's chat, a Notion page that names it) → one line from the pill with the result ready.</td></tr>
-<tr><td><b>Tap (rare)</b></td><td>Only when alongra is sure you'd act <i>and</i> waiting would cost you. One line, ~12 s, paused on hover, never takes focus. At most 3 a day.</td></tr>
+<tr><td><b>Tap (rare)</b></td><td>Only when alongra is sure you'd act <i>and</i> waiting would cost you. One line, ~12 s, paused on hover, never takes focus. 3 a day by default. That and every other timing limit is a setting you can change.</td></tr>
 <tr><td><b>Day-start line</b></td><td>At first unlock, up to 3 things for today or this week. Nothing on empty days. Fades when you start working. <span class="tag o">new · D1</span></td></tr>
 <tr><td><b>Prep card</b></td><td>You open the meeting → what's open with these people, what changed, your own questions for them.</td></tr>
 <tr><td><b>Gate hold</b></td><td>A draft uses a stale fact or the wrong Ali → shown inside the approval card before sending.</td></tr>
@@ -551,7 +551,7 @@ var DECISIONS = [
   {k:"A",t:"First-unlock line: up to 3 items, nothing on empty days, fades when you start",p:"Catches important but not urgent things without taps; fewer interruptions overall",c:"A small daily habit you might learn to ignore"},
   {k:"B",t:"None: only at the source and taps",p:"Keeps ADR 0018 exactly as it is",c:"Money and paperwork items wait too long, or force taps"},
   {k:"C",t:"Inside your first Alt+Space of the day",p:"Never shown unasked",c:"Invisible on days you don't open it"}]},
- {id:"D2",q:"How many taps a day?",why:"Nagging was the top complaint about other assistants.",rec:"A",opts:[
+ {id:"D2",q:"Starting default for taps a day?",why:"This is only the default. It lives in settings.toml, and you can change it any time, per kind, per person, or by saying it. Nagging was the top complaint about other assistants.",rec:"A",opts:[
   {k:"A",t:"Hard cap of 3 a day, 1 per loop; only things due within 2 hours can go over",p:"A guaranteed ceiling",c:"On a rare bad day a 4th thing waits for the source"},
   {k:"B",t:"No cap, learning only",p:"Never blocks something important",c:"One bad kind can flood you before it learns"},
   {k:"C",t:"Cap of 1 a day, plus the day-start line",p:"Very quiet",c:"Misses strike-type moments on busy days"}]},

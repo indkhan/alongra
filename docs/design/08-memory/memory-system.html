@@ -89,7 +89,7 @@ td.no{color:var(--muted)}
 <div class="chip"><b>3 stores</b>core · archive · index</div>
 <div class="chip"><b>9 loop kinds</b>things still open</div>
 <div class="chip"><b>5 search lanes</b>97 % top-3 in our test</div>
-<div class="chip"><b>≤ 3 taps a day</b>the rest waits at the source</div>
+<div class="chip"><b>3 taps a day</b>default · you can change it</div>
 <div class="chip"><b>&lt; €3 a day</b>~1M tokens, mostly cheap models</div>
 </div>
 <div class="not">
@@ -98,7 +98,7 @@ td.no{color:var(--muted)}
 <div><b>Not a second Notion</b>It never writes its memory into your Notion. It proposes edits to your own pages.</div>
 </div>
 <nav class="toc" aria-label="Sections">
-<a href="#big">1 Big picture</a><a href="#app">2 In the app</a><a href="#stores">3 Stores</a><a href="#write">4 Write path</a><a href="#time">5 Facts over time</a><a href="#read">6 Read path</a><a href="#thread">7 The thread</a><a href="#loops">8 Loops</a><a href="#judge">9 The judge</a><a href="#day">10 A day</a><a href="#learn">11 Learning</a><a href="#correct">12 Correct once</a><a href="#bounds">13 Boundaries</a><a href="#perf">14 Numbers</a><a href="#build">15 Build order</a>
+<a href="#big">1 Big picture</a><a href="#app">2 In the app</a><a href="#who">3 Who remembers what</a><a href="#stores">4 Stores</a><a href="#write">5 Write path</a><a href="#time">6 Facts over time</a><a href="#read">7 Read path</a><a href="#thread">8 The thread</a><a href="#loops">9 Loops</a><a href="#judge">10 The judge</a><a href="#day">11 A day</a><a href="#learn">12 Learning</a><a href="#correct">13 Correct once</a><a href="#bounds">14 Boundaries</a><a href="#perf">15 Numbers</a><a href="#build">16 Build order</a>
 </nav>
 
 <!-- 1 BIG PICTURE -->
@@ -148,7 +148,7 @@ td.no{color:var(--muted)}
 </g>
 <g>
 <rect class="bx" x="830" y="48" width="130" height="36" rx="8"/><text x="895" y="70" text-anchor="middle">At the source</text>
-<rect class="hot" x="830" y="96" width="130" height="36" rx="8"/><text x="895" y="118" text-anchor="middle">Tap (≤ 3 a day)</text>
+<rect class="hot" x="830" y="96" width="130" height="36" rx="8"/><text x="895" y="118" text-anchor="middle">Tap (rare)</text>
 <rect class="bx" x="830" y="144" width="130" height="36" rx="8"/><text x="895" y="166" text-anchor="middle">Day-start line</text>
 <rect class="bx" x="830" y="192" width="130" height="36" rx="8"/><text x="895" y="214" text-anchor="middle">Prep card</text>
 <rect class="bx" x="830" y="240" width="130" height="36" rx="8"/><text x="895" y="262" text-anchor="middle">Brief Bar chips</text>
@@ -197,8 +197,60 @@ td.no{color:var(--muted)}
 <figcaption>Crew members and coding agents (T3, Claude Code, Codex) get a <b>scoped capsule</b> and can only <b>propose</b> what they learned. Only you, or your own writing, can make something a fact about you.</figcaption>
 </figure>
 
+<!-- 3 WHO REMEMBERS -->
+<h2 id="who"><span class="n">3</span>Who remembers what</h2>
+<p>The models remember nothing between turns. Before every turn, memory builds a fresh <b>capsule</b> for that turn, and what was learned is written back. That's why the model can be swapped at any time.</p>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 380" role="img" aria-label="Two capsules side by side. The orchestrator gets who you are, the Now, recent chat word for word, older thread notes, and search results; it writes back what you said and its own promises. A Crew agent gets its job, its own rules and playbook, the facts about you that this job needs, its past runs, and search results; it writes back job notes and proposals.">
+<defs>
+<marker id="a3w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="a3wh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahh" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<text class="h" x="20" y="18">ORCHESTRATOR · every turn of your chat</text>
+<rect class="bx" x="20" y="28" width="300" height="34" rx="7"/><text x="34" y="50">Who you are + your rules</text><text class="s" x="306" y="50" text-anchor="end">pinned</text>
+<rect class="bx" x="20" y="68" width="300" height="34" rx="7"/><text x="34" y="90">Now: open loops + today's calendar</text>
+<rect class="hot" x="20" y="108" width="300" height="34" rx="7"/><text x="34" y="130">Recent chat, word for word</text><text class="s" x="306" y="130" text-anchor="end">pinned</text>
+<rect class="bx" x="20" y="148" width="300" height="34" rx="7"/><text x="34" y="170">Older thread notes that match</text>
+<rect class="bx" x="20" y="188" width="300" height="34" rx="7"/><text x="34" y="210">Search results, with sources</text>
+<rect class="bx" x="20" y="228" width="300" height="34" rx="7"/><text x="34" y="250">Your new message</text>
+<rect class="hot" x="380" y="118" width="100" height="54" rx="10"/><text class="t" x="430" y="142" text-anchor="middle">Model</text><text class="s" x="430" y="159" text-anchor="middle">stateless</text>
+<path class="ln" d="M322 145 H377" marker-end="url(#a3w)"/><text class="lab" x="350" y="136" text-anchor="middle">12–48k</text>
+<path class="lh" d="M430 174 V300 H170 V270" marker-end="url(#a3wh)"/>
+<text class="lab" x="300" y="318" text-anchor="middle">writes back: what you said (Saved · Undo) · its own promises, before it says them</text>
+<text class="h" x="540" y="18">CREW AGENT · when a job starts</text>
+<rect class="bx" x="540" y="28" width="300" height="34" rx="7"/><text x="554" y="50">Its job: the brief, what's done so far</text>
+<rect class="bx" x="540" y="68" width="300" height="34" rx="7"/><text x="554" y="90">Its own rules + playbook</text><text class="s" x="826" y="90" text-anchor="end">only its own</text>
+<rect class="hot" x="540" y="108" width="300" height="34" rx="7"/><text x="554" y="130">Facts about you this job needs</text><text class="s" x="826" y="130" text-anchor="end">scoped</text>
+<rect class="bx" x="540" y="148" width="300" height="34" rx="7"/><text x="554" y="170">Its past runs: what it already found</text>
+<rect class="bx" x="540" y="188" width="300" height="34" rx="7"/><text x="554" y="210">Search results, with sources</text>
+<rect class="hot" x="880" y="118" width="90" height="54" rx="10"/><text class="t" x="925" y="142" text-anchor="middle">Model</text><text class="s" x="925" y="159" text-anchor="middle">stateless</text>
+<path class="ln" d="M842 145 H877" marker-end="url(#a3w)"/>
+<path class="lh" d="M925 174 V260 H690 V226" marker-end="url(#a3wh)"/>
+<text class="lab" x="800" y="280" text-anchor="middle">writes back: job notes · proposals</text>
+<text class="s" x="540" y="320">Facts about you said in a Crew chat go everywhere (with Undo).</text>
+<text class="s" x="540" y="338">Rules said there ("never night buses") stay with that agent.</text>
+<text class="s" x="540" y="356">Anything else it learns is a proposal until you say yes.</text>
+</svg>
+</div>
+<figcaption>The pinned parts stay the same between turns, so they're cheap to reuse. Only the bottom rows change with each message.</figcaption>
+</figure>
+<div class="scroll">
+<table>
+<thead><tr><th>Part</th><th>What it reads from memory</th><th>What it writes</th></tr></thead>
+<tbody>
+<tr><td><b>Pill offers</b></td><td>open loops tied to what's on screen</td><td>your reaction</td></tr>
+<tr><td><b>Brief Bar</b></td><td>the facts the job will use, shown as chips (✕ leaves one out)</td><td>—</td></tr>
+<tr><td><b>Alt+Space</b></td><td>search over everything; while typing, local lanes only</td><td>—</td></tr>
+<tr><td><b>Approval gate</b></td><td>the facts this send depends on, re-checked right before it goes</td><td>which facts the send used</td></tr>
+<tr><td><b>Coding agents</b> (T3, Claude Code)</td><td>a capsule through the same API</td><td>proposals</td></tr>
+<tr><td><b>Watcher, night shift</b></td><td>loops, watches, the mirror</td><td>loops, briefs, retired guesses</td></tr>
+</tbody>
+</table>
+</div>
+
 <!-- 3 STORES -->
-<h2 id="stores"><span class="n">3</span>Three stores, one engine (SQLite)</h2>
+<h2 id="stores"><span class="n">4</span>Three stores, one engine (SQLite)</h2>
 <figure>
 <div class="scroll">
 <svg viewBox="0 0 980 300" role="img" aria-label="Core and archive are encrypted and backed up daily; the index can be rebuilt from them at any time.">
@@ -225,7 +277,7 @@ td.no{color:var(--muted)}
 </figure>
 
 <!-- 4 WRITE PATH -->
-<h2 id="write"><span class="n">4</span>Write path: how something becomes memory</h2>
+<h2 id="write"><span class="n">5</span>Write path: how something becomes memory</h2>
 <figure>
 <div class="scroll">
 <svg viewBox="0 0 980 230" role="img" aria-label="A new item is mirrored, indexed, extracted, checked by the firewall and graded, then written with a write operation to the core; what you say goes straight to the write operation.">
@@ -263,7 +315,7 @@ td.no{color:var(--muted)}
 </table>
 
 <!-- 5 TIME -->
-<h2 id="time"><span class="n">5</span>Facts over time: nothing is overwritten</h2>
+<h2 id="time"><span class="n">6</span>Facts over time: nothing is overwritten</h2>
 <figure>
 <div class="scroll">
 <svg viewBox="0 0 980 190" role="img" aria-label="Two versions of the thesis deadline on a timeline: the Notion one valid until 20 November, the new one from 20 November; two query lines show what is true now and what was known in October.">
@@ -280,7 +332,7 @@ td.no{color:var(--muted)}
 </figure>
 
 <!-- 6 READ PATH -->
-<h2 id="read"><span class="n">6</span>Read path: finding the evidence</h2>
+<h2 id="read"><span class="n">7</span>Read path: finding the evidence</h2>
 <figure>
 <div class="scroll">
 <svg viewBox="0 0 980 270" role="img" aria-label="A query fans out to five search lanes, which are fused with weights, re-ordered by a cross-encoder, checked by the citation lock and packed into a capsule.">
@@ -305,11 +357,11 @@ td.no{color:var(--muted)}
 <line class="ln" x1="852" y1="135" x2="877" y2="135" marker-end="url(#a6)"/>
 </svg>
 </div>
-<figcaption>Right answer in the top 3, over 38 test questions: text only <b>68 %</b> → equal fusion 79 % → weighted 89 % → meaning only 92 % → <b>fusion + re-order 97 %</b>. Text lanes catch train numbers and emails. Meaning catches German↔English and paraphrase. The people lane resolves "mum" and "my supervisor". While you type in Alt+Space, only the local lanes run.</figcaption>
+<figcaption>Right answer in the top 3, over 38 test questions: text only <b>68 %</b> → equal fusion 79 % → weighted 89 % → meaning only 92 % → <b>fusion + re-order 97 %</b>. Text lanes catch train numbers and emails. Meaning catches German↔English and paraphrase. The people lane resolves "mum" and "my supervisor". While you type in Alt+Space, only the local lanes run.<br><b>Embeddings are in the plan:</b> they power the meaning lane. Each chunk gets a vector from a cloud embedding model chosen on our bench (a local model as an offline fallback). The vectors sit in a memory-mapped USearch file (Apache-2.0) next to SQLite, rebuilt from the archive. There's no separate vector database server, because one person's data (a few million chunks) fits in a local file and searches in milliseconds.</figcaption>
 </figure>
 
 <!-- 7 THREAD -->
-<h2 id="thread"><span class="n">7</span>The thread: one forever, kept small</h2>
+<h2 id="thread"><span class="n">8</span>The thread: one forever, kept small</h2>
 <figure>
 <div class="scroll">
 <svg viewBox="0 0 980 230" role="img" aria-label="Four compression levels: recent talk word for word, dated notes, monthly summaries, chapters; original words always stay in the archive.">
@@ -326,7 +378,7 @@ td.no{color:var(--muted)}
 </figure>
 
 <!-- 8 LOOPS -->
-<h2 id="loops"><span class="n">8</span>Loops: the heart of it</h2>
+<h2 id="loops"><span class="n">9</span>Loops: the heart of it</h2>
 <p>Anything not finished is a loop: <b>question · my promise · their promise · plan · deadline · money · expiry · goal · person event</b>. Each has stakes, evidence, a close rule and a watch plan.</p>
 <figure>
 <div class="scroll">
@@ -375,7 +427,7 @@ td.no{color:var(--muted)}
 </figure>
 
 <!-- 9 JUDGE -->
-<h2 id="judge"><span class="n">9</span>The judge: whether, where and when</h2>
+<h2 id="judge"><span class="n">10</span>The judge: whether, where and when</h2>
 <figure>
 <div class="scroll">
 <svg viewBox="0 0 980 290" role="img" aria-label="Worth, sure and timing feed the judge, which picks one of seven outcomes from hold to drop.">
@@ -399,11 +451,33 @@ td.no{color:var(--muted)}
 <g class="ln"><path d="M452 144 L518 25"/><path d="M452 144 L518 63"/><path d="M452 144 L518 101"/><path d="M452 144 L518 139"/><path d="M452 144 L518 177"/><path d="M452 144 L518 215"/><path d="M452 144 L518 253"/></g>
 </svg>
 </div>
-<figcaption>Hard limits: at most <b>3 taps a day</b> and 1 per loop. Quiet from 22:00 to 08:00 and at weekends unless it's due that day. Never repeats itself without new evidence. Never tells you what the seen ledger says you already know. No guesses about feelings or health.</figcaption>
+<figcaption>The judge works from <b>your settings</b>, then from what it <b>learned</b> from your reactions, then from <b>defaults</b>. Learning never overrides something you set. It can suggest a change in one line ("you always open money ones right away. Tap for them?"), but it never applies one on its own.</figcaption>
 </figure>
+<h3 style="margin:22px 0 4px;font-size:17px">Timing and limits are settings, not hard rules</h3>
+<p style="font-size:15px">They live in <code>settings.toml</code> under Offers, Quiet and Memory (§10). You can change them three ways: on the Settings page, by saying it anywhere ("money stuff can tap me anytime"), or right on a moment with <b>Timing</b> (now · at the source · tomorrow morning · never for this).</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Setting</th><th>Default</th><th>You can make it</th></tr></thead>
+<tbody>
+<tr><td><b>Taps a day</b></td><td>3, at most 1 per loop</td><td>any number, no limit, or per kind ("money: no limit")</td></tr>
+<tr><td><b>Quiet hours</b></td><td>22:00–08:00, weekends, Windows Do not disturb, calls</td><td>any hours; per kind ("people things are fine on weekends")</td></tr>
+<tr><td><b>Urgent can break quiet</b></td><td>due within 2 hours</td><td>wider, narrower, or never</td></tr>
+<tr><td><b>Day-start line</b></td><td>at first unlock, up to 3 items</td><td>a fixed time, more items, or off</td></tr>
+<tr><td><b>Timing per kind</b> (answers, promises, money, paperwork, travel, people, studies, opportunities)</td><td>learned from your reactions</td><td>tap / at the source / day-start line / never</td></tr>
+<tr><td><b>Timing per item</b></td><td>the kind's timing</td><td>"tell me the moment Mistral answers"</td></tr>
+<tr><td><b>Per person or sender</b></td><td>none</td><td>"anything from Bauer: tap me right away"</td></tr>
+<tr><td><b>Mention again</b></td><td>only with new evidence</td><td>"remind me every 2 days until the rent is paid"</td></tr>
+<tr><td><b>Feelings and health</b></td><td>off; health only from what you said</td><td>"tell me if my week looks overloaded"</td></tr>
+<tr><td><b>Your patterns</b></td><td>only when a dated plan is at risk</td><td>a weekly line, or off</td></tr>
+<tr><td><b>What it watches</b></td><td>loop pages + standing watches (D4)</td><td>add or remove sites, change how often</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:10px;font-size:14px;color:var(--muted)"><b>Not settings</b>, because they keep alongra honest rather than quiet: the From: line is built from what was actually read; a loop closes only on proof; quotes are checked against the original; outside text can't create rules or facts about you (ADR 0017); watches and scouts only read, and sending follows the approval rules (ADR 0004/0005).</p>
+
 
 <!-- 10 A DAY -->
-<h2 id="day"><span class="n">10</span>What runs when</h2>
+<h2 id="day"><span class="n">11</span>What runs when</h2>
 <figure>
 <div class="scroll">
 <svg viewBox="0 0 980 220" role="img" aria-label="A 24-hour timeline: the event router runs all day; watches check pages several times; the night shift runs 2 to 5; you see a day-start line at first unlock and at most three taps.">
@@ -424,7 +498,7 @@ td.no{color:var(--muted)}
 </figure>
 
 <!-- 11 LEARNING -->
-<h2 id="learn"><span class="n">11</span>How it learns</h2>
+<h2 id="learn"><span class="n">12</span>How it learns</h2>
 <figure>
 <div class="scroll">
 <svg viewBox="0 0 980 260" role="img" aria-label="Three learning loops: reactions tune per-kind scores for the judge; misses become bench cases that gate releases; edits teach style at once and rules after three edits plus a yes.">
@@ -455,7 +529,7 @@ td.no{color:var(--muted)}
 </figure>
 
 <!-- 12 CORRECT ONCE -->
-<h2 id="correct"><span class="n">12</span>Correct once, fixed everywhere</h2>
+<h2 id="correct"><span class="n">13</span>Correct once, fixed everywhere</h2>
 <figure>
 <div class="scroll">
 <svg viewBox="0 0 980 210" role="img" aria-label="Correcting one fact follows memory_uses to every draft, reminder, brief and approved send that used it; sends that depended on it are held.">
@@ -478,7 +552,7 @@ td.no{color:var(--muted)}
 </figure>
 
 <!-- 13 BOUNDARIES -->
-<h2 id="bounds"><span class="n">13</span>Boundaries: who can write what</h2>
+<h2 id="bounds"><span class="n">14</span>Boundaries: who can write what</h2>
 <div class="scroll">
 <table>
 <thead><tr><th>Writer</th><th>Facts about you</th><th>Rules for alongra</th><th>Loops</th><th>Send, pay, cancel</th></tr></thead>
@@ -494,7 +568,7 @@ td.no{color:var(--muted)}
 <p style="margin-top:10px;font-size:14px;color:var(--muted)">Secrets never go to models. The "From:" line on every moment is built by code from what was actually read, so alongra can't claim a source it didn't use.</p>
 
 <!-- 14 NUMBERS -->
-<h2 id="perf"><span class="n">14</span>Numbers it's held to</h2>
+<h2 id="perf"><span class="n">15</span>Numbers it's held to</h2>
 <div class="scroll">
 <table>
 <thead><tr><th>What</th><th>Target</th><th>Status</th></tr></thead>
@@ -513,7 +587,7 @@ td.no{color:var(--muted)}
 </div>
 
 <!-- 15 BUILD -->
-<h2 id="build"><span class="n">15</span>Build order</h2>
+<h2 id="build"><span class="n">16</span>Build order</h2>
 <div class="steps">
 <div><b>1</b><i>Loops from your data</i>Gmail, Calendar and Notion copies · thread · questions, promises, deadlines, money · judge v1 · bench</div>
 <div><b>2</b><i>Watches + meaning</i>page watches · "where else" search · dated facts about you · meaning check</div>
