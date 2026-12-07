@@ -23,3 +23,13 @@ The final plan is written only after all decisions are answered.
 - **Bank (old D5): settled by this.** alongra opens online banking when asked or on a schedule. No FinTS, PSD2 or CSV needed. A CSV drop stays as an optional extra.
 - **Screen "Never watch: banks" is unchanged.** That rule is about watching the owner's own screen. alongra's browser visiting the bank on instruction is separate.
 - **DB status and arXiv** are ordinary site checks.
+
+## Decision 2 · While the laptop sleeps (2026-12-07)
+**Answer:** assume the laptop is on 24/7. **No outpost box, VPS or phone host is built.**
+- alongra starts at login (ADR 0009).
+- After a sleep or a shutdown, it catches up when the laptop opens, urgent things first. Checks whose time passed run then.
+- Owners who want it always on can run it on their own Mac mini or VPS. That isn't a product feature.
+- v4 build step 2 ("always-on host + ntfy") is dropped.
+
+## Dropped question
+- **Bachelor's vs master's** doesn't affect the design. It was only a fact in the Mistral example, and alongra learns it from the owner's data like any other claim.
