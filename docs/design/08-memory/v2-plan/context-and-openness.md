@@ -1,5 +1,7 @@
 # What the model sees, and letting it be in charge (2026-12-07)
 
+> **Superseded by [../PLAN.md](../PLAN.md).** After the market check and Sol's review, the "open by default" table below was revised: the firewall stays (owner authority), and loops close on evidence. This file is kept as history.
+
 The owner's points:
 1. The orchestrator shouldn't get the same fixed bundle every turn. It needs a different starting view when you ask something, when it found something on its own, and when it sees you working.
 2. Check how the market gives agents memory today.
