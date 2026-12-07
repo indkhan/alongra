@@ -35,7 +35,11 @@ Common to all: one proposed outcome pre-filled (Enter = hand off), pinned source
 - View in app: opens the real result in its app; the pill shrinks to a companion strip with links and **Revise**.
 - Validated on the email scenario only — re-check against other use cases (outreach, WhatsApp→T3, new project) as they get designed.
 
-**Next design item (2026-12-07): finish the Brief Bar.** Start from the [Option E mockup](design/01-pill-handoff/project/Neon.dc.html). Settle the bar's layout and its relationship to the [Alt+Space ask and search box](#9-search--history). Then return to [Memory](#8-memory).
+**Decision (2026-12-07): one box, grown from the pill (A + Z).**
+- **One hotkey, Alt+Space.** If there is something to act on (an email, a chat, a page), the box opens as the Brief Bar with that source pinned, and Enter hands it off. With nothing to act on, or after ✕ on the source chip, it is the plain ask and search box from [§9](#9-search--history).
+- **Where it opens:** the pill moves from its parked spot to just under your reading line and grows into the bar. When the bar closes, the pill returns to its spot.
+- Rejected: two separate hotkeys and boxes (B), and always opening a plain ask that you then switch to the Brief Bar (C). Also rejected: opening the bar where the pill is parked (Y), which can be far from what you are reading.
+- **Next:** check A + Z against outreach (8 drafts), WhatsApp→T3 and a new project with no source window, then return to [Memory](#8-memory).
 
 ## 2. Task board & live work
 

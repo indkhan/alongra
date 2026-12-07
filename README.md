@@ -23,5 +23,5 @@ An always-on AI layer on my laptop. It sees what I'm doing, knows me, offers to 
 ## Status
 Design phase. The [setup wizard](docs/ux.md#11-onboarding) is approved.
 
-1. Finish the [Brief Bar](docs/ux.md#1-pill--handoff). Start with the [Option E mockup](docs/design/01-pill-handoff/project/Neon.dc.html) and settle how the handoff bar fits with the [Alt+Space box](docs/ux.md#9-search--history).
+1. Check the [Brief Bar](docs/ux.md#1-pill--handoff) (one Alt+Space box, grown from the pill) against outreach, WhatsApp→T3 and a new project.
 2. Return to [Memory](docs/ux.md#8-memory) and make the 11 open picks in the [decision brief](docs/design/08-memory/memory-decisions.html#decisions).
