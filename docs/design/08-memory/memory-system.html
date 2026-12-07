@@ -39,7 +39,7 @@ a{color:var(--accent)}
 .toc a:hover{border-color:var(--accent-line)}
 ul.pts{margin:8px 0 0;padding-left:18px;color:var(--ink2);font-size:15px}
 ul.pts li{margin-bottom:4px}
-.not{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.not{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:14px}
 .not div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--ink2);background:var(--surface)}
 .not b{display:block;color:var(--ink)}
 
@@ -95,10 +95,11 @@ td.no{color:var(--muted)}
 <div class="not">
 <div><b>Not a chat memory</b>It doesn't just remember what you told it. It reads everything you have.</div>
 <div><b>Not a reminder app</b>It tracks what's open and closes things on proof, so it doesn't nag.</div>
+<div><b>Open by default</b>The model is in charge. Code records and carries out your settings; it doesn't box the model in.</div>
 <div><b>Not a second Notion</b>It never writes its memory into your Notion. It proposes edits to your own pages.</div>
 </div>
 <nav class="toc" aria-label="Sections">
-<a href="#big">1 Big picture</a><a href="#app">2 In the app</a><a href="#who">3 Who remembers what</a><a href="#stores">4 Stores</a><a href="#write">5 Write path</a><a href="#time">6 Facts over time</a><a href="#read">7 Read path</a><a href="#thread">8 The thread</a><a href="#loops">9 Loops</a><a href="#judge">10 The judge</a><a href="#day">11 A day</a><a href="#learn">12 Learning</a><a href="#correct">13 Correct once</a><a href="#bounds">14 Boundaries</a><a href="#perf">15 Numbers</a><a href="#build">16 Build order</a>
+<a href="#big">1 Big picture</a><a href="#app">2 In the app</a><a href="#who">3 What the model sees</a><a href="#stores">4 Stores</a><a href="#write">5 Write path</a><a href="#time">6 Facts over time</a><a href="#read">7 Read path</a><a href="#thread">8 The thread</a><a href="#loops">9 Loops</a><a href="#judge">10 The judge</a><a href="#day">11 A day</a><a href="#learn">12 Learning</a><a href="#correct">13 Correct once</a><a href="#bounds">14 Open by default</a><a href="#perf">15 Numbers</a><a href="#build">16 Build order</a>
 </nav>
 
 <!-- 1 BIG PICTURE -->
@@ -179,7 +180,7 @@ td.no{color:var(--muted)}
 <rect class="bx" x="270" y="20" width="180" height="50" rx="10"/><text class="t" x="360" y="50" text-anchor="middle">Brief Bar</text>
 <rect class="bx" x="530" y="20" width="180" height="50" rx="10"/><text class="t" x="620" y="50" text-anchor="middle">Alt+Space</text>
 <rect class="bx" x="780" y="20" width="180" height="50" rx="10"/><text class="t" x="870" y="50" text-anchor="middle">Approval gate</text>
-<rect class="hot" x="370" y="135" width="240" height="64" rx="12"/><text class="t" x="490" y="163" text-anchor="middle">Memory service</text><text class="s" x="490" y="182" text-anchor="middle">memory.* · one API, scoped per caller</text>
+<rect class="hot" x="370" y="135" width="240" height="64" rx="12"/><text class="t" x="490" y="163" text-anchor="middle">Memory service</text><text class="s" x="490" y="182" text-anchor="middle">memory.* · one API for everyone</text>
 <rect class="bx" x="20" y="260" width="180" height="50" rx="10"/><text class="t" x="110" y="290" text-anchor="middle">Crew members</text>
 <rect class="bx" x="270" y="260" width="180" height="50" rx="10"/><text class="t" x="360" y="290" text-anchor="middle">Coding agents</text>
 <rect class="bx" x="530" y="260" width="180" height="50" rx="10"/><text class="t" x="620" y="290" text-anchor="middle">Connectors</text>
@@ -188,52 +189,70 @@ td.no{color:var(--muted)}
 <line class="ln" x1="360" y1="72" x2="460" y2="133" marker-start="url(#a2)"/><text class="lab" x="400" y="112" text-anchor="middle">chips</text>
 <line class="ln" x1="620" y1="72" x2="520" y2="133" marker-start="url(#a2)" marker-end="url(#a2)"/><text class="lab" x="582" y="112" text-anchor="middle">local search</text>
 <line class="ln" x1="870" y1="72" x2="570" y2="133" marker-start="url(#a2)" marker-end="url(#a2)"/><text class="lab" x="740" y="96" text-anchor="middle">facts a send depends on · holds</text>
-<line class="ln" x1="110" y1="258" x2="410" y2="201" marker-start="url(#a2)" marker-end="url(#a2)"/><text class="lab" x="250" y="238" text-anchor="middle">scoped read · proposals back</text>
-<line class="ln" x1="360" y1="258" x2="460" y2="201" marker-start="url(#a2)" marker-end="url(#a2)"/><text class="lab" x="380" y="226" text-anchor="middle">capsule in · proposals</text>
+<line class="ln" x1="110" y1="258" x2="410" y2="201" marker-start="url(#a2)" marker-end="url(#a2)"/><text class="lab" x="250" y="238" text-anchor="middle">full read · labelled writes</text>
+<line class="ln" x1="360" y1="258" x2="460" y2="201" marker-start="url(#a2)" marker-end="url(#a2)"/><text class="lab" x="380" y="226" text-anchor="middle">tools · labelled writes</text>
 <line class="ln" x1="620" y1="258" x2="520" y2="201" marker-end="url(#a2)"/><text class="lab" x="600" y="226" text-anchor="middle">items, deltas</text>
 <line class="ln" x1="870" y1="258" x2="570" y2="201" marker-end="url(#a2)"/><text class="lab" x="740" y="238" text-anchor="middle">screen text · what you've seen</text>
 </svg>
 </div>
-<figcaption>Crew members and coding agents (T3, Claude Code, Codex) get a <b>scoped capsule</b> and can only <b>propose</b> what they learned. Only you, or your own writing, can make something a fact about you.</figcaption>
+<figcaption>Crew members and coding agents (T3, Claude Code, Codex) use <b>the same tools</b> as the orchestrator. They can read everything, and they write with a label and an Undo.</figcaption>
 </figure>
 
 <!-- 3 WHO REMEMBERS -->
-<h2 id="who"><span class="n">3</span>Who remembers what</h2>
-<p>The models remember nothing between turns. Before every turn, memory builds a fresh <b>capsule</b> for that turn, and what was learned is written back. That's why the model can be swapped at any time.</p>
+<h2 id="who"><span class="n">3</span>What the model sees</h2>
+<p>The model remembers nothing between turns. It starts with a <b>small core</b> and a <b>starter pack for the situation</b>, then pulls whatever else it wants with memory tools. That's how Claude Code, the Claude memory tool, Letta and Manus work today, and it's why the model can be swapped any time.</p>
 <figure>
 <div class="scroll">
-<svg viewBox="0 0 980 380" role="img" aria-label="Two capsules side by side. The orchestrator gets who you are, the Now, recent chat word for word, older thread notes, and search results; it writes back what you said and its own promises. A Crew agent gets its job, its own rules and playbook, the facts about you that this job needs, its past runs, and search results; it writes back job notes and proposals.">
+<svg viewBox="0 0 980 420" role="img" aria-label="A small core is always loaded. Each situation adds a different starter pack: when you ask, it gets the recent chat and top matches; when it found something, the loop and the new evidence; when it sees you working, what's on screen and what's tied to it. The model then pulls more through memory tools.">
 <defs>
 <marker id="a3w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
 <marker id="a3wh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahh" d="M0,0 L10,5 L0,10 z"/></marker>
 </defs>
-<text class="h" x="20" y="18">ORCHESTRATOR · every turn of your chat</text>
-<rect class="bx" x="20" y="28" width="300" height="34" rx="7"/><text x="34" y="50">Who you are + your rules</text><text class="s" x="306" y="50" text-anchor="end">pinned</text>
-<rect class="bx" x="20" y="68" width="300" height="34" rx="7"/><text x="34" y="90">Now: open loops + today's calendar</text>
-<rect class="hot" x="20" y="108" width="300" height="34" rx="7"/><text x="34" y="130">Recent chat, word for word</text><text class="s" x="306" y="130" text-anchor="end">pinned</text>
-<rect class="bx" x="20" y="148" width="300" height="34" rx="7"/><text x="34" y="170">Older thread notes that match</text>
-<rect class="bx" x="20" y="188" width="300" height="34" rx="7"/><text x="34" y="210">Search results, with sources</text>
-<rect class="bx" x="20" y="228" width="300" height="34" rx="7"/><text x="34" y="250">Your new message</text>
-<rect class="hot" x="380" y="118" width="100" height="54" rx="10"/><text class="t" x="430" y="142" text-anchor="middle">Model</text><text class="s" x="430" y="159" text-anchor="middle">stateless</text>
-<path class="ln" d="M322 145 H377" marker-end="url(#a3w)"/><text class="lab" x="350" y="136" text-anchor="middle">12–48k</text>
-<path class="lh" d="M430 174 V300 H170 V270" marker-end="url(#a3wh)"/>
-<text class="lab" x="300" y="318" text-anchor="middle">writes back: what you said (Saved · Undo) · its own promises, before it says them</text>
-<text class="h" x="540" y="18">CREW AGENT · when a job starts</text>
-<rect class="bx" x="540" y="28" width="300" height="34" rx="7"/><text x="554" y="50">Its job: the brief, what's done so far</text>
-<rect class="bx" x="540" y="68" width="300" height="34" rx="7"/><text x="554" y="90">Its own rules + playbook</text><text class="s" x="826" y="90" text-anchor="end">only its own</text>
-<rect class="hot" x="540" y="108" width="300" height="34" rx="7"/><text x="554" y="130">Facts about you this job needs</text><text class="s" x="826" y="130" text-anchor="end">scoped</text>
-<rect class="bx" x="540" y="148" width="300" height="34" rx="7"/><text x="554" y="170">Its past runs: what it already found</text>
-<rect class="bx" x="540" y="188" width="300" height="34" rx="7"/><text x="554" y="210">Search results, with sources</text>
-<rect class="hot" x="880" y="118" width="90" height="54" rx="10"/><text class="t" x="925" y="142" text-anchor="middle">Model</text><text class="s" x="925" y="159" text-anchor="middle">stateless</text>
-<path class="ln" d="M842 145 H877" marker-end="url(#a3w)"/>
-<path class="lh" d="M925 174 V260 H690 V226" marker-end="url(#a3wh)"/>
-<text class="lab" x="800" y="280" text-anchor="middle">writes back: job notes · proposals</text>
-<text class="s" x="540" y="320">Facts about you said in a Crew chat go everywhere (with Undo).</text>
-<text class="s" x="540" y="338">Rules said there ("never night buses") stay with that agent.</text>
-<text class="s" x="540" y="356">Anything else it learns is a proposal until you say yes.</text>
+<rect class="hot" x="20" y="14" width="940" height="44" rx="10"/>
+<text class="t" x="36" y="34">Always (small, ~2–4k)</text><text class="s" x="36" y="50">who you are · your rules and settings · a map of what memory holds · date, time, where you are</text>
+<text class="h" x="20" y="86">YOU ASK</text><text class="h" x="340" y="86">IT FOUND SOMETHING</text><text class="h" x="660" y="86">IT SEES YOU WORKING</text>
+<rect class="bx" x="20" y="96" width="300" height="30" rx="7"/><text x="34" y="116">Recent chat, word for word</text>
+<rect class="bx" x="20" y="132" width="300" height="30" rx="7"/><text x="34" y="152">Top matches for your message</text>
+<rect class="bx" x="20" y="168" width="300" height="30" rx="7"/><text x="34" y="188">Your message</text>
+<text class="s" x="20" y="216">thread · Alt+Space · Brief Bar</text>
+<rect class="bx" x="340" y="96" width="300" height="30" rx="7"/><text x="354" y="116">The loop + its links + its history</text>
+<rect class="bx" x="340" y="132" width="300" height="30" rx="7"/><text x="354" y="152">The new evidence (only what changed)</text>
+<rect class="bx" x="340" y="168" width="300" height="30" rx="7"/><text x="354" y="188">Facts about you it touches</text>
+<text class="s" x="340" y="216">watcher · night shift · no chat unless the loop came from it</text>
+<rect class="bx" x="660" y="96" width="300" height="30" rx="7"/><text x="674" y="116">What's on screen (app, text)</text>
+<rect class="bx" x="660" y="132" width="300" height="30" rx="7"/><text x="674" y="152">Loops + the person tied to it</text>
+<rect class="bx" x="660" y="168" width="300" height="30" rx="7"/><text x="674" y="188">What you've already seen there</text>
+<text class="s" x="660" y="216">sensor · no chat history</text>
+<path class="ln" d="M170 224 V262 H440 V280" marker-end="url(#a3w)"/><path class="ln" d="M490 224 V280" marker-end="url(#a3w)"/><path class="ln" d="M810 224 V262 H540 V280" marker-end="url(#a3w)"/>
+<rect class="hot" x="390" y="282" width="200" height="54" rx="10"/><text class="t" x="490" y="305" text-anchor="middle">Model</text><text class="s" x="490" y="322" text-anchor="middle">decides what else it needs</text>
+<rect class="bx" x="660" y="282" width="300" height="54" rx="10"/><text class="t" x="674" y="305">Memory tools</text><text class="s" x="674" y="322">search · open · loops · person · calendar · write</text>
+<line class="lh" x1="592" y1="309" x2="657" y2="309" marker-start="url(#a3wh)" marker-end="url(#a3wh)"/><text class="lab" x="625" y="300" text-anchor="middle">pulls</text>
+<rect class="bx" x="20" y="282" width="300" height="54" rx="10"/><text class="t" x="34" y="305">Long job</text><text class="s" x="34" y="322">brief + a plan file re-read every step</text>
+<line class="ln" x1="322" y1="309" x2="387" y2="309" marker-end="url(#a3w)"/>
+<line class="ln" x1="490" y1="338" x2="490" y2="370" marker-end="url(#a3w)"/>
+<rect class="bx" x="340" y="372" width="300" height="36" rx="8"/><text x="490" y="395" text-anchor="middle">Answer · offer · action · a note · or nothing</text>
 </svg>
 </div>
-<figcaption>The pinned parts stay the same between turns, so they're cheap to reuse. Only the bottom rows change with each message.</figcaption>
+<figcaption>The starter pack is a head start, not a limit. When you ask, it pays to have the chat ready. When it found something, the chat is mostly noise. When it sees you working, speed matters, so the event router has the screen-related loops ready before the model starts.</figcaption>
+</figure>
+<h3 style="margin:22px 0 4px;font-size:17px">Agents: their own folder + your memory</h3>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 210" role="img" aria-label="An agent reads and writes its own folder of files freely, reads and writes your memory through the same tools, and the night shift tidies its notes.">
+<defs>
+<marker id="a3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="bx" x="20" y="20" width="280" height="130" rx="12"/><text class="t" x="36" y="44">Its own folder</text>
+<text x="36" y="68">rules.md: your rules for it</text><text x="36" y="88">playbook.md: how it works</text><text x="36" y="108">notes/: what it's learning</text><text x="36" y="128">runs/: what it found before</text>
+<rect class="hot" x="390" y="56" width="200" height="58" rx="12"/><text class="t" x="490" y="81" text-anchor="middle">Agent</text><text class="s" x="490" y="99" text-anchor="middle">Crew member or coding agent</text>
+<rect class="bx" x="680" y="20" width="280" height="130" rx="12"/><text class="t" x="696" y="44">Your memory (memory.*)</text>
+<text x="696" y="68">everything, through tools</text><text x="696" y="88">starter pack = facts this job needs</text><text x="696" y="108">writes go straight in</text><text x="696" y="128">labelled who and why, with Undo</text>
+<line class="ln" x1="302" y1="85" x2="387" y2="85" marker-start="url(#a3a)" marker-end="url(#a3a)"/><text class="lab" x="345" y="76" text-anchor="middle">reads, writes</text>
+<line class="ln" x1="592" y1="85" x2="677" y2="85" marker-start="url(#a3a)" marker-end="url(#a3a)"/><text class="lab" x="635" y="76" text-anchor="middle">reads, writes</text>
+<rect class="bx" x="20" y="166" width="940" height="34" rx="8"/><text x="36" y="188">Night shift: merges duplicate notes, flags real conflicts, and keeps the folder small. It asks you only when two things truly disagree.</text>
+</svg>
+</div>
+<figcaption>Plain files and ordinary tools, like the Claude memory tool and Letta's MemFS. Facts about you that an agent writes show up on the Used line the first time they're used, so you see them and can Undo.</figcaption>
 </figure>
 <div class="scroll">
 <table>
@@ -243,8 +262,7 @@ td.no{color:var(--muted)}
 <tr><td><b>Brief Bar</b></td><td>the facts the job will use, shown as chips (✕ leaves one out)</td><td>—</td></tr>
 <tr><td><b>Alt+Space</b></td><td>search over everything; while typing, local lanes only</td><td>—</td></tr>
 <tr><td><b>Approval gate</b></td><td>the facts this send depends on, re-checked right before it goes</td><td>which facts the send used</td></tr>
-<tr><td><b>Coding agents</b> (T3, Claude Code)</td><td>a capsule through the same API</td><td>proposals</td></tr>
-<tr><td><b>Watcher, night shift</b></td><td>loops, watches, the mirror</td><td>loops, briefs, retired guesses</td></tr>
+<tr><td><b>Watcher, night shift</b></td><td>loops, watches, the mirror</td><td>loops, briefs, tidied notes</td></tr>
 </tbody>
 </table>
 </div>
@@ -289,7 +307,7 @@ td.no{color:var(--muted)}
 <rect class="bx" x="184" y="40" width="140" height="60" rx="10"/><text class="t" x="254" y="66" text-anchor="middle">Mirror</text><text class="s" x="254" y="84" text-anchor="middle">store this version</text>
 <rect class="bx" x="348" y="40" width="140" height="60" rx="10"/><text class="t" x="418" y="66" text-anchor="middle">Index</text><text class="s" x="418" y="84" text-anchor="middle">all 5 lanes</text>
 <rect class="bx" x="512" y="40" width="140" height="60" rx="10"/><text class="t" x="582" y="66" text-anchor="middle">Extract</text><text class="s" x="582" y="84" text-anchor="middle">a recipe per loop kind</text>
-<rect class="bx" x="676" y="40" width="140" height="60" rx="10"/><text class="t" x="746" y="66" text-anchor="middle">Firewall + label</text><text class="s" x="746" y="84" text-anchor="middle">outside text = evidence</text>
+<rect class="bx" x="676" y="40" width="140" height="60" rx="10"/><text class="t" x="746" y="66" text-anchor="middle">Label</text><text class="s" x="746" y="84" text-anchor="middle">who wrote it, how sure</text>
 <rect class="hot" x="840" y="40" width="130" height="60" rx="10"/><text class="t" x="905" y="66" text-anchor="middle">Write op</text><text class="s" x="905" y="84" text-anchor="middle">see below</text>
 <line class="ln" x1="162" y1="70" x2="181" y2="70" marker-end="url(#a4)"/>
 <line class="ln" x1="326" y1="70" x2="345" y2="70" marker-end="url(#a4)"/>
@@ -305,12 +323,12 @@ td.no{color:var(--muted)}
 <figcaption>Write ops: <b>ADD</b> · <b>REINFORCE</b> (seen again, but that never makes it truer) · <b>SUPERSEDE</b> (old one closes with a date) · <b>CORRECT</b> (it was wrong) · <b>CONFLICT</b> (two sources disagree, so it asks) · <b>NARROW_SCOPE</b> ("no calls before 10, except Kestrel") · <b>NOOP</b>. Extraction only targets what loops and meaning checks need. Everything else stays searchable in the mirror.</figcaption>
 </figure>
 <table>
-<thead><tr><th>Label</th><th>Comes from</th><th>Can drive a conclusion about you?</th><th>Fades?</th></tr></thead>
+<thead><tr><th>Label</th><th>Comes from</th><th>How the model uses it</th><th>Fades?</th></tr></thead>
 <tbody>
-<tr><td><b>You said it</b></td><td>the thread, a Crew chat, a Yes</td><td class="y">yes</td><td>no</td></tr>
-<tr><td><b>You wrote it</b></td><td>your Notion, sent mail, calendar (shown with its age)</td><td class="y">yes</td><td>no, but "confirm" if old</td></tr>
-<tr><td><b>Noticed</b></td><td>other people's mail and messages, with the exact quote checked</td><td class="no">no, it only shapes drafts (labelled)</td><td>after 60 days unused</td></tr>
-<tr><td><b>Guessed</b></td><td>a pattern alongra worked out</td><td class="no">only after your Yes</td><td>yes</td></tr>
+<tr><td><b>You said it</b></td><td>the thread, a Crew chat, a Yes</td><td class="y">as true</td><td>no</td></tr>
+<tr><td><b>You wrote it</b></td><td>your Notion, sent mail, calendar (shown with its age)</td><td class="y">as true; checks if old</td><td>no</td></tr>
+<tr><td><b>Noticed</b></td><td>other people's mail and messages, with the exact quote checked</td><td>freely, and says where it saw it</td><td>after 60 days unused</td></tr>
+<tr><td><b>Guessed</b></td><td>a pattern the model worked out</td><td>freely, says it's a guess · Undo</td><td>if unused</td></tr>
 </tbody>
 </table>
 
@@ -473,7 +491,7 @@ td.no{color:var(--muted)}
 </tbody>
 </table>
 </div>
-<p style="margin-top:10px;font-size:14px;color:var(--muted)"><b>Not settings</b>, because they keep alongra honest rather than quiet: the From: line is built from what was actually read; a loop closes only on proof; quotes are checked against the original; outside text can't create rules or facts about you (ADR 0017); watches and scouts only read, and sending follows the approval rules (ADR 0004/0005).</p>
+<p style="margin-top:10px;font-size:14px;color:var(--muted)"><b>Settings are yours, not limits from us.</b> The model makes the call within them. What code always does is record: the From: line is built from what was actually read, and every write has a label and an Undo.</p>
 
 
 <!-- 10 A DAY -->
@@ -552,20 +570,24 @@ td.no{color:var(--muted)}
 </figure>
 
 <!-- 13 BOUNDARIES -->
-<h2 id="bounds"><span class="n">14</span>Boundaries: who can write what</h2>
+<h2 id="bounds"><span class="n">14</span>Open by default: the model is in charge</h2>
+<p>Code doesn't decide for the model. It does three things: it <b>records</b> every read and write (so there's always a Used line, Undo and Forget), it <b>carries out your own choices</b> (settings, and trust per agent from ADR 0005), and it <b>redacts secrets</b>.</p>
 <div class="scroll">
 <table>
-<thead><tr><th>Writer</th><th>Facts about you</th><th>Rules for alongra</th><th>Loops</th><th>Send, pay, cancel</th></tr></thead>
+<thead><tr><th></th><th>Before</th><th>Now</th></tr></thead>
 <tbody>
-<tr><td><b>You</b> (thread, Yes, edits)</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="y">at the approval card, every time</td></tr>
-<tr><td><b>Your writing</b> (Notion, sent mail, calendar)</td><td class="y">yes, "you wrote it"</td><td class="no">no</td><td class="y">yes</td><td class="no">—</td></tr>
-<tr><td><b>Other people's mail, messages, web pages</b></td><td class="no">no, evidence only</td><td class="no">never</td><td class="y">evidence for loops</td><td class="no">never</td></tr>
-<tr><td><b>alongra's own guesses</b></td><td class="no">only after your Yes</td><td class="no">only after your Yes</td><td class="y">yes, labelled</td><td class="no">never alone</td></tr>
-<tr><td><b>Watches, scouts, Crew</b></td><td class="no">proposals</td><td class="no">no</td><td class="y">evidence</td><td class="no">read-only</td></tr>
+<tr><td><b>What it reads</b></td><td class="no">a fixed capsule; Crew scoped</td><td class="y">everything, through tools</td></tr>
+<tr><td><b>Facts about you</b></td><td class="no">only from you; others proposed</td><td class="y">the model writes them, labelled, with Undo</td></tr>
+<tr><td><b>Rules from your edits</b></td><td class="no">3 edits + your Yes</td><td class="y">when the model is sure: "Saved · Undo"</td></tr>
+<tr><td><b>Noticed facts</b></td><td class="no">can't drive conclusions</td><td class="y">can; it says where they came from</td></tr>
+<tr><td><b>Text from mail and the web</b></td><td class="no">firewall</td><td class="y">tagged untrusted (ADR 0017); the model weighs it</td></tr>
+<tr><td><b>Sends, payments, bookings</b></td><td class="no">always the approval card</td><td class="y">the trust you set for that agent: ask · do-and-tell · do-silently</td></tr>
+<tr><td><b>When to speak</b></td><td class="no">formula + hard limits</td><td class="y">the model's judgement, within your settings</td></tr>
+<tr><td><b>Quality gates</b></td><td class="no">block features at runtime</td><td class="y">tests while building; never block you</td></tr>
+<tr><td><b>Closing a loop</b></td><td class="no">only on proof</td><td class="y">the model closes it and records why; you can reopen</td></tr>
 </tbody>
 </table>
 </div>
-<p style="margin-top:10px;font-size:14px;color:var(--muted)">Secrets never go to models. The "From:" line on every moment is built by code from what was actually read, so alongra can't claim a source it didn't use.</p>
 
 <!-- 14 NUMBERS -->
 <h2 id="perf"><span class="n">15</span>Numbers it's held to</h2>
@@ -574,7 +596,7 @@ td.no{color:var(--muted)}
 <thead><tr><th>What</th><th>Target</th><th>Status</th></tr></thead>
 <tbody>
 <tr><td>Right evidence in the top 3</td><td>≥ 97 %</td><td>97 % on our synthetic test; to re-run at 100k+ items with cloud models</td></tr>
-<tr><td>Loop spotting precision, per kind and source</td><td>≥ 97 % before it's switched on</td><td>to measure on your real mail</td></tr>
+<tr><td>Loop spotting precision, per kind and source</td><td>≥ 97 %</td><td>a test while building, not a runtime block</td></tr>
 <tr><td>Useful taps</td><td>≥ 90 %</td><td>proactive bench + shadow mode</td></tr>
 <tr><td>"Wish I'd known" caught</td><td>≥ 70 %, rising</td><td>proactive bench</td></tr>
 <tr><td>Unwanted moments</td><td>≤ 1 a day</td><td>proactive bench</td></tr>
