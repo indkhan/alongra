@@ -1,0 +1,225 @@
+{
+ "windows_ocr_languages": [
+  "en-GB",
+  "en-US"
+ ],
+ "windows_ocr_max_dim": 10000,
+ "rapidocr_load_ms": 473.6,
+ "skipped_monitors": [],
+ "monitors": [
+  {
+   "monitor": "\\\\.\\DISPLAY1",
+   "size": [
+    1920,
+    1080
+   ],
+   "grab_ms_median": 27.2,
+   "windows_ocr": {
+    "convert_ms": 8.3,
+    "ocr_ms": 347.6,
+    "words": 260,
+    "chars": 1492
+   },
+   "windows_ocr_2nd": {
+    "convert_ms": 5.9,
+    "ocr_ms": 143.1,
+    "words": 260,
+    "chars": 1492
+   },
+   "rapidocr": {
+    "ocr_ms": 5299.9,
+    "boxes": 97,
+    "chars": 1347
+   },
+   "rapidocr_2nd": {
+    "ocr_ms": 3448.4,
+    "boxes": 97,
+    "chars": 1347
+   },
+   "engines_word_overlap": 0.585,
+   "windows_ocr_half_res": {
+    "convert_ms": 1.5,
+    "ocr_ms": 72.6,
+    "words": 215,
+    "chars": 1208
+   },
+   "half_res_word_recall_vs_full": 0.82
+  },
+  {
+   "monitor": "\\\\.\\DISPLAY5",
+   "size": [
+    2560,
+    1080
+   ],
+   "grab_ms_median": 27.9,
+   "windows_ocr": {
+    "convert_ms": 6.2,
+    "ocr_ms": 63.7,
+    "words": 35,
+    "chars": 209
+   },
+   "windows_ocr_2nd": {
+    "convert_ms": 6.2,
+    "ocr_ms": 64.7,
+    "words": 35,
+    "chars": 209
+   },
+   "rapidocr": {
+    "ocr_ms": 2362.4,
+    "boxes": 21,
+    "chars": 248
+   },
+   "rapidocr_2nd": {
+    "ocr_ms": 1864.1,
+    "boxes": 21,
+    "chars": 248
+   },
+   "engines_word_overlap": 0.417,
+   "windows_ocr_half_res": {
+    "convert_ms": 3.7,
+    "ocr_ms": 21.5,
+    "words": 2,
+    "chars": 5
+   },
+   "half_res_word_recall_vs_full": 0.0
+  }
+ ],
+ "windows": [
+  {
+   "proc": "T3 Code (Nightly).exe",
+   "z": null,
+   "minimized": false,
+   "wgc": {
+    "first_frame_ms": 150.3,
+    "size": [
+     1920,
+     1020
+    ],
+    "mean_pixel": 13.0
+   },
+   "uia_visible_chars": 3399,
+   "windows_ocr": {
+    "convert_ms": 7.4,
+    "ocr_ms": 81.0,
+    "words": 254,
+    "chars": 1450
+   },
+   "uia_words": 205,
+   "ocr_words": 121,
+   "uia_words_found_by_ocr": 0.566,
+   "ocr_words_found_in_uia": 0.959
+  },
+  {
+   "proc": "brave.exe",
+   "z": null,
+   "minimized": false,
+   "wgc": {
+    "first_frame_ms": 85.0,
+    "size": [
+     2560,
+     1032
+    ],
+    "mean_pixel": 24.2
+   },
+   "uia_visible_chars": 1617,
+   "windows_ocr": {
+    "convert_ms": 6.3,
+    "ocr_ms": 63.2,
+    "words": 28,
+    "chars": 162
+   },
+   "uia_words": 104,
+   "ocr_words": 13,
+   "uia_words_found_by_ocr": 0.087,
+   "ocr_words_found_in_uia": 0.692
+  },
+  {
+   "proc": "Antigravity IDE.exe",
+   "z": null,
+   "minimized": false,
+   "wgc": {
+    "first_frame_ms": 82.3,
+    "size": [
+     1920,
+     1020
+    ],
+    "mean_pixel": 40.1
+   },
+   "uia_visible_chars": 8329,
+   "windows_ocr": {
+    "convert_ms": 4.3,
+    "ocr_ms": 120.8,
+    "words": 522,
+    "chars": 3112
+   },
+   "uia_words": 258,
+   "ocr_words": 190,
+   "uia_words_found_by_ocr": 0.298,
+   "ocr_words_found_in_uia": 0.405
+  },
+  {
+   "proc": "explorer.exe",
+   "z": null,
+   "minimized": false,
+   "wgc": {
+    "first_frame_ms": 73.0,
+    "size": [
+     1282,
+     725
+    ],
+    "mean_pixel": 34.9
+   },
+   "uia_visible_chars": 2685,
+   "windows_ocr": {
+    "convert_ms": 2.3,
+    "ocr_ms": 55.1,
+    "words": 143,
+    "chars": 898
+   },
+   "uia_words": 98,
+   "ocr_words": 42,
+   "uia_words_found_by_ocr": 0.378,
+   "ocr_words_found_in_uia": 0.881
+  },
+  {
+   "proc": "chrome.exe",
+   "z": null,
+   "minimized": true,
+   "wgc": {
+    "first_frame_ms": null,
+    "note": "no frame within timeout"
+   },
+   "uia_visible_chars": 1052
+  },
+  {
+   "proc": "WhatsApp.Root.exe",
+   "z": null,
+   "minimized": true,
+   "wgc": {
+    "first_frame_ms": null,
+    "note": "no frame within timeout"
+   },
+   "uia_error": "COMError(-2147467259, 'Unspecified error', (None, None, None, 0, None))"
+  },
+  {
+   "proc": "WindowsTerminal.exe",
+   "z": null,
+   "minimized": true,
+   "wgc": {
+    "first_frame_ms": null,
+    "note": "no frame within timeout"
+   },
+   "uia_visible_chars": 446
+  }
+ ],
+ "change_detection": {
+  "dxgi": {
+   "error": "Exception('Failed to resolve monitor from index 0: The monitor index must be greater than zero.')"
+  },
+  "gdi_thumb_diff_1hz_all_monitors": {
+   "ticks": 10,
+   "cpu_pct_one_core": 1.49,
+   "mean_abs_diff_median": 0.0
+  }
+ }
+}

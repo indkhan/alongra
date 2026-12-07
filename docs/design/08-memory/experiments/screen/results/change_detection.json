@@ -1,0 +1,25 @@
+{
+ "seconds_per_test": 20,
+ "dxgi_monitor1": {
+  "polls": 80,
+  "polls_with_change": 6,
+  "acquire_ms_median": 0.179,
+  "cpu_pct_one_core": 0.31
+ },
+ "dxgi_monitor2": {
+  "error": "Failed to create DXGI duplication session: Failed to find DXGI output for the specified monitor"
+ },
+ "wgc_monitor1": {
+  "frames_with_change": 10,
+  "cpu_pct_one_core": 0.31
+ },
+ "wgc_monitor2": {
+  "frames_with_change": 20,
+  "cpu_pct_one_core": 0.23
+ },
+ "gdi_thumb_diff_1hz_all_monitors": {
+  "ticks": 19,
+  "changed_ticks": 18,
+  "cpu_pct_one_core": 2.01
+ }
+}
