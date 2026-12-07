@@ -33,3 +33,8 @@ The final plan is written only after all decisions are answered.
 
 ## Dropped question
 - **Bachelor's vs master's** doesn't affect the design. It was only a fact in the Mistral example, and alongra learns it from the owner's data like any other claim.
+
+## Decision 3 · Reaching the owner away from the laptop, and location (2026-12-07)
+**Answer:** for now, everything shows **on the laptop only**. No phone channel and no location in this version.
+- **Later:** a Telegram bot for the emergency lane, two-way ([issue #7](https://github.com/indkhan/alongra/issues/7)). Location inference goes with it.
+- The emergency lane still exists. For now it means "show at once on the laptop, even when Windows quiet is on".
