@@ -43,3 +43,13 @@ The final plan is written only after all decisions are answered.
 **Answer:** **read the screen only.** There is **no browser extension, now or later.** It must work the same in any browser and whether apps are desktop or web, because it sees the whole screen.
 - An Opus deep dive on the best way to read the screen is running; it may also run read-only experiments on this machine. Results: `experiments/screen/REPORT.md`.
 - ADR 0008 stays "no extension". The extension is removed from the plan for good.
+
+## Decision 5 · What counts as "the source" (2026-12-07)
+**Answer: B.** The source is the item itself, plus places strongly tied to the loop:
+- its thread;
+- its calendar event;
+- the project page that names it;
+- the 1:1 chat with the person it's waiting on;
+- the portal or booking page of that deadline or trip.
+
+Never a bare inbox, a big group chat or just opening an app. Tied places need more confidence than the exact item. ADR 0018's "comes back once" counts across all of a loop's places together.
