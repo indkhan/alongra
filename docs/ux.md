@@ -40,6 +40,7 @@ Common to all: one proposed outcome pre-filled (Enter = hand off), pinned source
 - **Where it opens:** the pill moves from its parked spot to just under your reading line and grows into the bar. When the bar closes, the pill returns to its spot.
 - Rejected: two separate hotkeys and boxes (B), and always opening a plain ask that you then switch to the Brief Bar (C). Also rejected: opening the bar where the pill is parked (Y), which can be far from what you are reading.
 - **Next:** check A + Z against outreach (8 drafts), WhatsApp→T3 and a new project with no source window, then return to [Memory](#8-memory).
+- **Check board:** "Brief Bar · A + Z across 4 cases" on the [§1 canvas](https://claude.ai/artifact/SkkQK2ye3qDvnBqCVB16yM) ([source](design/01-pill-handoff/project/BriefBar.dc.html)). It shows the motion (parked → flies under the reading line → grows → flies back) and four cases: Lena's email, Mistral outreach (bar names the count and size once), Ali's voice note → T3 thread (names the repo, "won't push"), and a new project with no source (plain ask in the middle of the screen; the output line appears once the text reads as an order; local matches can be added as context).
 
 ## 2. Task board & live work
 
