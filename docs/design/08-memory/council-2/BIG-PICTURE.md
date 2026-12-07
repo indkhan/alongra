@@ -26,6 +26,14 @@ The retrieval test ([experiments/retrieval](../experiments/retrieval/README.md))
 4. **Search moves local, §9 must follow.** With a full local copy of every app, Alt+Space can search all of Gmail, Notion, WhatsApp and Calendar instantly. §9's "Enter widens to the apps" and "Left out: a local mirror of mail and files" need updating.
 5. **One memory API for every agent.** Crew, task helpers and external coding agents (T3, Claude Code, Codex) should all read memory through the same scoped `memory.*` service the council defined. Then an external agent gets a capsule, and anything it learns comes back as a proposal.
 
+6. **Following up on its own (the Dot test, added 2026-12-07).** The owner's example: they emailed Mistral asking whether hackathon travel is covered; Mistral never replied; two days later Dot saw on the event page that it isn't, and said so on its own, adding that the event targets master's students, so a bachelor's student should confirm before booking. The council design would track "waiting on Mistral" and close it on a reply, but it never looks anywhere else, so it fails this test. Four additions fix it:
+   - **Open questions** as their own memory kind, next to promises: the question, who could answer, where else the answer could appear, the plan or decision it blocks, and a deadline. Created from sent mail, chat and the thread when the owner asks something, and from plans that are blocked on an unknown.
+   - **Watches**: for each open question, a plan of places to re-check (the reply thread on every new mail, the relevant web page daily, announcements every few days, more often as the deadline nears). Pages are fetched by the agent browser and compared with the last copy; a cheap model reads only the changed part and asks "does this answer an open question?". Run by the event router and the night shift.
+   - **Consequence check**: when an answer arrives, compare it with facts about the owner (stated or authored facts only) and their plans, and write a short cited conclusion ("you're a bachelor's student; the event is for master's students, so confirm before booking").
+   - **Delivery**: an answer that changes a plan or decision may tap once (it meets ADR 0018's "sure I'd act on this" rule); anything else waits for the source. The question stays open if a part remains unanswered.
+   - **Goal scouting**: a stated goal that needs ongoing search ("paid HiWi in AI") is offered as a Crew member that scouts weekly.
+   - **Limits**: watch only questions tied to a plan, a date or a goal; one tap per answer; watches end when the question is answered, dropped, or its date passes.
+
 ## What to simplify
 
 - **Grades in the UI**: the user sees only words ("you said", "your Notion", "noticed"), never grade names.
@@ -36,7 +44,7 @@ The retrieval test ([experiments/retrieval](../experiments/retrieval/README.md))
 
 1. **Thread, commitments, intentions, beliefs with grades, the Used line, Save · Undo.** Plus the gate ADR. This alone gives the Kestrel and Ali stories.
 2. **Full local copy of Gmail, Calendar and Notion, hybrid search with rerank, entity table (hard keys), Alt+Space over everything.**
-3. **Thread pyramid, decision cards, sleep-time scans, briefs for tomorrow, the Now page.**
+3. **Thread pyramid, decision cards, sleep-time scans, briefs for tomorrow, the Now page, open questions with reply watches and web-page watches, the consequence check.**
 4. **Person and project cards, Brief Bar memory chips, learning from edits.**
 5. **WhatsApp (after the spike), voice notes, screen text, Crew scopes, rehearsal.**
 6. **Observed-fact extraction per source, each switched on only after it passes ≥ 97 % precision on alongra-bench.**
