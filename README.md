@@ -21,7 +21,6 @@ An always-on AI layer on my laptop. It sees what I'm doing, knows me, offers to 
 - [UX](docs/ux.md) — how it looks and feels (in progress)
 
 ## Status
-Design phase. The [setup wizard](docs/ux.md#11-onboarding) is approved.
+Design phase. The [setup wizard](docs/ux.md#11-onboarding) and the [Brief Bar](docs/ux.md#1-pill--handoff) are approved.
 
-1. Check the [Brief Bar](docs/ux.md#1-pill--handoff) (one Alt+Space box, grown from the pill) against outreach, WhatsApp→T3 and a new project.
-2. Return to [Memory](docs/ux.md#8-memory) and make the 11 open picks in the [decision brief](docs/design/08-memory/memory-decisions.html#decisions).
+1. Return to [Memory](docs/ux.md#8-memory) and make the 11 open picks in the [decision brief](docs/design/08-memory/memory-decisions.html#decisions).
