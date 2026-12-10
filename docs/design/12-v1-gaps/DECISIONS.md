@@ -4,6 +4,16 @@ A full review of the plan (spec, ADRs 0001–0024, ux §1–11, memory build dra
 
 ## Scope
 - **Meetings are in v1.** alongra first uses what the owner already has (for example Wispr Flow, or a meeting-notes tool): it turns that on and takes the output from there. If the owner has nothing, alongra shows how to get a local speech-to-text model or a cloud one, and uses its output. Afterwards it shows what came out of the meeting, and things said or learned there go into memory. Plan: [meetings.md](meetings.md).
+- **Meetings, details** (owner, 2026-12-10):
+  - Wispr Flow is the first source, read through its MCP, with its local database as the "meeting finished" signal.
+  - If nothing is recording, alongra records itself (mic and call audio as separate streams), silently, but **only real meetings**:
+    - a live call in a call app (Teams, Zoom, Meet, WhatsApp, Discord…) with other people's voices;
+    - not videos, music, dictation or a call alongra's sensor can't confirm.
+    - A call with no calendar event is checked after it ends; if it wasn't a meeting (a short personal call), the audio and transcript are deleted.
+  - Transcription goes to the cloud by default (better at telling speakers apart); local Whisper on the GPU is a setting.
+  - Nothing is shown during the call. Results wait (ADR 0018): "you promised · they owe you · notes ↗".
+  - Notes live in alongra, linked to the tool's page. Audio is kept 14 days, transcripts forever.
+  - **What the owner says in a meeting counts as "heard in a meeting"** (sourced like sent mail), not as `[you:]`.
 - **Connectors added to v1:** GitHub, and **any MCP server the owner adds**. Settings gets an easy "Add MCP server" flow (paste a URL or a command, sign in, done).
 - **Privacy/GDPR is not a design constraint** (personal use only). That includes other people in meetings.
 
