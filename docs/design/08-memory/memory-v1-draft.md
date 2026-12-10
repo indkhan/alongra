@@ -56,7 +56,7 @@ These three map onto how the best agents work today:
   - SQLite FTS5 for words, with umlaut folding and trigram for compounds and short ids.
   - Cloud embeddings in `sqlite-vec` for meaning.
   - Weighted rank fusion of the two.
-  - **No separate reranker in v1.** The model reads the top 20 snippets and is the reranker. We add one only if traces show misses (a reranker lifted 89% → 97% in our [experiment](experiments/retrieval/README.md), so this is the first thing to re-check).
+  - **A cloud reranker on the top 50, then the top 20 snippets to the model.** In our [experiment](experiments/retrieval/README.md), the reranker was the step that lifted results from 89% to 97%, mostly on German↔English questions. It's one cheap API call, so it stays.
 - The index also covers the notebook pages, so one `recall` finds both what happened and what alongra knows.
 
 ## 3. Notebook (the model writes; plain Markdown; under git)
@@ -70,7 +70,7 @@ memory/
   index.md         one line per page below, so the model knows what exists           (always loaded)
   people/<name>.md     who they are to the owner, what's open with them, how the owner talks to them
   projects/<name>.md   goal, state, decisions, where files live, who's involved
-  procedures/<name>.md how the owner does a recurring thing (see §7)
+  procedures/<name>/SKILL.md how the owner does a recurring thing (see §7)
   alongra/lessons.md   what alongra got wrong or right with the owner (memory of its own work)
   journal/2026-12-10.md  today's notes: what happened, what alongra noticed, what the owner said
   dreams/2026-12-10.md   what the nightly pass changed and why
@@ -85,6 +85,10 @@ memory/
 - **Owner lines win.** A `[you:]` line can be changed only in a run the owner started. Background runs can add a learned line beside it (for example, "you said X, but the last 3 times you did Y"), but can't overwrite it.
 - **Size caps keep the always-loaded part small and cacheable.** `me` + `rules` + `now` + `index` stay at about 4–6k tokens; everything else loads on demand. These are the same caps the market uses: Hermes 2.2k/1.4k chars, OpenClaw 20k/60k, Claude Code 200 lines.
 - **Git commit after every change.** That gives history, Undo, and "what did you change about me this week?" for free.
+- **One writer per page.**
+  - Triage only appends to today's journal.
+  - Consider, heartbeat and dream edit pages with a compare-and-swap: a write fails if the page changed since the run read it, and the run re-reads and retries.
+  - Dream works on its own git branch (Letta does this with worktrees) and merges at the end. A conflict goes to the next dream instead of being forced.
 - **Why files and not a knowledge schema:** models are excellent at reading and editing text. The owner can open any page. And v4's tables (claims, observations, facets, grades) were us guessing the structure in advance. Dates that code must act on live in loops and watches (§4), not in prose. This is a return to ADR 0009's "Markdown files for memory" and ADR 0013 v1, with source tags added.
 
 ## 4. Loops and watches (structured, because code schedules them)
@@ -109,6 +113,12 @@ memory/
 - Casual remarks don't become loops. A loop needs a `why` or a `matters_by`.
 - A loop is **resolved** only with evidence or the owner's word.
 - A loop is **dropped** when its date passes, or when the owner says it's not needed.
+
+**Fixed point:** a dated thing the owner is committed to: an exam, a final, a trip, an appointment, a deadline someone set.
+- Fields: `what`, `when`, `where`, `source`, `superseded_by`.
+- Code renders the "coming up (60 days)" part of `now.md` from these rows. So when a date is corrected or forgotten, `now.md` changes at once, with no model and no stale brief (issue #9).
+- A new date for the same thing **supersedes** the old row and doesn't overwrite it. It keeps both sources and says which is newer and which is more official. Tracking what replaced what explicitly is the single biggest gain in [StateMemBench](https://arxiv.org/abs/2608.19652).
+- If two sources disagree (uni mail says 12 Dec, the portal 15 Dec) and neither is clearly more official, the row is marked **disputed**, and alongra says so instead of picking one.
 
 **Watch:** a check alongra runs again later.
 
@@ -166,7 +176,9 @@ memory/
   - job traces (what alongra and helpers like T3 Code did);
   - the owner's edits to alongra's work;
   - explicit "Handle this next time" (ADR 0019).
-- **Dream proposes a procedure** when it sees the same sequence for the same kind of thing at least twice, or once plus "next time do it like this". The page holds:
+- **Dream proposes a procedure** when it sees the same sequence for the same kind of thing at least twice, or once plus "next time do it like this".
+- It is written in the open **Agent Skills `SKILL.md` format** (used by Anthropic, Letta and Hermes), so Claude Code, T3 Code and Crew members can load it directly.
+- Its frontmatter holds the name and "when to use it". The body holds:
   - when to use it;
   - the steps;
   - pitfalls;
@@ -192,7 +204,7 @@ memory/
    - New deadline mails become loops, and `now.md` gains their dates.
    - Delivery follows ADR 0018: at the source, a tap only when sure, and the rest waits in the day-start line.
 4. **Final vs Metz.**
-   - `now.md` holds "13 Jan, Businessplan School final, Saarbrücken [src:…]" because the dream pass keeps every dated commitment for the next 60 days there, whatever source it came from.
+   - `now.md` holds "13 Jan, Businessplan School final, Saarbrücken [src:…]" The final is a fixed-point row: triage made it the day the mail arrived, and code renders the next 60 days of rows into `now.md`, whatever source each came from.
    - When the owner discusses Metz on 13 January, every run already sees that line. Code also checks for overlapping dates between a new plan and fixed points.
    - So the clash comes up *in the first answer*, not as a later correction.
 5. **Learning and taking over.** §7. "Gets better weekly" is measurable:
@@ -232,7 +244,7 @@ Everything else is coaching and must earn its place in traces. That includes rec
 | Per-datum taint, entailment check | Per-run write permissions plus source-tag validation | The same protection for rules and records, far less machinery. Add more only if poisoning shows up in tests |
 | Digest sweep, fast-path rules, pre-ranker | Cheap triage on every item | Fewer silent misses, nothing to tune |
 | 25 `memory.*` tools | About 8 tools plus ordinary file tools | Narrow tools become a ceiling (unhobbling) |
-| Separate reranker (mandatory) | The model reranks top-20; a reranker comes back if traces show misses | Fix the first failing stage first |
+| Bi-temporal claims for every entity | Structured rows only for **fixed points** (dates); everything else is prose | Code acts on dates (clashes, `now.md`, Forget); text is enough for the rest |
 | Night consolidation as a janitor | Dream that *learns*: Now page, people, procedures, lessons | This is where "gets better weekly" happens |
 
 **Kept from v4 and earlier:**
