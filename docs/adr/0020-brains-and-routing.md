@@ -1,6 +1,6 @@
 # 0020 — Brains, routing and a mostly deterministic watcher
 
-- Status: Accepted (amends 0012)
+- Status: Accepted (amends 0012; amended by [0024](0024-ai-call-categories.md))
 - Date: 2026-12-06
 
 ## Context

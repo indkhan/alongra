@@ -23,4 +23,4 @@ An always-on AI layer on my laptop. It sees what I'm doing, knows me, offers to 
 ## Status
 Design phase. The [setup wizard](docs/ux.md#11-onboarding) and the [Brief Bar](docs/ux.md#1-pill--handoff) are approved.
 
-1. Return to [Memory](docs/ux.md#8-memory) and make the 11 open picks in the [decision brief](docs/design/08-memory/memory-decisions.html#decisions).
+1. Build memory step 1 from the [build draft](docs/design/08-memory/memory-v1-draft.md) (ADR [0023](docs/adr/0023-memory-record-notebook-loops.md), [0024](docs/adr/0024-ai-call-categories.md)): Gmail/Calendar/Notion into the record, the notebook, chat with recall, `ask` that checks first, and Forget.

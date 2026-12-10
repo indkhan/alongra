@@ -1,5 +1,7 @@
 # alongra memory: the plan (v4, 2026-12-07)
 
+> **History.** Replaced on 2026-12-10 by the build draft [memory-v1-draft.md](memory-v1-draft.md) and ADR [0023](../../adr/0023-memory-record-notebook-loops.md). The decisions in [v4-decisions/ANSWERS.md](v4-decisions/ANSWERS.md) still stand.
+
 This file is the single current plan. v4 reworks v3 after Neon's adversarial review ([neon-review](v3-review/neon-review.md), [my response](v3-review/RESPONSE.md)). Earlier inputs:
 - council 2 ([RESULT](council-2/RESULT.md), [BIG-PICTURE](council-2/BIG-PICTURE.md));
 - the Opus v2 plan ([opus-plan](v2-plan/opus-plan.md));

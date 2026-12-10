@@ -247,6 +247,8 @@ Scenario: Ride Finder (quiet: bus or car share to Munich, Fri after 18:30) and M
 
 ## 8. Memory
 
+**Status (2026-12-10): decided, building next.** After an honest review of v1–v4 ([review and wants](design/08-memory/2026-12-10-review-and-wants.md)), memory is the [build draft](design/08-memory/memory-v1-draft.md), recorded in ADR [0023](adr/0023-memory-record-notebook-loops.md) and ADR [0024](adr/0024-ai-call-categories.md). It has three memories: the record (code writes), the notebook (Markdown pages the model writes, every line sourced), and loops/watches/fixed points. Four runs keep them current: triage, consider, heartbeat and dream. `ask` checks memory first. It is built in four steps, each used and checked before the next. Everything below is history.
+
 Decision brief: [design/08-memory/memory-decisions.html](design/08-memory/memory-decisions.html). Open it in a browser: it has 11 decisions with pros and cons, and you click your picks.
 
 How it was made:

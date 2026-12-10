@@ -16,13 +16,15 @@ One file per decision. Format: Context → Decision → Consequences. To change 
 | [0010](0010-environments.md) | WSL for terminal, native Chrome on virtual desktop 2 for browser | Accepted (amended by 0021) |
 | [0011](0011-coding-delegation.md) | Coding is delegated to T3 Code / Claude Code / Codex | Accepted |
 | [0012](0012-model-agnostic-brains.md) | Provider-agnostic models ("brains") | Accepted (amended by 0020) |
-| [0013](0013-memory.md) | Markdown self-model + SQLite logs, distilled on completion | Accepted |
+| [0013](0013-memory.md) | Markdown self-model + SQLite logs, distilled on completion | Superseded by 0023 |
 | [0014](0014-crew.md) | Crew: user-owned persistent agents as markdown files | Accepted (amended by 0019) |
 | [0015](0015-local-execution-cloud-models.md) | Local execution, cloud models, no data restrictions by default | Accepted |
 | [0016](0016-whatsapp-web.md) | WhatsApp via WhatsApp Web in the agent browser | Accepted |
 | [0017](0017-prompt-injection-minimal.md) | Prompt injection: minimal mitigation in v1 | Accepted |
 | [0018](0018-offer-timing-coworker.md) | Offer timing: at the source, plus confident taps; one reminder, then retire | Accepted |
 | [0019](0019-crew-model.md) | Crew model: alongra owns the relationship, Crew owns the work; direct talk, quiet Crew, rehearsal | Accepted |
-| [0020](0020-brains-and-routing.md) | Brains via official harnesses or APIs; strong orchestrator, implementer pool, mostly deterministic watcher | Accepted |
+| [0020](0020-brains-and-routing.md) | Brains via official harnesses or APIs; strong orchestrator, implementer pool, mostly deterministic watcher | Accepted (amended by 0024) |
 | [0021](0021-environments-on-demand.md) | Environments on demand; agents may use the laptop terminal under trust and the gate | Accepted |
 | [0022](0022-tools-direct-and-code-mode.md) | Tools: direct calls for single actions, code mode for bulk; orchestrator chooses | Accepted |
+| [0023](0023-memory-record-notebook-loops.md) | Memory: record (code writes), notebook pages (model writes, sourced lines), loops/watches/fixed points; triage, consider, heartbeat, dream | Accepted |
+| [0024](0024-ai-call-categories.md) | AI calls by category (Quick, Orchestrator, Deep, Search, Listening) as settings; Quick reads every incoming item | Accepted |

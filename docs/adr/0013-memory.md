@@ -1,6 +1,6 @@
 # 0013 — Memory
 
-- Status: Accepted
+- Status: Superseded by [0023](0023-memory-record-notebook-loops.md) (2026-12-10)
 - Date: 2026-12-06
 
 ## Context
