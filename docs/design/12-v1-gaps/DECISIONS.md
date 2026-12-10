@@ -30,3 +30,13 @@ A full review of the plan (spec, ADRs 0001–0024, ux §1–11, memory build dra
 - **The orchestrator hands out access freely.** When the owner says "get this done", it uses whatever it needs (browser, terminal, Linux computer, host terminal) without asking. A helper agent gets at most its parent's access.
 - **The host terminal runs as the owner,** and every command is logged.
 - **No memory budget.** The orchestrator is told how much RAM is free and decides for itself how many environments to run.
+
+## WhatsApp ([whatsapp.md](whatsapp.md))
+- **`wacli` (whatsmeow linked device) is the route, and it is read-only:**
+  - it sees every message, edit, delete and voice note;
+  - alongra never sends a message through it.
+- **Replies:** alongra drafts the reply and opens it prefilled in the owner's own WhatsApp (click-to-chat link `whatsapp://send?phone=…&text=…`). The owner presses Send. For a group, the text is copied and the chat is opened. This follows ux §1 "Open in app ↗" and ADR 0007's return to the source.
+- **alongra never marks a chat read.** Only the owner does, by opening it.
+- **History on first link:** full history up to 2 GB; media from the last 90 days at once, older media on demand.
+- **Backup:** if linking is blocked (for example by the 2026 passkey step), WhatsApp Web in alongra's own browser is used for reading only.
+- This supersedes ADR 0016 (new ADR once all gaps are decided).
