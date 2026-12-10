@@ -1,6 +1,6 @@
 # 0018 — Offer timing: at the source, plus confident taps
 
-- Status: Accepted
+- Status: Accepted (amended by [0025](0025-screen-to-offer.md))
 - Date: 2026-12-06
 - Supersedes: the "I handed it off → as soon as it's done" row of [0007](0007-return-to-source-delivery.md)
 

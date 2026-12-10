@@ -1,6 +1,6 @@
 # 0008 — Sensing: four sensors, UI Automation first
 
-- Status: Accepted
+- Status: Accepted (amended by [0025](0025-screen-to-offer.md), [0028](0028-meetings.md))
 - Date: 2026-12-06
 
 ## Context

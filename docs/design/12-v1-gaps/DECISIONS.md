@@ -36,7 +36,7 @@ A full review of the plan (spec, ADRs 0001–0024, ux §1–11, memory build dra
   - **Full computer = the Windows agent session (MXC),** several at once. It is lighter and faster than a VM, and runs the owner's own Windows apps.
   - **Browser only = background Chrome** with its own profile.
   - **Terminal = PowerShell** in the agent session or on the host.
-  - **Linux (WSL) only when a task really needs it** (Linux-only tools, or more isolation). It's heavier and slower, so it's never the default. There's no Linux desktop with VNC.
+  - **Windows only in v1** (owner: "whatever is better"). No WSL and no Linux computer: agents' tools are installed natively with winget, and setup needs no restart. Linux is added later only if a real task needs it.
   - The notes below are the earlier step of this decision; where they differ, this shape wins.
 - **The smallest thing that works wins.** The OS doesn't matter: Linux or anything small is fine for agent browsers and full computers.
   - **Browser only:** a background (headless) Chrome with its own profile, watched and controlled through a live tile on the agent wall.

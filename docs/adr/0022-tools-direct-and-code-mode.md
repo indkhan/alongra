@@ -1,6 +1,6 @@
 # 0022 — Tools: direct calls and code mode, chosen per task
 
-- Status: Accepted
+- Status: Accepted (amended by [0029](0029-any-mcp-and-github.md))
 - Date: 2026-12-07
 
 ## Context

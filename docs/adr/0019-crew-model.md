@@ -1,6 +1,6 @@
 # 0019 — Crew model: alongra owns the relationship, Crew owns the work
 
-- Status: Accepted
+- Status: Accepted (amended by [0028](0028-meetings.md): local transcription allowed)
 - Date: 2026-12-06
 - Amends: [0014](0014-crew.md) (creation, reporting, talking directly)
 

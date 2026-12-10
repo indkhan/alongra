@@ -1,6 +1,6 @@
 # 0016 — WhatsApp via WhatsApp Web
 
-- Status: Accepted
+- Status: Superseded by [0027](0027-whatsapp-wacli-read-only.md)
 - Date: 2026-12-06
 
 ## Context

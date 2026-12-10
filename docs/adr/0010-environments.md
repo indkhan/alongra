@@ -1,6 +1,6 @@
 # 0010 — Environments
 
-- Status: Accepted (amended by 0021)
+- Status: Accepted (amended by 0021, [0026](0026-agent-computers-and-grants.md))
 - Date: 2026-12-06
 
 ## Context

@@ -1,6 +1,6 @@
 # 0024 — AI calls by category; the Quick model reads every incoming item
 
-- Status: Accepted
+- Status: Accepted (amended by [0025](0025-screen-to-offer.md), [0028](0028-meetings.md))
 - Date: 2026-12-10
 - Amends: [0020](0020-brains-and-routing.md)
 
