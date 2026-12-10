@@ -20,3 +20,13 @@ A full review of the plan (spec, ADRs 0001–0024, ux §1–11, memory build dra
   - An ignored offer is a weak no; after two in a row, that kind only shows at its source (ADR 0018; spec §6.3 gets fixed).
   - Screen metadata (app, title, URL) is kept like History, and screen text for 14 days.
   - New kinds of screen-started offers run a shadow week before they're shown.
+
+## Agents' computer ([agent-computer.md](agent-computer.md))
+- **The smallest thing that works wins.** The OS doesn't matter: Linux or anything small is fine for agent browsers and full computers.
+  - **Browser only:** a background (headless) Chrome with its own profile, watched and controlled through a live tile on the agent wall.
+  - **Full computer:** a small Linux computer in WSL, started on demand and stopped when idle. **Several can run at once** (for example two agents, each with its own). No VirtualBox or VMware, and no full Windows VM.
+- **Windows apps:** agents borrow the owner's screen (when the owner is away or says OK). Microsoft's Windows agent session is being tested on this laptop now ([windows-agent-session.md](windows-agent-session.md)); if it works, agents get their own Windows session instead.
+- **Agents never use the owner's own Chrome profile;** they have their own logins. Passwords are typed by code.
+- **The orchestrator hands out access freely.** When the owner says "get this done", it uses whatever it needs (browser, terminal, Linux computer, host terminal) without asking. A helper agent gets at most its parent's access.
+- **The host terminal runs as the owner,** and every command is logged.
+- **No memory budget.** The orchestrator is told how much RAM is free and decides for itself how many environments to run.
