@@ -283,7 +283,7 @@ Everything else is coaching and must earn its place in traces. That includes rec
 | **3** | Dream: Now page, people/projects pages, lessons · fixed points and date-clash check | Final vs Metz; better every week |
 | **4** | Screen moments in the record · procedures from screen and job traces · take-over offers | "This is how you do it, I can take over" |
 
-**All four steps get built, and the whole draft runs at the end, loops included.** The order only decides what is tested first. Each step is used and checked before the next one starts.
+**Memory is built together with the whole application, not as a separate project.** These steps set the order in which memory parts are tested inside the app build (spec §18). **All four steps get built, and the whole draft runs at the end, loops included.** The order only decides what is tested first. Each step is used and checked before the next one starts.
 
 **How we check each step:**
 - Every run writes a trace: what was loaded, what was recalled, what it decided and why.
