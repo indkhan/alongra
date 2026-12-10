@@ -13,6 +13,8 @@ A full review of the plan (spec, ADRs 0001–0024, ux §1–11, memory build dra
 - This replaces ux §10 "Screen to cloud: nothing streams; images only on hotkey or task" and the "screen moments stay code-first" line of ADR 0020/0024.
 - Annoyance is controlled by delivery (ADR 0018), not by seeing less: seeing more doesn't mean offering more.
 - **v1 help kinds:** drafts at the source, pages tied to open loops, stuck on the same error, quietly capturing deadlines seen on pages.
+- **Plus "I saw you were about to do this, so I did it"** (owner, 2026-12-10). When alongra sees the owner starting something it can do, it does it quietly in its own environment (draft-by-cost, ADR 0003). It shows the result when the owner gets there, or as "already done" if the owner starts it. Outward effects still wait at the gate. A wrong guess costs only compute, and the owner isn't interrupted.
+- **AI cost is not a design constraint** (owner, 2026-12-10). Pick models and how often they run for quality, not price. Spend stays visible on the Models page.
 - **Defaults taken:**
   - The Now card comes from the Quick read of each segment.
   - An ignored offer is a weak no; after two in a row, that kind only shows at its source (ADR 0018; spec §6.3 gets fixed).
