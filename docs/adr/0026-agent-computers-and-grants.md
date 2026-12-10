@@ -1,6 +1,6 @@
 # 0026 — Agent computers and grants: the lightest environment that works
 
-- Status: Accepted
+- Status: Accepted (amended by [0030](0030-alongra-browser-and-passwords.md))
 - Date: 2026-12-10
 - Amends: [0010](0010-environments.md), [0021](0021-environments-on-demand.md)
 - Details: [agent-computer.md](../design/12-v1-gaps/agent-computer.md), [windows-agent-session.md](../design/12-v1-gaps/windows-agent-session.md) · decisions: [DECISIONS.md](../design/12-v1-gaps/DECISIONS.md)

@@ -33,3 +33,4 @@ One file per decision. Format: Context → Decision → Consequences. To change 
 | [0027](0027-whatsapp-wacli-read-only.md) | WhatsApp through wacli, read-only; never marks read; replies open prefilled for the owner to send | Accepted |
 | [0028](0028-meetings.md) | Meetings and calls: owner's notetaker (Wispr Flow) first, own capture of every real call as fallback | Accepted |
 | [0029](0029-any-mcp-and-github.md) | Connect anything with an MCP server; GitHub in v1 | Accepted |
+| [0030](0030-alongra-browser-and-passwords.md) | alongra's own always-signed-in browser and a Passwords page (Credential Manager, TOTP, Chrome import) | Accepted |
