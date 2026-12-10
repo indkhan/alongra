@@ -7,7 +7,7 @@ The working reference for building alongra. Decisions and their reasoning live i
 ## 1. What it does
 
 alongra runs on my Windows laptop all day. It:
-1. **Observes** what I'm doing (window, text on screen, idle state) and my connected apps (Gmail, Calendar, Notion, WhatsApp).
+1. **Observes** what I'm doing (window, text on screen, idle state, calls) and my connected apps (Gmail, Calendar, Notion, WhatsApp, GitHub, meeting notes, any MCP server I add).
 2. **Understands** it in context of memory (who I am, my projects, people, preferences).
 3. **Offers** to take work over — or I **hand off** the thing I'm looking at with one hotkey.
 4. **Executes** with agents in their own environments, or delegates coding to T3 Code / Claude Code / Codex.
@@ -25,8 +25,9 @@ alongra runs on my Windows laptop all day. It:
 | **Offer** | A proposal from alongra's initiative — either a finished draft or a question. |
 | **Commit** | An irreversible/outbound action (send, post, push, pay, delete, external write). |
 | **Trust** | Per-agent, per-action rule: `ask` · `do-and-tell` · `do-silently`. |
-| **Now card** | Short-lived structured summary of what I'm doing right now. |
-| **Environment** | Where an agent works: `none`, `host-terminal`, `box-terminal`, `box-browser`, `host-app`. |
+| **Now card** | What I'm doing this minute: built by code on every screen settle; Quick adds `doing` (ADR 0025). |
+| **Segment** | A settled view of one object (one window, one item). Quick reads each one (ADR 0025). |
+| **Grant** | An environment leased to an agent: `none`, `browser:<profile>`, `terminal`, `computer`, `host-screen` (ADR 0026). |
 | **Crew** | Persistent agents I own, with a standing job. |
 | **Pill** | The draggable surface for offers, answers, asks, approvals and Crew faces. Alt+Space opens the ask and search box. |
 
@@ -36,45 +37,44 @@ alongra runs on my Windows laptop all day. It:
 ┌──────────────────┐  JSONL/stdio  ┌──────────────────────────────────────────────┐
 │ alongra-sensor   │──────────────►│ alongra-worker (TypeScript, durable)         │
 │ (Rust)           │◄──────────────│                                              │
-│ focus · UIA ·    │   commands    │  Ingest → Timeline (SQLite)                  │
-│ idle · hotkey ·  │               │  Now-card builder (cheap model)              │
-│ screenshot · OCR │               │  Attention (opportunities, offers, timing)   │
+│ focus · UIA ·    │   commands    │  Record (SQLite) · Notebook (git) · Loops    │
+│ idle · hotkey ·  │               │  Runs: triage · consider · heartbeat · dream │
+│ screenshot · OCR │               │  Screen lanes + Now card (ADR 0025)          │
+│ call · audio     │               │  Attention (offers, learned gate, timing)    │
 └──────────────────┘               │  Orchestrator                                │
-                                   │  Agent runtime ── Brains (model adapters)    │
-┌──────────────────┐  WebSocket    │  Environments (WSL box, Chrome CDP, host)    │
-│ alongra-ui       │◄─────────────►│  Commit gate · Trust · Scheduler · Receipts  │
-│ (Electron)       │  localhost    │  Memory (markdown + search)                  │
-│ pill · bar ·     │               │  Connectors (Gmail, Calendar, Notion, WA)    │
-│ board · views    │               │  External agents (T3 / Claude Code / Codex)  │
-└──────────────────┘               │  MCP server (context for external agents)    │
-                                   └──────────────────────────────────────────────┘
+┌──────────────────┐  webhook      │  Agent runtime ── Brains (model adapters)    │
+│ wacli (whatsmeow)│──────────────►│  Environments (headless Chrome, MXC, PTY)    │
+└──────────────────┘               │  Commit gate · Trust · Scheduler · Receipts  │
+┌──────────────────┐  WebSocket    │  Connectors (Gmail, Calendar, Notion,        │
+│ alongra-ui       │◄─────────────►│   GitHub, meeting sources, added MCPs)       │
+│ (Electron)       │  localhost    │  External agents (T3 / Claude Code / Codex)  │
+│ pill · bar ·     │  + token      │  MCP server (context for external agents)    │
+│ board · tiles    │               └──────────────────────────────────────────────┘
+└──────────────────┘
 ```
 
 Processes:
-- **alongra-worker** — starts at login (Task Scheduler), owns all state. Spawns `alongra-sensor` and supervises it.
+- **alongra-worker** — starts at login (Task Scheduler), owns all state. Spawns and supervises `alongra-sensor` and `wacli`.
 - **alongra-ui** — Electron app; connects to the worker. Can crash/restart freely.
-- **alongra-sensor** — child of the worker; restarts on crash.
-- **alongra-box** — WSL2 distro, started on demand.
-- **Agent Chrome** — dedicated Chrome profiles run on agent virtual desktops created on demand.
+- **alongra-sensor** — child of the worker; restarts on crash. Reads the screen and, during real calls without a notetaker, records mic + call audio (ADR 0028).
+- **wacli** — WhatsApp linked device, read-only (ADR 0027); child of the worker.
+- **Agent Chrome** — headless Chrome profiles, one per agent or task, launched on demand (ADR 0026).
+- **Agent sessions** — Windows sessions made with the MXC SDK on demand, each with an alongra helper inside (ADR 0026). Windows only; no WSL in v1.
 
 ## 4. Data layout
 
 ```
 %USERPROFILE%\.alongra\
-  settings.json            models, hotkeys, never-capture lists, connector config
-  alongra.sqlite           timeline, tasks, log, offers, commits, receipts, index
-  memory\
-    me.md                  who I am, how I work
-    preferences.md
-    rules.md               never-rules ("never email X", "never capture app Y")
-    people\<name>.md
-    projects\<name>.md
+  settings.toml            every setting, with a schema (ux §10); added MCP servers
+  alongra.sqlite           record, index, loops, watches, fixed points, jobs, offers, offer_kind/offer_event, commits, receipts, traces
+  blobs\                   attachments, audio, screenshots, by hash
+  memory\                  the notebook (git), ADR 0023: me.md, rules.md, now.md, index.md,
+                           people\, projects\, procedures\<name>\SKILL.md, alongra\lessons.md, journal\, dreams\
   agents\
     <name>.md              agent definitions (resident, crew, and saved task agents)
-  skills\
-    <name>\SKILL.md        reusable procedures agents write for themselves
-  work\<task-id>\          per-task working folder (shared with WSL via /mnt/c)
-  chrome-profile\          the agents' Chrome profile (signed in: Google, WhatsApp Web, …)
+  work\<task-id>\          per-task working folder (granted to agent sessions explicitly)
+  chrome-profiles\<name>\  agent Chrome profiles (own logins: Google, uni portals, …)
+  whatsapp\                the wacli store
   logs\                    process logs
 ```
 
@@ -91,7 +91,12 @@ type SensorEvent =
   | { t: "activity";   ts: number; typingBurst: boolean; fullscreen: boolean; inCall: boolean }
   | { t: "hotkey";     ts: number; id: "handoff" | "pill" }
   | { t: "screenshot"; ts: number; hwnd: string; path: string; ocrText?: string }
+  | { t: "segment";    ts: number; hwnd: string; ref?: string; level: "sure" | "likely" | "unsure"; how: string }
+  | { t: "call";       ts: number; state: "start" | "end"; app: string; pid: number; peer?: string; url?: string; capturing: boolean }
 ```
+- `segment` is emitted when a view settles; identity per the screen REPORT (ids from URLs, then text matched against the record).
+- `call` comes from mic capture sessions + call controls in UIA + meeting URLs (ADR 0028). `inCall` is derived from it.
+- The sensor skips agent windows by process (agent Chrome, popped-out tiles), not only cloaked ones.
 - `url` comes from the browser address bar via UI Automation.
 - `uia` text is sampled on focus change and on debounce (not every keystroke).
 - `inCall` is inferred from known call apps + mic in use.
@@ -103,55 +108,64 @@ type SensorEvent =
 3. **Store** in `events` (raw, expires after 14 days).
 4. **Segment** — consecutive events on the same object (app + title/URL) form a segment; a boundary is emitted on object change, idle, or after a long run.
 
-### 5.3 Now card (ADR 0020: rules first; a cheap API model only for ambiguous segments, never on a timer)
+### 5.3 Now card (ADR 0025)
+Built by code on every settle; it is "this minute", not `now.md` (this week).
 ```ts
 type NowCard = {
   ts: number
-  doing: string                     // "Writing the alongra spec in VS Code"
-  object: { kind: "email" | "chat" | "doc" | "web" | "code" | "file" | "meeting" | "other"; ref: string; title: string }
-  workstream?: string               // matched project/workstream from memory
-  stuck?: string[]                  // "same error 3x", "same search repeated"
-  opportunities: Opportunity[]
-}
-type Opportunity = {
-  what: string                      // "Draft a reply to Prof. Weber"
-  sourceRef: string
-  size: "small" | "big"             // draft-by-cost (ADR 0003)
-  confidence: number                // 0..1
-  why: string                       // evidence
+  state: "normal" | "call" | "presenting" | "fullscreen" | "quiet" | "away"
+  focus: { hwnd: string; app: string; title: string; url?: string; monitor: number }
+  object: { kind: "email"|"chat"|"event"|"doc"|"web"|"code"|"terminal"|"file"|"other";
+            ref?: string; level: "sure"|"likely"|"unsure"; how: string; title: string }
+  alsoVisible: { app: string; ref?: string; level: string }[]
+  dwellS: number; input: "typing" | "paused" | "idle"; sinceBreakpointS: number
+  links: { offers: string[]; loops: string[]; people: string[]; project?: string; procedures: string[] }  // local lookups only
+  signals: { repeatLine?: { hash: string; count: number }; dateSeen?: string[]; pageNew?: boolean; loopPageChanged?: string }
+  doing?: string                    // written by Quick when it reads the segment
 }
 ```
-Connector events (new email, calendar event ended, Notion change, WhatsApp media) also produce opportunities.
 
 ## 6. Attention and offers
 
-### 6.1 Pipeline
+### 6.1 Pipeline (ADR 0025, 0023)
 ```
-Opportunity ─► score ─► dedupe/never-rules ─► prefetch context (read-only)
-     ├─ size=small ─► run a draft task (no commits) ─► Offer{kind:"result"}
-     └─ size=big   ─► Offer{kind:"question"} (concrete, context-informed)
-Offer ─► delivery rule (6.2) ─► pill
+ connector item ─► triage (Quick) ─► consider (Deep) ─┐
+ screen settle ─► Now card ─┬─ lane 1 · at the source (code): prepared offers/loops for this ref ─┤
+                            └─ lane 2 · every segment (Quick: text, or a screenshot when text is thin)
+                                  help? kind · small/big · sure? ── unclear ─► Deep          │
+ heartbeat / watches / meetings ─► consider ───────────────────────────────────────────────┤
+                                                                                            ▼
+   small ─► do it quietly in its own environment (draft-by-cost, no commits) ─► Offer{result}
+   big   ─► Offer{question}            ─► learned gate (6.3) ─► delivery (6.2) ─► pill
 ```
-- **Score** = confidence × learned acceptance rate for this kind of opportunity, adjusted by recency of a similar rejection.
-- **Never-rules** and "Never for this" responses hard-block matching opportunities.
-- **Prefetch** always runs: read the source, related Notion pages, calendar, prior emails with the person, relevant memory.
+- v1 kinds from the screen: drafts at the source, loop pages, stuck on the same error, deadlines on pages (quiet capture), and "you were about to do this, so I did it".
+- **Never-rules** and "Never for this" hard-block matching offers.
+- **Prefetch** always runs: the source, related Notion pages, calendar, prior messages with the person, relevant memory.
+- New kinds of screen-started offers run a **shadow week** (logged, not shown), then start source-only.
 
-### 6.2 Delivery (ADR 0007)
-| Offer origin | Shown |
+### 6.2 Delivery (ADR 0018)
+| Situation | Shown |
 |---|---|
-| Result of a handoff | Immediately when done |
-| Initiative, has source | When I return to the source (Now card `object.ref` matches `sourceRef`) |
-| Initiative, time-sensitive | Next task boundary; never mid-flow, during calls, or fullscreen |
-| Otherwise | Queued; pill counter |
+| I'm at the source (item or a place tied to its loop) | Right away (low bar) |
+| Elsewhere | Tap only when the kind is `tap_ok` and Quick is sure; otherwise wait for the source |
+| Call, presenting, fullscreen, Windows quiet | Never; hold |
+| Working / done | Silent; results wait for a pill click, the result, or the source |
+| Ignored | Comes back once at the source, then retires |
 
-### 6.3 Responses and learning
+### 6.3 Responses and learning (ADR 0025)
+- `offer_kind`: mode `tap_ok | source_only | silent | off`, decayed counts (30-day half-life), owner rule.
+- `offer_event`: placement, visible time, outcome (`accepted | edited | dismissed | never | ignored | expired | did_it_myself`), model.
+- Score = `(acc + 1) / (acc + rej + ¼·ign + 2)`. At the source: ≥ 0.2. Tap: `tap_ok`, ≥ 0.75 over ≥ 4 outcomes, sure identity, Quick sure. Thresholds are the "how bold" setting.
+
 | Response | Effect |
 |---|---|
-| Do it / Accept | Positive signal; task runs / draft is kept |
-| Edit | Opens the bar with plan + chips; edits are learned as preferences |
-| Later, when I'm back here | Re-attach to source; timing signal |
-| Never for this | Adds a never-rule for this kind + source pattern |
-| Ignored | Unknown (no penalty); stays in the queue |
+| Do it / Accept | `acc + 1`; task runs / draft is kept |
+| Edit | `acc + 1`; the edit becomes a lesson via dream |
+| Dismiss | `rej + 1` |
+| Never for this | owner rule `never`, a line in `rules.md`, mode `off` |
+| Ignored | `ign + 1` (¼ weight); two in a row → `source_only` |
+| Did it myself | timing signal, not a rejection |
+| "You should have told me" | a miss → replay case → lesson |
 
 ## 7. Orchestrator
 
@@ -187,8 +201,7 @@ A message is attached to: the card I replied on → the task whose source I'm lo
 name: outreach
 kind: crew                 # resident | crew | task
 model: default             # role name or explicit model id
-environments: [box-browser, none]
-workspace: own-desktop+chrome   # none | terminal | own-desktop | own-desktop+chrome (ADR 0021; asked for by the agent and approved by you, or set by you)
+grants: [browser:outreach, none]   # standing grants (ADR 0026); a persistent workspace is a profile/folder on disk
 tools: [web, gmail.read, gmail.draft, gmail.send, notion.read]
 triggers:
   - on: email.received
@@ -277,22 +290,23 @@ interface ExternalAgent {
   - keeps results and receipts;
   - can move lessons to another Crew member.
 
-## 9. Environments (ADR 0010, 0021)
+## 9. Environments (ADR 0026; amends 0010, 0021)
 
 ```ts
-env.acquire(kind: "host-terminal" | "box-terminal" | "box-browser" | "host-app", opts?) → { id, kind, view }
-env.exec(id, command, { cwd?, timeoutMs? }) → { stdout, stderr, code }   // host-terminal or box-terminal
-env.browser(id) → CDP endpoint, used through Playwright MCP                // box-browser
-env.view(id) → how I can watch (virtual desktop, tmux session name, …)
+env.acquire(grant: "browser" | "terminal" | "computer" | "host-terminal" | "host-screen", opts?) → { id, grant, view }
+env.exec(id, command, { cwd?, timeoutMs? }) → { stdout, stderr, code }   // terminal (agent session or host)
+env.browser(id) → CDP endpoint, used through Playwright MCP                // browser
+env.view(id) → { screencast | helper | pty }                                // how I watch it as a tile
 env.release(id)
 ```
-- **host-terminal** (ADR 0021): PowerShell on the laptop. Read-only commands are free. Changes follow trust. Agent-initiated deletes, installs, system settings changes and pushes follow the gate. A direct instruction counts as approval. If a broad order turns out larger than expected, show the scope and ask once before proceeding.
-- **box-terminal** (WSL enabled during setup; workspaces created per task): `wsl -d alongra-box`, one tmux session per task, working dir = `/mnt/c/Users/<me>/.alongra/work/<task-id>`. Tools pre-installed: python, node, ffmpeg, git.
-- **box-browser**: agents create Chrome profiles and virtual desktops as needed (ADR 0021). Driven through Playwright MCP (accessibility snapshots first, screenshots as fallback; re-check the target before acting).
-- **host-app**: requires the `user-desktop` lock — granted when I'm idle/away, or after I accept "Can I borrow your screen for ~30s?". UI Automation first, pixels as fallback.
-- **Crew workspaces**: a Crew member can keep its own desktop with or without Chrome, or a terminal workspace, across jobs. I can set it up myself or approve the Crew member's request.
-- **Locks**: `user-desktop`, `chrome:<profile>`, `gpu`. Simple FIFO with priority for handoffs over initiative.
-- **Take over**: when I interact with the agent's Chrome or attach to its tmux session, the agent pauses input until I hand back.
+- **Windows only in v1.** No WSL, no virtual desktops. Agent tools (python, node, ffmpeg, git) are installed natively with winget when needed.
+- **browser:** a headless Chrome profile per agent or task, own logins, UA override. `login(site)` types saved passwords by code on the saved origin only. Playwright MCP (accessibility snapshots first, screenshots as fallback; re-check the target before acting). Idle profiles close; logins stay on disk.
+- **computer:** an agent Windows session via the MXC SDK (`@microsoft/mxc-sdk` or `wxc-exec.exe`; Node ≥ 24; pinned). A small helper inside launches apps, streams screenshots and replays input. Agents drive apps by screenshots plus keys and clicks. Work folders are granted explicitly; alongra's local API needs a token (localhost is shared).
+- **terminal / host-terminal** (ADR 0021): PowerShell in an agent session or on the laptop, run through a PTY alongra owns; every command logged. Read-only commands are free; changes follow trust; agent-initiated deletes, installs, system settings and pushes follow the gate. A direct instruction counts as approval; a much bigger-than-expected order shows its scope once.
+- **host-screen:** the `user-desktop` lock, when I'm idle/away or after "Can I borrow your screen?". Only for apps that won't run in an agent session (Store apps). Any input from me stops the agent.
+- **Grants:** the orchestrator grants freely; when I say "get this done" it doesn't ask. Sub-agents get at most the parent's grants (checked in code). The orchestrator sees free RAM and decides how many environments to run (no memory budget). Several computers and browsers can run at once.
+- **Locks:** `user-desktop`, `tab:<id>`. Simple FIFO with priority for handoffs over initiative.
+- **Take over:** click into an agent's tile (or "Open in window ↗"); the agent pauses until I hand back.
 
 ## 10. Commit gate, trust, scheduling (ADR 0004, 0005)
 
@@ -317,22 +331,28 @@ Flow:
 
 Hard-gated tools refuse to run without an approved commit or a trust rule. Browser and external-agent actions are soft-gated by instruction.
 
-## 11. Memory (ADR 0013)
-- **Self-model files** (§4) — always partly in context; agents read/write via `memory.read/search/write`. Each fact line can carry a source link.
-- **Index** — SQLite FTS5 over memory, logs, segments, receipts; embeddings for semantic search.
-- **Distillation** — on task done: extract decisions, preferences learned (from my edits/corrections), facts about people/projects → write to the right file; mark the task archived.
-- **Corrections** — "No, Ali is in the design team" updates the fact in place and logs the correction.
+## 11. Memory (ADR 0023, 0024)
+Details: [memory-v1-draft.md](design/08-memory/memory-v1-draft.md).
+- **Record** (code writes): every mail, event, Notion revision, WhatsApp message, meeting, site snapshot, screen moment, turn and job step. Hybrid search (FTS5 + embeddings + reranker).
+- **Notebook** (model writes, git): `me`, `rules`, `now`, `index` always loaded; people, projects, procedures (`SKILL.md`), lessons, journal on demand. Every line has a source tag (`[you:date]`, `[src:id]`, `[learned:…]`); owner lines win.
+- **Loops, watches, fixed points:** structured rows that code schedules.
+- **Runs:** triage (Quick, every incoming item), consider (Deep), heartbeat (~30 min), dream (nightly).
+- `ask` checks memory first; Forget reaches everything.
 
 ## 12. Connectors
 | Connector | Read | Write | How |
 |---|---|---|---|
-| Gmail | threads, labels, attachments | drafts (free), send / reply / forward (commit) | Google's official Gmail MCP (`gmailmcp.googleapis.com`), OAuth client from "personal mode onboarding" |
+| Gmail | threads, labels, attachments, sent mail | drafts (free), send / reply / forward (commit) | Google's official Gmail MCP (`gmailmcp.googleapis.com`), OAuth client from "personal mode onboarding" |
 | Calendar | events | create/update/respond (commit unless trusted) | Google's official Calendar MCP (`calendarmcp.googleapis.com`) |
 | Notion | all pages and databases | pages/blocks (one rule for all of Notion: ask / update and tell / don't touch) | Notion hosted MCP (`mcp.notion.com/mcp`, OAuth + PKCE) |
-| WhatsApp | chats, media | send (commit) | WhatsApp Web in box-browser (ADR 0016) |
+| WhatsApp | every message, edit, delete, media, history | none: replies open prefilled in my WhatsApp, I press Send; never marks read | `wacli` sidecar, read-only (ADR 0027) |
+| Meetings | transcripts, summaries, speakers, calendar link | none | Wispr Flow MCP + local DB as "done" signal; other notetakers' MCP/API; own capture of real calls as fallback (ADR 0028) |
+| GitHub | notifications, issues, PRs | per trust (commit) | GitHub's official MCP; a standing watch feeds the record (ADR 0029) |
+| Any MCP server | its tools; watches I or alongra set up | per trust, starts at ask | "Add MCP server" in Settings: paste a URL or command, sign in (ADR 0029) |
+| Sites without an API | what the page shows (code captures) | per the gate | site checks in an agent browser profile with `login(site)` (ANSWERS D1) |
 | Files | watched folders | write in `work\` freely; elsewhere commit | local |
 
-Polling/push intervals are settings; new items become connector events → opportunities.
+Polling/push intervals are settings; new items go to the record → triage.
 
 ## 13. alongra MCP server (ADR 0022)
 One MCP server for all brains and external agents. It shares context and gives the orchestrator a choice between direct calls for single actions and code mode for search, filtering and bulk work.
@@ -356,11 +376,13 @@ codex       = { kind = "app-server", via = "codex app-server" } # Sign in with C
 antigravity = { kind = "agent", via = "agy (official interface)" } # Google AI plan
 openrouter  = { kind = "api" }                               # key in Credential Manager
 
-[models]
-orchestrator = "claude:opus"                  # one strong model you choose
+[models]                        # one model per call category (ADR 0024); cost is not a constraint
+orchestrator = "claude:opus"                  # talking with me
+quick        = "anthropic:haiku"              # triage, every screen segment, recall, ask-check (API only)
+deep         = "anthropic:opus"               # consider, heartbeat, dream, procedures (API only)
 implementers = ["codex:gpt-mini", "openrouter:haiku", "claude:sonnet"]  # pool; orchestrator picks per task
-watcher      = "openrouter:haiku"                  # rules first; API only, never a harness
-transcription = "openai:transcribe"                # cloud (ADR 0019)
+search       = "cloud:multilingual-embed+rerank"
+listening    = "cloud:<picked by bake-off>"   # or "local:whisper-large-v3-turbo" on the GPU (ADR 0028)
 ```
 - The orchestrator rates each task (small / normal / hard) and picks an implementer from the pool.
 - A Crew member's definition can pin its own model.
@@ -372,11 +394,13 @@ transcription = "openai:transcribe"                # cloud (ADR 0019)
 - No clipboard capture.
 - Untrusted-content tagging (ADR 0017).
 - Pause control: one click/hotkey to pause all sensing (visible state on the pill).
-- All data local except model calls.
+- All data local except model calls. Screen text goes to Quick per segment, and screenshots when useful (ADR 0025); Don't send per app still applies. No 24/7 video.
+- Retention: History forever; screen text 14 days; screen metadata like History; call audio and transcripts forever (ADR 0028). Forget reaches everything.
+- Personal use: privacy/GDPR and other people's consent are not design constraints.
 
 ## 16. Reliability
 - Worker checkpoints every agent step; resumes after crash, sleep, reboot.
-- Sleep/wake: on wake, re-validate environments (Chrome, WSL), resume tasks, re-evaluate scheduled commits that were due while asleep (ask before sending anything overdue by more than a set window).
+- Sleep/wake: on wake, re-validate environments (ping each CDP endpoint, re-check agent sessions, relaunch dead profiles, re-run `login(site)` if needed), check wacli is linked, resume tasks, re-evaluate scheduled commits that were due while asleep (ask before sending anything overdue by more than a set window).
 - Idempotent commits with receipts.
 - UI is stateless; reconnects and redraws from the worker.
 
@@ -387,7 +411,7 @@ Agent researches people + emails in box-browser → list on the card → persona
 *Pass:* drafts are personal and correct; sends at the scheduled time without me; no duplicates.
 
 **UC2 — Seminar case with a WhatsApp recording.** alongra knows (Notion) I'm in the seminar and sees I'm working on the case; a 15-min audio arrives on WhatsApp.
-Ask-first offer → on yes: fetch audio via WhatsApp Web into the repo → start a T3 thread in that codebase with context + file path → T3 does the codebase work (transcription, report) → alongra reports only the outcome with links.
+The audio is already in the record (wacli) and transcribed → ask-first offer → on yes: copy the audio into the repo → start a T3 thread in that codebase with context + file path → T3 does the codebase work (transcription, report) → alongra reports only the outcome with links.
 *Pass:* I never touched WhatsApp or wrote the T3 prompt; result links are correct.
 
 **UC3 — New project arrives.** I open webmail/CMS showing a new project.
@@ -399,18 +423,36 @@ Agent fetches the project file, understands it → starts a T3 thread in the rig
 
 **UC5 — Return-to-source.** An email needing a reply arrives while I'm away → draft prepared → nothing shown until I open that thread → pill offers the draft.
 
+**UC6 — Call with Lena.** Wispr Flow (or alongra's own capture) records the call → consider makes "you promised the report by Fri" and "Lena sends the data" loops → nothing during the call → when I open the event or click the pill: "3 you promised · 2 they owe you · notes ↗".
+*Pass:* both directions right; my words are sourced as "heard in a meeting"; nothing shown mid-call.
+
+**UC7 — About to do it.** I open the course portal and start the registration form I do every term → Quick sees the segment, matches the procedure → alongra fills it in its own browser → "Already filled in · Open ↗ · Submit?" (the gate).
+*Pass:* no interruption mid-typing; nothing submitted without me; a wrong guess shows nothing.
+
+**Memory moments (ADR 0023):** Mistral follow-up · a recording from someone else closes the ask · "keep checking my webmail" · Final vs Metz · "this is how you do it, I can take over".
+
 ## 18. Build plan
+
+One build plan: the app milestones with the four memory steps (ADR 0023) inside them. Memory is not a separate project.
+
+**Spikes first (≈ 4 days):**
+1. a headless Chrome profile end to end (Google, uni portal via `login(site)`, sleep/wake, headless ↔ headed);
+2. tile take-over in Electron (screencast + input);
+3. real target apps in an MXC agent session;
+4. linking wacli to my number on Windows (no passkey step), with quiet presence keeping phone notifications;
+5. reading Wispr Flow through its MCP + local DB;
+6. a transcription bake-off on 3 real recordings.
 
 | Milestone | Scope | Done when |
 |---|---|---|
-| **M1 — Sees** | sensor (focus, UIA, idle, hotkey, screenshot/OCR), ingest, redaction, timeline, segments, Now card | Now card correctly describes what I'm doing over a day |
-| **M2 — Hands off** | worker, orchestrator, brains adapter, UI pill + bar with context chips, glance/card answers | UC4 works for questions and simple tasks |
-| **M3 — Does** | agent runtime, environments (WSL box, Chrome on agent desktops), Gmail/Calendar/Notion connectors, T3 adapter | UC2 and UC3 work when I trigger them manually |
-| **M4 — Safe** | commit gate, trust in agent definitions, scheduled commits, receipts, undo, memory files + distillation | UC1 works end to end |
-| **M5 — Proactive** | opportunities, prefetch, draft-by-cost, return-to-source delivery, response learning | UC5 works; offers feel welcome most of the time over a week |
-| **M6 — Crew** | persistent agents, "Keep doing this", heartbeats, WhatsApp Web | A Crew agent runs a standing job for a week |
+| **M1 — Sees** | sensor (focus, UIA, idle, hotkey, screenshot/OCR, segments, identity, call detection), ingest, redaction, record + hybrid search, Now card (code) | The Now card resolves the right item and links over a day (replay) |
+| **M2 — Knows and answers** (memory step 1) | worker, brains (Agent SDK + API categories), pill + Brief Bar + Alt+Space, glance/card answers; Gmail (incl. sent), Calendar, Notion, GitHub, "Add MCP server"; notebook (`me`, `rules`, `now`, `index`, journal), active recall, `ask` checks first, Forget (#9); screen lane 1 (prepared drafts at the source) | UC4; "What did Weber say about the deadline?"; never asks twice |
+| **M3 — Does, safely** | agent runtime, grants, environments (headless Chrome, MXC sessions, PTY terminals, host screen lock), agent wall tiles + take-over, `login(site)` + site checks; commit gate, trust, scheduled commits, receipts, undo; T3 adapter | UC1 and UC3 end to end |
+| **M4 — Notices and follows up** (memory step 2) | wacli + Listening (voice notes); meetings via Wispr Flow + call detection → consider; triage on every item; loops, heartbeat, watches; screen lane 2 (Quick per segment, screenshots) with the five kinds incl. "about to do it" in a shadow week; offer gate + learning; return-to-source delivery | UC2, UC5, UC6; Mistral; recording from someone else; "keep checking my webmail" |
+| **M5 — Learns** (memory step 3) | dream (Now page, people/projects, lessons), fixed points + date-clash check, own call capture + local Whisper option, replay bench, screen kinds go live after their shadow week | Final vs Metz; weekly metrics improve (fewer repeated asks, fewer misses) |
+| **M6 — Takes over** (memory step 4) | procedures from screen + job traces, take-over offers, UC7, Crew ("Handle this next time", rehearsal, quiet Crew, heartbeats) | "This is how you do it, I can take over"; a Crew member runs a standing job for a week |
 
-After each milestone: use it for real for a few days before moving on.
+After each milestone: use it for real for a few days, read the traces, and fix the first stage that failed before moving on.
 
 ## 19. Code to borrow
 | Project | License | Take |
@@ -418,6 +460,8 @@ After each milestone: use it for real for a few days before moving on.
 | OpenClaw | MIT | Skills format, heartbeat, channels |
 | Hermes Agent (Nous) | MIT | Turning repeated work into reusable skills |
 | Playwright MCP | Apache-2.0 | Browser control via CDP, accessibility snapshots |
+| wacli / whatsmeow | MIT / MPL-2.0 | WhatsApp linked device (ADR 0027) |
+| MXC SDK (`@microsoft/mxc-sdk`) | Microsoft | Agent Windows sessions (ADR 0026) |
 | Microsoft Hybrid Computer Use | MIT | UIA first, pixels fallback, re-check target before acting |
 | Coco | Apache-2.0 | Observer + feedback loop for interruption timing |
 | Screenpipe | Source-available (current) | Ideas only |
@@ -425,8 +469,10 @@ After each milestone: use it for real for a few days before moving on.
 Verify each license at the commit we borrow from.
 
 ## 20. Risks and open questions
-- **Virtual desktops**: validate that the setup helper can create desktops on demand and move agent windows to them.
-- **WhatsApp Web** UI changes; agents must adapt rather than rely on fixed selectors.
+- **MXC agent sessions** are a preview SDK and not a security boundary: pin the version, re-probe after Windows updates, guard folders and localhost in code.
+- **Headless Chrome** may be flagged by some sites: override the UA; fall back to headed for those.
+- **WhatsApp:** account restriction (low, owner-accepted); protocol and pairing changes (passkey); keep wacli current.
+- **Screen lane 2** guesses wrong sometimes: shadow weeks, the learned gate and replay keep it quiet.
 - **Laptop asleep** = agents stop. Future: an always-on host for Crew heartbeats.
 - **Google OAuth** setup for personal use (consent screen in testing mode).
 - **Subscription CLIs** terms for automated use.
