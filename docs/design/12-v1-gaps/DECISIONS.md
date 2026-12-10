@@ -35,7 +35,13 @@ A full review of the plan (spec, ADRs 0001–0024, ux §1–11, memory build dra
 - **The smallest thing that works wins.** The OS doesn't matter: Linux or anything small is fine for agent browsers and full computers.
   - **Browser only:** a background (headless) Chrome with its own profile, watched and controlled through a live tile on the agent wall.
   - **Full computer:** a small Linux computer in WSL, started on demand and stopped when idle. **Several can run at once** (for example two agents, each with its own). No VirtualBox or VMware, and no full Windows VM.
-- **Windows apps:** agents borrow the owner's screen (when the owner is away or says OK). Microsoft's Windows agent session is being tested on this laptop now ([windows-agent-session.md](windows-agent-session.md)); if it works, agents get their own Windows session instead.
+- **Windows apps: agents get their own Windows session** via Microsoft's MXC SDK (tested on this laptop, [windows-agent-session.md](windows-agent-session.md)).
+  - It starts in under 1 s and uses about 0.1–0.4 GB. It needs no admin, no Insider channel and no reboot, and it never touched the owner's screen.
+  - alongra adds a small helper inside the session for the live tile and take-over (screenshots plus replayed input), because Windows has no built-in view.
+  - Agents drive apps by screenshots plus keys and clicks; UIA is shallow there.
+  - Code must guard two leaks: folders every account can write to (e.g. `C:\codebases`) and the shared localhost.
+  - Borrowing the owner's screen stays the fallback for apps that don't run there (Store apps; Chrome draws blank, but agents use headless Chrome anyway).
+  - Copilot's Agent Workspace isn't used: it needs Insider, and Copilot Actions isn't offered in the EEA.
 - **Agents never use the owner's own Chrome profile;** they have their own logins. Passwords are typed by code.
 - **The orchestrator hands out access freely.** When the owner says "get this done", it uses whatever it needs (browser, terminal, Linux computer, host terminal) without asking. A helper agent gets at most its parent's access.
 - **The host terminal runs as the owner,** and every command is logged.
