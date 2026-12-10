@@ -365,7 +365,7 @@ One MCP server for all brains and external agents. It shares context and gives t
 - `commit.request(action)`
 - `tools.search` — discover connector functions
 - `tools.run_code` — run a script in a local sandbox against the typed connector library. Outward changes become pending commits.
-- `box.*` — use alongra environments
+- `env.*` — use alongra environments (grants, ADR 0026)
 
 ## 14. Models (ADR 0012, 0020)
 `settings.toml`:
@@ -407,7 +407,7 @@ listening    = "cloud:<picked by bake-off>"   # or "local:whisper-large-v3-turbo
 ## 17. Use cases (acceptance tests)
 
 **UC1 — Outreach to Mistral.** "Reach out to Mistral about X."
-Agent researches people + emails in box-browser → list on the card → personalized Gmail drafts → asks ("8 drafts ready, 2 emails unverified") → I say "send Monday 8:00" → scheduled commit → sends → receipt → offers "Keep doing this" (follow up after 5 days if no reply).
+Agent researches people + emails in its own browser → list on the card → personalized Gmail drafts → asks ("8 drafts ready, 2 emails unverified") → I say "send Monday 8:00" → scheduled commit → sends → receipt → offers "Keep doing this" (follow up after 5 days if no reply).
 *Pass:* drafts are personal and correct; sends at the scheduled time without me; no duplicates.
 
 **UC2 — Seminar case with a WhatsApp recording.** alongra knows (Notion) I'm in the seminar and sees I'm working on the case; a 15-min audio arrives on WhatsApp.

@@ -283,6 +283,8 @@ Everything else is coaching and must earn its place in traces. That includes rec
 | **3** | Dream: Now page, people/projects pages, lessons · fixed points and date-clash check | Final vs Metz; better every week |
 | **4** | Screen moments in the record · procedures from screen and job traces · take-over offers | "This is how you do it, I can take over" |
 
+**Update (2026-12-10):** step 2 uses the `wacli` connector (ADR 0027) instead of WhatsApp Web, and adds meetings via Wispr Flow (ADR 0028). Screen moments reach the record from M1, and Quick reads every segment from M4 (ADR 0025); step 4 keeps procedures and take-over. The merged order is spec §18.
+
 **Memory is built together with the whole application, not as a separate project.** These steps set the order in which memory parts are tested inside the app build (spec §18). **All four steps get built, and the whole draft runs at the end, loops included.** The order only decides what is tested first. Each step is used and checked before the next one starts.
 
 **How we check each step:**

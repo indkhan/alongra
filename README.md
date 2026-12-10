@@ -21,6 +21,11 @@ An always-on AI layer on my laptop. It sees what I'm doing, knows me, offers to 
 - [UX](docs/ux.md) — how it looks and feels (in progress)
 
 ## Status
-Design phase. The [setup wizard](docs/ux.md#11-onboarding) and the [Brief Bar](docs/ux.md#1-pill--handoff) are approved.
+Design phase, complete for v1. The [setup wizard](docs/ux.md#11-onboarding) and the [Brief Bar](docs/ux.md#1-pill--handoff) are approved. On 2026-12-10, a full review found the last unplanned parts. Each got research and an owner decision ([v1 gaps](docs/design/12-v1-gaps/DECISIONS.md)):
+- the screen → offer engine ([ADR 0025](docs/adr/0025-screen-to-offer.md));
+- the agents' computers and grants ([0026](docs/adr/0026-agent-computers-and-grants.md));
+- WhatsApp via wacli ([0027](docs/adr/0027-whatsapp-wacli-read-only.md));
+- meetings ([0028](docs/adr/0028-meetings.md));
+- any MCP plus GitHub ([0029](docs/adr/0029-any-mcp-and-github.md)).
 
-1. Build the whole application ([spec §18](docs/spec.md#18-build-plan)). Memory is built inside it, following the [build draft](docs/design/08-memory/memory-v1-draft.md) (ADR [0023](docs/adr/0023-memory-record-notebook-loops.md), [0024](docs/adr/0024-ai-call-categories.md)). Its four steps are an order for testing, not a separate project.
+**Next:** build the whole application in one plan ([spec §18](docs/spec.md#18-build-plan)): six short spikes, then M1–M6, with memory's four steps ([build draft](docs/design/08-memory/memory-v1-draft.md), ADR [0023](docs/adr/0023-memory-record-notebook-loops.md), [0024](docs/adr/0024-ai-call-categories.md)) built inside them.

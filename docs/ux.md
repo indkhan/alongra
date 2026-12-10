@@ -77,6 +77,8 @@ Shared scenario: 2 tasks need me (Mistral outreach — 8 drafts; Aurora CMS — 
 
 **Decision (2026-12-06): accepted — prototype v2 (`Flow.dc.html`) is the design.** Running tasks open the full view by default, with "Go to desktop 2 ↗" to jump to the real window.
 
+**Update (2026-12-10, [ADR 0026](adr/0026-agent-computers-and-grants.md)):** there is no desktop 2. Agents run in headless Chrome profiles and their own Windows sessions. The wall is live tiles inside alongra: click into a tile to take over, or use **Open in window ↗**. "Go to desktop 2 ↗" becomes "Open in window ↗".
+
 ## 3. Answers
 
 Canvas: https://claude.ai/artifact/QJSBwz1RJV1z76FVeJUuAv
@@ -145,6 +147,7 @@ Two states per option: **Ask** ("Find interview transcript" found two candidate 
 - Asks are choice cards in the pill with previews, a stated default and deadline ("I'll use X at 16:40"); work that doesn't depend on the answer continues. Defaults only for low-stakes choices — commits still go through the gate.
 - Problems state what happened · what I tried · what I need, with one-click fixes.
 - Anything needing my hands (login, 2FA, captcha, payment) uses **hand me the wheel**: the agent's real window comes to me framed at the exact spot; I act, then hand it back. Credentials never pass through alongra; sessions stay in the agent's Chrome profile.
+- **Update (2026-12-10, ADR 0026):** the wheel is the agent's tile opened large, with input on, or a popped-out window for passkeys and OS dialogs. Saved passwords are typed by code (`login(site)`, ANSWERS D1).
 
 ## 6. Proactive moments & missed offers
 
@@ -429,6 +432,8 @@ All three:
 - **The pill** keeps only Pause.
 - **No spend cap.** Spend this month is shown on the Models page.
 - **Screen to cloud:** everything may be used, but nothing is streamed. Only the slice a job needs is sent, on a trigger and after redaction. Images go up only on your hotkey or when a task needs them. Each receipt shows "Sent to cloud".
+  - **Changed (2026-12-10, [ADR 0025](adr/0025-screen-to-offer.md)):** the Quick model reads the text of every screen segment, and screenshots go up when they help. There is still no 24/7 video. "Don't send" per app still applies. AI cost is not a constraint.
+- **Accounts (2026-12-10, [ADR 0029](adr/0029-any-mcp-and-github.md)):** "Add MCP server" (paste a URL or a command, sign in, done; or just say it). GitHub is in v1.
 - **Problems** become calm Needs you cards, only when a job needs them.
 
 ## 11. Onboarding
@@ -578,10 +583,10 @@ The canvas shows the wizard. The earlier pill-based boards are in git history.
 3. **Apps:** each one is optional.
    - Google: alongra creates the personal-mode login in its own browser, and you only sign in.
    - Notion: all of it is read. alongra asks before changing anything.
-   - WhatsApp: the QR code is shown inline.
+   - WhatsApp: the QR code is shown inline. It links `wacli` as a read-only device (ADR 0027); alongra never sends and never marks a chat read.
+   - Meetings: alongra finds your notetaker (e.g. Wispr Flow) and connects it; otherwise it offers its own capture with cloud or local transcription (ADR 0028).
 4. **Your laptop:** set up in the background.
-   - Terminal access and the virtual-desktop helper.
-   - WSL (it asks before a restart).
+   - Terminal access. (Changed 2026-12-10, ADR 0026: no virtual-desktop helper and no WSL. Agents use headless Chrome and their own Windows sessions, so no restart is needed.)
    - Start with Windows.
    - Coding agents found.
    - Backups come later.
