@@ -1,0 +1,281 @@
+<title>alongra memory</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical explainer the owner reads before building
+   IDEA the memory itself, drawn as its real parts with real sample lines; pick a moment and its path lights up
+   PICTURE three memory fields (record, notebook, loops) fed by sources, kept current by four runs, numbered path per moment
+   COLOUR white ground, ink #0b0b10, signal green band behind the picture, orange marks the lit path
+   TYPE Space Grotesk 500 display + Inter text
+   LAYOUT laptop: title row, moment buttons, then sources | record | notebook | loops over a runs row, steps beside; phone: stacked in that order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f2ec);--soft:light-dark(#5b5f66,#9fb3a8);--green:light-dark(#00a862,#1fc47f);--band:light-dark(#00a862,#0c4a2f);--mist:light-dark(#eafaf2,#0f241a);--panel:light-dark(#ffffff,#0d1c15);--line:light-dark(#d9e3dd,#21382c);--rec:light-dark(#f3f3f5,#121a17);--hot:light-dark(#e8590c,#ff8a3d);--hotbg:light-dark(#fff1e8,#3a1d0c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+h3{font-size:18px}
+p{margin:0}
+code{font:13px/1.4 ui-monospace,Consolas,monospace}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end}
+.lede{font-size:19px;margin-top:12px}
+.wants{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.wants div{border-top:3px solid var(--green);padding-top:8px;font-size:15px}
+.wants b{display:block;font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:19px}
+.hero{background:var(--band)}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.picks button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;cursor:pointer}
+.picks button:hover{background:rgba(255,255,255,.14)}
+.picks button[aria-pressed=true]{background:#fff;color:#0b0b10;border-color:#fff}
+.picks button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.15fr);gap:16px}
+.map{display:grid;grid-template-columns:minmax(0,.8fr) repeat(3,minmax(0,1.3fr));gap:10px}
+.col{border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:7px}
+.col h3{font-size:17px}
+.col .sub{font-size:13px;color:var(--soft);margin-bottom:2px}
+.c-src{background:rgba(255,255,255,.12);color:#fff}
+.c-src .sub{color:rgba(255,255,255,.85)}
+.c-rec{background:var(--rec)}
+.c-nb{background:var(--mist)}
+.c-lp{background:var(--panel)}
+.it{position:relative;border:1px solid var(--line);border-radius:7px;padding:7px 9px;font-size:13.5px;line-height:1.35;background:var(--panel);transition:border-color .2s,background .2s}
+.c-src .it{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
+.it small{display:block;color:var(--soft);font-size:13px}
+.c-src .it small{color:rgba(255,255,255,.8)}
+.tag{font:12.5px ui-monospace,Consolas,monospace;color:var(--green);white-space:nowrap}
+.it.on{border:2px solid var(--hot);background:var(--hotbg);color:var(--ink)}
+.c-src .it.on small,.it.on small{color:var(--soft)}
+.it.on::after{content:attr(data-n);position:absolute;top:-9px;right:-7px;background:var(--hot);color:#fff;font:600 12px Inter,sans-serif;border-radius:10px;padding:1px 7px;white-space:nowrap}
+.runs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.1fr);gap:10px}
+.runs .it{background:#0b0b10;color:#fff;border-color:#0b0b10}
+.runs .it small{color:#c9d3ce}
+.runs .it b{font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:16px}
+.runs .it.on{background:var(--hotbg);color:var(--ink)}
+.runs .it.on small{color:var(--soft)}
+.steps{background:var(--panel);border-radius:10px;padding:16px}
+.steps h3{margin-bottom:4px}
+.steps .why{font-size:14px;color:var(--soft);margin-bottom:10px}
+.steps ol{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15px}
+.steps li::marker{color:var(--hot);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.tags{display:grid;gap:10px}
+.tags div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tags .tag{font-size:14px}
+.day{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:6px 12px;align-items:center}
+.lane{position:relative;height:26px;background:var(--mist);border-radius:4px}
+.lane i{position:absolute;top:4px;bottom:4px;width:3px;border-radius:2px;background:var(--green)}
+.lane i.hb{width:2px;background:var(--soft);opacity:.55}
+.lane i.cs{width:8px;background:var(--hot)}
+.lane i.dr{background:#0b0b10}
+:root[data-theme=dark] .lane i.dr{background:#e8f2ec}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lane i.dr{background:#e8f2ec}}
+.axis{position:relative;height:18px;font-size:13px;color:var(--soft)}
+.axis span{position:absolute;transform:translateX(-50%)}
+.lab{font-size:14px;font-weight:500}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px}
+.scroll{overflow-x:auto}
+.guar{margin:0;padding-left:20px;display:grid;gap:8px}
+.build{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:s}
+.build div{border-top:4px solid var(--green);padding-top:10px}
+.build b{font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:20px;display:block}
+.build p{font-size:15px;margin-top:6px}
+.build em{display:block;font-style:normal;color:var(--soft);font-size:14px;margin-top:8px}
+.foot{font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+@media(max-width:1100px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}.runs{grid-template-columns:repeat(2,minmax(0,1fr))}.top,.two{grid-template-columns:minmax(0,1fr)}.build{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.map,.runs,.wants,.build{grid-template-columns:minmax(0,1fr)}.tags div{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media(prefers-reduced-motion:reduce){.it{transition:none}}
+</style>
+
+<section class="band">
+  <div class="wrap top">
+    <div>
+      <h1>alongra memory</h1>
+      <p class="lede">Three memories, kept current by four runs. Pick one of your moments below and its path lights up, step by step.</p>
+    </div>
+    <div class="wants">
+      <div><b>Never asks twice</b>Questions check memory first.</div>
+      <div><b>Notices first</b>Every new item is read, and open questions are followed up.</div>
+      <div><b>Better every week</b>Nightly learning, and your corrections stick.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band hero">
+  <div class="wrap">
+    <div class="picks" id="picks" role="group" aria-label="Moments"></div>
+    <div class="stage">
+      <div class="map">
+        <div class="col c-src">
+          <h3>Sources</h3><p class="sub">what comes in</p>
+          <div class="it" data-k="you">You<small>chat · Alt+Space</small></div>
+          <div class="it" data-k="gmail">Gmail<small>incl. sent mail</small></div>
+          <div class="it" data-k="cal">Calendar</div>
+          <div class="it" data-k="notion">Notion</div>
+          <div class="it" data-k="wa">WhatsApp<small>voice notes transcribed</small></div>
+          <div class="it" data-k="sites">Site checks<small>own browser, saved login</small></div>
+          <div class="it" data-k="screen">Screen<small>kept 14 days</small></div>
+        </div>
+        <div class="col c-rec">
+          <h3>Record</h3><p class="sub">what happened. Only code writes it.</p>
+          <div class="it" data-k="r-sent">3 Dec · Sent to Mistral<small>"Is hackathon travel reimbursed?"</small></div>
+          <div class="it" data-k="r-ask">4 Dec · You to Lena, WhatsApp<small>"Could you send a study recording?"</small></div>
+          <div class="it" data-k="r-audio">5 Dec · Jonas, audio 10:12<small>"here's my recording" (transcribed)</small></div>
+          <div class="it" data-k="r-final">9 Dec · Businessplan School<small>Final: 13 Jan, Saarbrücken</small></div>
+          <div class="it" data-k="r-page">7 Dec · mistral.ai/hackathon<small>page changed: travel not covered</small></div>
+          <div class="it" data-k="r-screen">Screen moments<small>Zoom → transcript → T3 Code, twice</small></div>
+        </div>
+        <div class="col c-nb">
+          <h3>Notebook</h3><p class="sub">what alongra knows. Pages the AI writes.</p>
+          <div class="it" data-k="me"><code>me.md</code><small>Bachelor's, Saarland University <span class="tag">[you:28 Nov]</span></small></div>
+          <div class="it" data-k="rules"><code>rules.md</code><small>Trains, never night buses <span class="tag">[you:3 Dec]</span></small></div>
+          <div class="it" data-k="now"><code>now.md</code><small>13 Jan: Businessplan final <span class="tag">[src:gmail]</span></small></div>
+          <div class="it" data-k="people"><code>people/lena.md</code><small>User-study partner; prefers WhatsApp</small></div>
+          <div class="it" data-k="proc"><code>procedures/user-study/SKILL.md</code><small>Transcribe, save, start T3 Code <span class="tag">[learned: 2×]</span></small></div>
+        </div>
+        <div class="col c-lp">
+          <h3>Loops & watches</h3><p class="sub">what's still open, and when to look again</p>
+          <div class="it" data-k="l-mistral">Loop · Travel reimbursed?<small>waiting on Mistral · could appear: reply, event page · by 20 Jan</small></div>
+          <div class="it" data-k="l-rec">Loop · Need a study recording<small>waiting on Lena · could appear: WhatsApp, mail</small></div>
+          <div class="it" data-k="w-web">Watch · Uni webmail<small>every 2 days · yours, standing</small></div>
+          <div class="it" data-k="fx">Fixed point · 13 Jan final<small>code writes it into now.md</small></div>
+        </div>
+        <div class="runs">
+          <div class="it" data-k="triage"><b>Triage</b><small>every email, message, Notion change · Quick</small></div>
+          <div class="it" data-k="consider"><b>Consider</b><small>"what does this mean for you?" · Deep</small></div>
+          <div class="it" data-k="heart"><b>Heartbeat</b><small>every 30 min: watches, follow-ups · Deep</small></div>
+          <div class="it" data-k="dream"><b>Dream</b><small>nightly: learns, tidies, Now page · Deep</small></div>
+          <div class="it" data-k="pill"><b>Pill · chat</b><small>offer at the source · ask() checks memory first</small></div>
+        </div>
+      </div>
+      <div class="steps" aria-live="polite">
+        <h3 id="mt"></h3>
+        <p class="why" id="mw"></p>
+        <ol id="ms"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Every line says where it came from</h2>
+      <div class="tags">
+        <div><span class="tag">[you:3 Dec]</span><span>You said it. It is treated as sure, and only a run you started can change it.</span></div>
+        <div><span class="tag">[src:gmail:18c2…]</span><span>A source said it. The tag must point to a real item in the record, or the write is refused.</span></div>
+        <div><span class="tag">[learned: 2×]</span><span>alongra worked it out and says from what. It stays a suggestion until you accept it.</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>A day of runs</h2>
+      <div class="day" id="day"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--mist)">
+  <div class="wrap two">
+    <div>
+      <h2>Code guarantees only five things</h2>
+      <ol class="guar">
+        <li><b>Your authority.</b> Rules, grants and trust change only in runs you started.</li>
+        <li><b>True records.</b> Only code writes the record; notebook lines need a valid source.</li>
+        <li><b>Authorized effects.</b> Sending, paying and deleting go through the gate, including taking over your procedures.</li>
+        <li><b>Your attention.</b> At the source first; taps only when sure; Windows quiet is respected.</li>
+        <li><b>Forget reaches everything.</b> The record, the index, the notebook lines it supported, loops and <code>now.md</code>.</li>
+      </ol>
+      <p style="margin-top:12px">Everything else is left to the model and must prove itself in traces.</p>
+    </div>
+    <div>
+      <h2>Models are your settings</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Category</th><th>Used for</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td>Quick</td><td>triage, recall, the check in ask()</td><td>Haiku 5.5</td></tr>
+          <tr><td>Orchestrator</td><td>talking with you</td><td>Opus 5.5</td></tr>
+          <tr><td>Deep</td><td>consider, follow-ups, dream</td><td>Opus 5.5</td></tr>
+          <tr><td>Implementers</td><td>doing tasks</td><td>your pool</td></tr>
+          <tr><td>Search</td><td>embeddings, reranker</td><td>cloud, multilingual</td></tr>
+          <tr><td>Listening</td><td>transcription</td><td>cloud</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:10px;font-size:14px;color:var(--soft)">Estimated $1.5–3 a day. Spend is shown, not capped.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Built in four steps, each one used before the next</h2>
+    <div class="build">
+      <div><b>1 · Remember</b><p>Gmail, Calendar and Notion into the record. The notebook, chat with recall, ask() that checks first, and Forget.</p><em>Proves: never asks twice</em></div>
+      <div><b>2 · Notice</b><p>WhatsApp, triage of every item, loops, heartbeat, watches and site checks.</p><em>Proves: Mistral, webmail, the recording</em></div>
+      <div><b>3 · Connect</b><p>Dream: the Now page, people and projects, lessons. Fixed points and the date-clash check.</p><em>Proves: final vs Metz, better every week</em></div>
+      <div><b>4 · Your way</b><p>Screen moments, procedures learned from what you do, offers to take over.</p><em>Proves: "I can do it your way"</em></div>
+    </div>
+  </div>
+</section>
+
+<section class="band foot">
+  <div class="wrap">Sample data is illustrative. Source: <code>docs/design/08-memory/memory-v1-draft.md</code> · ADR 0023 (memory) · ADR 0024 (model categories) · 10 Dec 2026.</div>
+</section>
+
+<script>
+{
+const M=[
+ {id:'mistral',name:'Mistral follow-up',why:'You asked, nobody answered, and the answer turned up somewhere else.',s:[
+  ['gmail','Your sent mail arrives from Gmail.'],['r-sent','It is kept in the record.'],['triage','Triage sees an open question that decides a booking.'],['l-mistral','A loop is created, with where the answer could appear.'],
+  ['heart','Two days, no reply. The heartbeat asks where else to look.'],['sites','It checks the event page with a site check.'],['r-page','The page now says travel is not covered.'],
+  ['consider','Consider works out what that means for you.'],['me','me.md: you are a bachelor’s student; the event targets master’s students.'],['pill','"Travel isn’t covered, and the event is for master’s students. Confirm before you book?"']]},
+ {id:'rec',name:'Recording from someone else',why:'The answer came from a different person, so it is matched by meaning, not by sender.',s:[
+  ['r-ask','You asked Lena for a study recording on WhatsApp.'],['l-rec','A loop: waiting on Lena.'],['wa','Jonas sends a 10-minute audio.'],['r-audio','It is transcribed: "here’s my recording".'],
+  ['triage','Triage matches it to the open loop by meaning.'],['consider','Consider closes the loop with this evidence.'],['proc','It finds your user-study procedure.'],['pill','"Recording from Jonas. Run your usual: transcribe, save, start T3 Code?"']]},
+ {id:'web',name:'Keep checking my webmail',why:'A standing watch you asked for.',s:[
+  ['you','You say: "keep checking my uni webmail".'],['w-web','A standing watch: every 2 days, made by you.'],['heart','The heartbeat runs it when due.'],['sites','A site check logs in and reads it. The AI runs only if something changed.'],
+  ['triage','New deadline mails are triaged.'],['fx','Each deadline becomes a fixed point.'],['now','now.md shows what’s coming.'],['pill','You hear about it at the source, or in the day-start line.']]},
+ {id:'metz',name:'Final vs Metz',why:'A fact from one place clashes with a plan made somewhere else.',s:[
+  ['gmail','A mail about the final arrives.'],['r-final','It is kept: final on 13 Jan in Saarbrücken.'],['triage','Triage sees a date you are committed to.'],['fx','It becomes a fixed point.'],
+  ['now','Code writes the next 60 days into now.md, which every run reads.'],['you','You discuss the Metz event on 13 Jan.'],['pill','The clash comes up in the first answer: "Your final is that evening."']]},
+ {id:'yours',name:'"I can do it your way"',why:'It learns how you do things and offers to take over.',s:[
+  ['screen','The screen shows Zoom, then a transcript, then T3 Code, twice.'],['r-screen','Those moments are kept for 14 days.'],['dream','At night, dream spots the same sequence.'],['proc','It writes procedures/user-study/SKILL.md, learned 2×.'],
+  ['consider','Next time a recording arrives, it offers the procedure.'],['pill','You accept once; after that it is standing. Every send still goes through the gate.']]},
+ {id:'twice',name:'Never asks twice',why:'The ask() tool checks memory before any question reaches you.',s:[
+  ['you','You once said: "trains, never night buses".'],['rules','Saved in rules.md, marked [you:3 Dec].'],['consider','Later a trip plan needs a travel choice.'],
+  ['pill','ask() searches memory first, finds your line, and the question never reaches you.']]}
+];
+const pk=document.getElementById('picks'),items=[...document.querySelectorAll('.map .it')];
+pk.innerHTML=M.map(m=>'<button type="button" data-id="'+m.id+'">'+m.name+'</button>').join('');
+function show(id){
+  const m=M.find(x=>x.id===id)||M[0];
+  pk.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===m.id));
+  const nums={};m.s.forEach((st,i)=>{(nums[st[0]]=nums[st[0]]||[]).push(i+1)});
+  items.forEach(el=>{const n=nums[el.dataset.k];el.classList.toggle('on',!!n);if(n)el.dataset.n=n.join(' · ');else delete el.dataset.n});
+  document.getElementById('mt').textContent=m.name;
+  document.getElementById('mw').textContent=m.why;
+  document.getElementById('ms').innerHTML=m.s.map(st=>'<li>'+st[1]+'</li>').join('');
+}
+pk.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id)});
+show('mistral');
+const pct=h=>(h/24*100).toFixed(2)+'%';
+const lanes=[
+ ['Triage','',[7.2,8.4,9.7,10.1,11.5,12.8,14.05,15.25,16.7,18.03,19.5,21.2,22.6]],
+ ['Heartbeat','hb',Array.from({length:48},(_,i)=>i/2)],
+ ['Consider','cs',[10.1,18.03]],
+ ['Dream','dr',null]
+];
+let html=lanes.map(l=>{
+  const ticks=l[2]?l[2].map(h=>'<i class="'+l[1]+'" style="left:'+pct(h)+'"></i>').join(''):'<i class="dr" style="left:'+pct(3)+';width:'+pct(1.2)+'"></i>';
+  return '<span class="lab">'+l[0]+'</span><div class="lane">'+ticks+'</div>';
+}).join('');
+html+='<span></span><div class="axis">'+[0,6,12,18,24].map(h=>'<span style="left:'+pct(h)+'">'+String(h).padStart(2,'0')+':00</span>').join('')+'</div>';
+document.getElementById('day').innerHTML=html;
+}
+</script>

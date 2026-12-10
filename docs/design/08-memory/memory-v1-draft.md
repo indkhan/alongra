@@ -1,6 +1,6 @@
 # alongra memory: the build draft (2026-12-10)
 
-This draft replaces [PLAN.md](PLAN.md) v4 as the thing we build. It is a starting point to build, use and correct; it is not a final design. **The owner made the picks on 2026-12-10 (§13).** The decisions are recorded in ADR [0023](../../adr/0023-memory-record-notebook-loops.md) and ADR [0024](../../adr/0024-ai-call-categories.md). The review behind it is in [2026-12-10-review-and-wants.md](2026-12-10-review-and-wants.md).
+This draft replaces [PLAN.md](PLAN.md) v4 as the thing we build. It is a starting point to build, use and correct; it is not a final design. **The owner made the picks on 2026-12-10 (§13).** The decisions are recorded in ADR [0023](../../adr/0023-memory-record-notebook-loops.md) and ADR [0024](../../adr/0024-ai-call-categories.md). The review behind it is in [2026-12-10-review-and-wants.md](2026-12-10-review-and-wants.md). Visual explainer: [memory-v1.html](memory-v1.html) ([artifact](https://claude.ai/artifact/CYqkVt1t7eNmFt7GpM4oRJ)).
 
 It must deliver what the owner asked for:
 - It never asks twice.
