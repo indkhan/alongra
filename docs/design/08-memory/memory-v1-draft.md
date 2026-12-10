@@ -1,6 +1,6 @@
 # alongra memory: the build draft (2026-12-10)
 
-This draft replaces [PLAN.md](PLAN.md) v4 as the thing we build. It is a starting point to build, use and correct; it is not a final design. The review behind it is in [2026-12-10-review-and-wants.md](2026-12-10-review-and-wants.md).
+This draft replaces [PLAN.md](PLAN.md) v4 as the thing we build. It is a starting point to build, use and correct; it is not a final design. **The owner made the picks on 2026-12-10 (§13).** The decisions are recorded in ADR [0023](../../adr/0023-memory-record-notebook-loops.md) and ADR [0024](../../adr/0024-ai-call-categories.md). The review behind it is in [2026-12-10-review-and-wants.md](2026-12-10-review-and-wants.md).
 
 It must deliver what the owner asked for:
 - It never asks twice.
@@ -17,7 +17,7 @@ Anything the owner said is treated as sure. Anything alongra learned says where 
  Gmail      │  every mail, event, chat,     me.md · rules.md · now.md     what's still open,  │
  Calendar ──┼► site snapshot, screen       ►  people/ projects/          ►  who it waits on,   │
  WhatsApp   │  moment, chat turn, job       procedures/ journal/          where the answer    │
- sites      │  step. Never edited.          plain Markdown, every line    could appear, when  │
+ Notion·web │  step. Never edited.          plain Markdown, every line    could appear, when  │
  screen     │  Searchable (words+meaning)   says where it came from       to check again      │
             └────────────────────────────────────────────────────────────────────────────────┘
                         ▲ new item            ▲ nightly                ▲ every ~30 min
@@ -41,7 +41,7 @@ These three map onto how the best agents work today:
 
 ## 2. Record (code writes, nobody edits)
 
-- **One SQLite database** (WAL). It has a row per item: email, calendar event, chat message, site-check snapshot, screen moment, a turn with the owner, a job step or receipt.
+- **One SQLite database** (WAL). It has a row per item: email, calendar event, Notion page revision, chat message, site-check snapshot, screen moment, a turn with the owner, a job step or receipt.
 - Each item stores:
   - its source and native id (Gmail thread id, URL…);
   - people, time and text;
@@ -135,15 +135,31 @@ memory/
 
 ## 5. The engine: four kinds of run
 
-| Run | When | Model | Sees | Does |
+| Run | When | Model category (§5.1) | Sees | Does |
 |---|---|---|---|---|
-| **Triage** | every new item (after per-thread debounce; bulk/promo headers grouped, not dropped) | cheap (Haiku 5.5 class: about $0.10/M input) | cached: `me`, `now`, open-loop index (one line each); tail: the item | answers "does this touch a loop, a date in `now`, a goal, a person page?" → links it, notes it in the journal, creates a loop, or hands it to **consider** |
-| **Consider** | triage escalated, or a watch saw a change | strong (owner's orchestrator choice) | always-loaded notebook + the item + linked loops; pulls more with tools | works out what it means for the owner; updates loops/notebook; makes at most one offer (one line + evidence) for delivery under ADR 0018 |
-| **Heartbeat** | every ~30 min while the laptop is on, and on wake (urgent first, D2) | code first; strong model for loops whose `next_look` is due | the loop + notebook + tools | runs due watches (model only on change); for a due loop: "where else could the answer be?" → `recall`, site check, decide; sets the next `next_look` |
-| **Dream** | nightly, or idle on mains power | strong | today's journal, the day's record, job traces, owner corrections, offer reactions | rewrites `now.md`; updates people/project pages; proposes procedures (§7); writes lessons; prunes stale lines; writes `dreams/<date>.md` |
+| **Triage** | every new email, message and Notion change: after a per-thread debounce, or for Notion once a page has stopped changing for ~2 min (it sees only the diff). Bulk and promo mail is grouped, not dropped | **Quick** | cached: `me`, `now`, open-loop index (one line each); tail: the item | answers "does this touch a loop, a date in `now`, a goal, a person page?" → links it, notes it in the journal, creates a loop, or hands it to **consider** |
+| **Consider** | triage escalated, or a watch saw a change | **Deep** | always-loaded notebook + the item + linked loops; pulls more with tools | works out what it means for the owner; updates loops/notebook; makes at most one offer (one line + evidence) for delivery under ADR 0018 |
+| **Heartbeat** | every ~30 min while the laptop is on, and on wake (urgent first, D2) | code first; **Deep** for loops whose `next_look` is due | the loop + notebook + tools | runs due watches (model only on change); for a due loop: "where else could the answer be?" → `recall`, site check, decide; sets the next `next_look` |
+| **Dream** | nightly, or idle on mains power | **Deep** | today's journal, the day's record, job traces, owner corrections, offer reactions | rewrites `now.md`; updates people/project pages; proposes procedures (§7); writes lessons; prunes stale lines; writes `dreams/<date>.md` |
+
+### 5.1 Model categories (settings, not code)
+
+Every AI call belongs to a category. The owner picks the model for each category on the Models page; code never names a model. This extends the Models group from ADR 0020 (orchestrator, implementer pool, watcher, Crew overrides).
+
+| Category | Used for | Default |
+|---|---|---|
+| **Quick** | triage, active recall, the check in `ask`, screen moments the code can't decide (the old "watcher" role) | Haiku 5.5 |
+| **Orchestrator** | talking with the owner: chat, the Brief Bar, routing work | Opus 5.5 |
+| **Deep** | consider, heartbeat follow-ups, dream, learning procedures | Opus 5.5 |
+| **Implementers** | doing tasks (unchanged; ADR 0020's pool) | the owner's pool |
+| **Search** | embeddings and the reranker | a multilingual cloud embedding and reranker |
+| **Listening** | voice-note and audio transcription | a cloud transcription model |
+
+- Background categories (Quick, Deep, Search, Listening) use API keys, never a subscription harness (ADR 0020).
+- Every trace and receipt names the model used, so the owner can compare and switch per category.
 
 **Changes from earlier plans:**
-- **The cheap model reads every item.** This proposes an amendment to ADR 0020: the watcher already decides screen moments with code first, but every *connector* item gets cheap-model triage. At Haiku 5.5 prices, 300 items a day cost cents. In exchange we avoid silent filter misses: the newsletter with the HiWi job, or the recording sent by the wrong person.
+- **The Quick model reads every email, message and Notion change.** The owner decided this on 2026-12-10 (ADR 0024 amends ADR 0020). Screen moments stay code-first. We avoid silent filter misses: the newsletter with the HiWi job, or the recording sent by the wrong person. A weekly Deep run re-checks a sample of the items Quick passed over.
 - **No digest cadence and no fast-path rules to tune.** Triage plus heartbeat covers both.
 - **Dream gates, copied from OpenClaw because they are cheap and proven:**
   - never promote text that came from outside mail or web into `me`/`rules`;
@@ -262,10 +278,12 @@ Everything else is coaching and must earn its place in traces. That includes rec
 
 | Step | Build | Proves |
 |---|---|---|
-| **1** | Gmail + Calendar sync including sent mail · record + search · notebook (`me`, `rules`, `now`, `index`, journal), seeded from the record and one onboarding talk · chat with active recall · `ask` that checks first · Forget + test #9 | "What did Weber say about the deadline?"; never asks twice |
-| **2** | Loops from sent and incoming mail · triage on every item · heartbeat · watches · site checks (webmail) | Mistral; "keep checking my webmail" |
-| **3** | Dream: Now page, people/projects pages, lessons · date-clash check · WhatsApp Web + voice-note transcription | Final vs Metz; recording from someone else |
+| **1** | Gmail + Calendar + Notion sync, including sent mail · record + search · notebook (`me`, `rules`, `now`, `index`, journal), seeded from the record and one onboarding talk · chat with active recall · `ask` that checks first · Forget + test #9 | "What did Weber say about the deadline?"; never asks twice |
+| **2** | WhatsApp Web + voice-note transcription · loops from sent and incoming mail, messages and Notion · triage on every item · heartbeat · watches · site checks (webmail) | Mistral; "keep checking my webmail"; recording from someone else |
+| **3** | Dream: Now page, people/projects pages, lessons · fixed points and date-clash check | Final vs Metz; better every week |
 | **4** | Screen moments in the record · procedures from screen and job traces · take-over offers | "This is how you do it, I can take over" |
+
+**All four steps get built, and the whole draft runs at the end, loops included.** The order only decides what is tested first. Each step is used and checked before the next one starts.
 
 **How we check each step:**
 - Every run writes a trace: what was loaded, what was recalled, what it decided and why.
@@ -276,19 +294,19 @@ Everything else is coaching and must earn its place in traces. That includes rec
 
 | Item | Estimate |
 |---|---|
-| Triage, 300 items a day on a Haiku-class model | ≈ $0.05–0.10 a day |
+| Triage of every email, message and Notion change (the owner gets few emails) | well under $0.10 a day on Haiku 5.5 |
 | Consider, about 10 runs a day | ≈ $1–2 a day on Opus 5.5, about half that on Sonnet 5.5 |
 | Heartbeat follow-ups and dream | ≈ $0.5–1 a day |
 | **Total** | roughly **$1.5–3 a day**, shown on the Models page; no cap (owner decision) |
 
-## 13. Picks for the owner
+## 13. The owner's picks (2026-12-10)
 
-1. **Notebook as Markdown pages with source tags** instead of v4's database knowledge tables. Recommended: yes.
-2. **A cheap model triages every connector item.** This amends ADR 0020 for connector items; screen stays code-first. Recommended: yes.
-3. **Which strong model** for consider and dream: Opus 5.5 for quality, or Sonnet 5.5 at half the cost. Recommended: start with Opus 5.5 and compare in traces.
-4. **WhatsApp in step 3** (needed for the recording moment), or move it earlier.
+1. **Notebook as Markdown pages with source tags:** yes.
+2. **The Quick model reads every email, message and Notion change:** yes. Screen stays code-first.
+3. **Models are settings per category** (§5.1). The default for Deep and Orchestrator is Opus 5.5; for Quick it is Haiku 5.5.
+4. **WhatsApp moves to step 2.** All four steps are built, each tested before the next, until the whole draft runs.
 
-After the picks: ADR 0013 is rewritten from this draft, ADR 0020 is amended, and PLAN.md v4 becomes history.
+Recorded in ADR 0023 (supersedes 0013) and ADR 0024 (amends 0020). PLAN.md v4 is now history.
 
 ## Sources
 
