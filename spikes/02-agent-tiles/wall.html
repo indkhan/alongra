@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Agent wall (spike)</title>
+<style>
+  :root { --tile-w: 320px; }
+  html, body { margin: 0; overflow: hidden; background: #1d1f23; color: #ddd; font: 12px system-ui, sans-serif; }
+  #wall { display: flex; gap: 8px; padding: 8px; align-items: flex-start; }
+  .tile { width: var(--tile-w); background: #2a2d33; border-radius: 6px; overflow: hidden; outline: 2px solid transparent; }
+  .tile.owner { outline-color: #e8a33d; }
+  .head { display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 6px; }
+  .head .title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #aaa; }
+  .head button { font: 11px system-ui; background: none; border: 0; color: #9bd; cursor: pointer; padding: 0 2px; }
+  .screen { position: relative; }
+  canvas { display: block; width: 100%; background: #fff; cursor: default; }
+  .banner { display: none; flex: 1; height: 22px; margin: 0 -6px; padding: 0 6px; background: #e8a33d; color: #222; font-weight: 600; align-items: center; gap: 6px; }
+  .tile.owner .banner { display: flex; }
+  .tile.owner .head .title, .tile.owner .head .pop { display: none; }
+  .banner span { flex: 1; }
+  .banner button { font: 600 11px system-ui; border: 0; border-radius: 4px; padding: 2px 8px; background: #222; color: #fff; cursor: pointer; }
+  .popped { display: none; position: absolute; inset: 0; background: rgba(30,32,36,.85); color: #ddd; align-items: center; justify-content: center; }
+  .tile.out .popped { display: flex; }
+  #kb { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; }
+</style>
+</head>
+<body>
+<div id="wall"></div>
+<textarea id="kb" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+<script src="wall.js"></script>
+</body>
+</html>

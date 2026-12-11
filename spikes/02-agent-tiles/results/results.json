@@ -1,0 +1,412 @@
+{
+  "env": {
+    "chrome": "Chrome/158.0.8127.108",
+    "electron": "45.7.0",
+    "cores": 12,
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+    "scaleFactor": 1.25,
+    "display": "1536x864 DIP",
+    "chromeReadyMs": 603,
+    "ram": "16 GB"
+  },
+  "t1": {},
+  "t2": {
+    "checks": [
+      {
+        "name": "clicks land on target, tile 320 CSS px wide (0.25x, scale 1.25)",
+        "pass": true,
+        "got": {
+          "hits": "7/7",
+          "maxErrPagePx": 2.2
+        },
+        "want": "all hit"
+      },
+      {
+        "name": "clicks land on target, tile 800 CSS px wide (0.63x, scale 1.25)",
+        "pass": true,
+        "got": {
+          "hits": "7/7",
+          "maxErrPagePx": 1.6
+        },
+        "want": "all hit"
+      },
+      {
+        "name": "checkbox toggled by two tile clicks (both sizes) -> unchecked",
+        "pass": true,
+        "got": false,
+        "want": false
+      },
+      {
+        "name": "long string with umlauts typed (102 chars)",
+        "pass": true,
+        "got": "Grüße aus Köln, Straße 12 – ÄÖÜ äöüß! @#€ {[]} 1234567890 The quick brown fox jumps over the lazy dog.",
+        "want": "Grüße aus Köln, Straße 12 – ÄÖÜ äöüß! @#€ {[]} 1234567890 The quick brown fox jumps over the lazy dog."
+      },
+      {
+        "name": "Backspace x4",
+        "pass": true,
+        "got": " the lazy ",
+        "want": " the lazy "
+      },
+      {
+        "name": "ArrowLeft x5 then type X",
+        "pass": true,
+        "got": "r the Xlazy ",
+        "want": "r the Xlazy "
+      },
+      {
+        "name": "Tab moves focus to next field",
+        "pass": true,
+        "got": "f2",
+        "want": "f2"
+      },
+      {
+        "name": "Ctrl+A then typing replaces the field",
+        "pass": true,
+        "got": "ersetzt",
+        "want": "ersetzt"
+      },
+      {
+        "name": "Ctrl+A, Ctrl+C in tile puts selection on the owner clipboard",
+        "pass": true,
+        "got": "ersetzt",
+        "want": "ersetzt"
+      },
+      {
+        "name": "Ctrl+V in tile pastes the owner clipboard",
+        "pass": true,
+        "got": "ersetzt",
+        "want": "ersetzt"
+      },
+      {
+        "name": "multi-line paste with umlauts into textarea",
+        "pass": true,
+        "got": "Zeile 1 äöüß\nZeile 2 ÄÖÜ €",
+        "want": "Zeile 1 äöüß\nZeile 2 ÄÖÜ €"
+      },
+      {
+        "name": "Enter in textarea makes a new line",
+        "pass": true,
+        "got": "\" €\\nZeile 3\"",
+        "want": "\" €\\nZeile 3\""
+      },
+      {
+        "name": "Enter in text field submits the form",
+        "pass": true,
+        "got": 1,
+        "want": ">=1"
+      },
+      {
+        "name": "page sees real keydown events with key codes (Backspace 8, Tab 9, Enter 13, ArrowLeft 37)",
+        "pass": true,
+        "got": [
+          "Backspace:8",
+          "ArrowLeft:37",
+          "Tab:9",
+          "Enter:13"
+        ],
+        "want": "all four"
+      },
+      {
+        "name": "mouse wheel in tile scrolls the page down and back up",
+        "pass": true,
+        "got": {
+          "y0": 0,
+          "y1": 360,
+          "y2": 0
+        },
+        "want": "y1 > y0, y2 < y1"
+      }
+    ],
+    "clicks": [
+      {
+        "tileW": 320,
+        "id": "t_tl",
+        "size": "12x12",
+        "hit": true,
+        "errPx": 1.4
+      },
+      {
+        "tileW": 320,
+        "id": "t_tr",
+        "size": "12x12",
+        "hit": true,
+        "errPx": 2.2
+      },
+      {
+        "tileW": 320,
+        "id": "t_bl",
+        "size": "12x12",
+        "hit": true,
+        "errPx": 1
+      },
+      {
+        "tileW": 320,
+        "id": "t_br",
+        "size": "12x12",
+        "hit": true,
+        "errPx": 2
+      },
+      {
+        "tileW": 320,
+        "id": "t_mid",
+        "size": "10x10",
+        "hit": true,
+        "errPx": 0
+      },
+      {
+        "tileW": 320,
+        "id": "agree",
+        "size": "13x13",
+        "hit": true,
+        "errPx": 1
+      },
+      {
+        "tileW": 320,
+        "id": "f2",
+        "size": "266x33",
+        "hit": true,
+        "errPx": 1.6
+      },
+      {
+        "tileW": 800,
+        "id": "t_tl",
+        "size": "12x12",
+        "hit": true,
+        "errPx": 1.4
+      },
+      {
+        "tileW": 800,
+        "id": "t_tr",
+        "size": "12x12",
+        "hit": true,
+        "errPx": 1
+      },
+      {
+        "tileW": 800,
+        "id": "t_bl",
+        "size": "12x12",
+        "hit": true,
+        "errPx": 1
+      },
+      {
+        "tileW": 800,
+        "id": "t_br",
+        "size": "12x12",
+        "hit": true,
+        "errPx": 0
+      },
+      {
+        "tileW": 800,
+        "id": "t_mid",
+        "size": "10x10",
+        "hit": true,
+        "errPx": 1
+      },
+      {
+        "tileW": 800,
+        "id": "agree",
+        "size": "13x13",
+        "hit": true,
+        "errPx": 0.4
+      },
+      {
+        "tileW": 800,
+        "id": "f2",
+        "size": "266x33",
+        "hit": true,
+        "errPx": 1.6
+      }
+    ],
+    "typeMs": 3657,
+    "headlessCopyReachesSystemClipboard": false,
+    "headlessOwnPasteGives": "ersetzt",
+    "pageSawKeys": [
+      "Backspace:8",
+      "ArrowLeft:37",
+      "Tab:9",
+      "Enter:13"
+    ],
+    "latency": {
+      "n": 163,
+      "keyToFrameMedianMs": 8,
+      "keyToFrameP95Ms": 16,
+      "cdpMedianMs": 3,
+      "cdpP95Ms": 4
+    }
+  },
+  "t3": {
+    "checks": [
+      {
+        "name": "agent stops on owner click (no agent text during 2 s pause)",
+        "pass": true,
+        "got": {
+          "typedAtClick": 33,
+          "lenAfterOwner": 33,
+          "lenAfter2s": 33
+        },
+        "want": "stable"
+      },
+      {
+        "name": "\"Agent paused / Hand back\" banner shown",
+        "pass": true,
+        "got": true,
+        "want": true
+      },
+      {
+        "name": "owner text went to the owner field, not the agent field",
+        "pass": true,
+        "got": "OWNER",
+        "want": "OWNER"
+      },
+      {
+        "name": "Hand back resumes the agent; it re-focuses its field and finishes the text intact",
+        "pass": true,
+        "got": "159/159",
+        "want": 159
+      },
+      {
+        "name": "banner gone after Hand back",
+        "pass": true,
+        "got": null,
+        "want": false
+      },
+      {
+        "name": "agent noticed the pause within one step",
+        "pass": true,
+        "got": {
+          "noticedAfterMs": 44,
+          "typedWhilePaused": 0
+        },
+        "want": "<=100 ms, <=1 char"
+      },
+      {
+        "name": "hovering over a tile does not pause the agent",
+        "pass": true,
+        "got": false,
+        "want": false
+      }
+    ],
+    "agent": {
+      "pauses": 1,
+      "pausedMs": 2495,
+      "typedWhilePaused": 0,
+      "noticedAfterMs": 44
+    },
+    "resumeToFinishMs": 5902
+  },
+  "t4": [
+    {
+      "tileCssW": 320,
+      "frame": "400x223",
+      "qrPxInFrame": 84,
+      "pxPerModuleFrame": 1.37,
+      "frameDecodes": false,
+      "screen": "400x224",
+      "pxPerModuleScreen": 1.37,
+      "screenDecodes": false,
+      "jpegKB": 5
+    },
+    {
+      "tileCssW": 480,
+      "frame": "600x335",
+      "qrPxInFrame": 126,
+      "pxPerModuleFrame": 2.06,
+      "frameDecodes": false,
+      "screen": "600x335",
+      "pxPerModuleScreen": 2.06,
+      "screenDecodes": false,
+      "jpegKB": 9
+    },
+    {
+      "tileCssW": 640,
+      "frame": "800x446",
+      "qrPxInFrame": 167,
+      "pxPerModuleFrame": 2.74,
+      "frameDecodes": true,
+      "screen": "800x447",
+      "pxPerModuleScreen": 2.74,
+      "screenDecodes": false,
+      "jpegKB": 17
+    },
+    {
+      "tileCssW": 800,
+      "frame": "1000x558",
+      "qrPxInFrame": 209,
+      "pxPerModuleFrame": 3.43,
+      "frameDecodes": true,
+      "screen": "1000x558",
+      "pxPerModuleScreen": 3.43,
+      "screenDecodes": true,
+      "jpegKB": 24
+    },
+    {
+      "tileCssW": 1000,
+      "frame": "1250x697",
+      "qrPxInFrame": 261,
+      "pxPerModuleFrame": 4.29,
+      "frameDecodes": true,
+      "screen": "1250x698",
+      "pxPerModuleScreen": 4.29,
+      "screenDecodes": true,
+      "jpegKB": 34
+    }
+  ],
+  "t5": {
+    "before": {
+      "cookie": "jsSession=yes; persistent=yes; session=yes",
+      "localStorage": "yes",
+      "sessionStorage": "yes",
+      "draft": "half typed",
+      "scrollY": 600,
+      "url": "/persist"
+    },
+    "popOut": {
+      "closeHeadlessMs": 175,
+      "toHeadedTabsMs": 569
+    },
+    "headed": {
+      "cookie": "persistent=yes",
+      "localStorage": "yes",
+      "sessionStorage": null,
+      "draft": "",
+      "scrollY": 0,
+      "url": "/persist"
+    },
+    "headedUAHeadless": false,
+    "headedScreencastWorks": true,
+    "headedFrame": "886.4000244140625x506.3999938964844",
+    "popIn": {
+      "toHeadlessTilesMs": 1009,
+      "carriedCookies": 2
+    },
+    "backCarry": {
+      "cookie": "jsSession=yes; persistent=yes",
+      "localStorage": "yes",
+      "sessionStorage": "yes",
+      "draft": "half typed",
+      "scrollY": 600,
+      "url": "/persist"
+    },
+    "backPlain": {
+      "cookie": "persistent=yes",
+      "localStorage": "yes",
+      "sessionStorage": null,
+      "draft": "",
+      "scrollY": 0,
+      "url": "/persist"
+    },
+    "popInPlainMs": 695,
+    "tileLiveAfter": true
+  },
+  "t4zoom": {
+    "size": "528x528",
+    "decodes": true,
+    "pxPerModule": 8.66
+  },
+  "qrInfo": {
+    "modules": 57,
+    "payloadChars": 262,
+    "cssPx": 264
+  }
+}

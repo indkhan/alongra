@@ -1,0 +1,91 @@
+{
+  "env": {
+    "cores": 12,
+    "chrome": "Chrome/159.0.8154.58"
+  },
+  "launch": [
+    {
+      "profile": 0,
+      "readyMs": 490,
+      "toFormMs": 1457
+    },
+    {
+      "profile": 1,
+      "readyMs": 444,
+      "toFormMs": 1593
+    },
+    {
+      "profile": 2,
+      "readyMs": 373,
+      "toFormMs": 1529
+    }
+  ],
+  "steps": [],
+  "ramIdleMB": [
+    {
+      "mb": 581,
+      "procs": 11
+    },
+    {
+      "mb": 575,
+      "procs": 11
+    },
+    {
+      "mb": 560,
+      "procs": 11
+    }
+  ],
+  "concurrent": {
+    "sec": 8.011,
+    "chromeCorePct": 50.7,
+    "fps": [
+      10.9,
+      11,
+      11
+    ],
+    "kBps": [
+      36,
+      36,
+      36
+    ],
+    "typedPerSec": [
+      10.7,
+      10.7,
+      10.7
+    ]
+  },
+  "ramWorkingMB": [
+    {
+      "mb": 593,
+      "procs": 11
+    },
+    {
+      "mb": 588,
+      "procs": 11
+    },
+    {
+      "mb": 581,
+      "procs": 11
+    }
+  ],
+  "takeover": {
+    "pausedAgentTypedWhilePaused": 0,
+    "othersKeptTyping": [
+      21,
+      21
+    ],
+    "ownerTextInPausedTab": true,
+    "len0": 110,
+    "len2": 110,
+    "resumedTyped": 11
+  },
+  "isolation": {
+    "agent0Cookie": "who=agent0",
+    "agent1Cookie": "",
+    "agent2Cookie": ""
+  },
+  "ramDelta": {
+    "ownerNodeRssMB": 2
+  },
+  "closeAllMs": 1816
+}

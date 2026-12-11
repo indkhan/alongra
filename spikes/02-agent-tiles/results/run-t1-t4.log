@@ -1,0 +1,70 @@
+
+env {"chrome":"Chrome/158.0.8127.108","electron":"45.7.0","cores":12,"cpu":"12th Gen Intel(R) Core(TM) i5-12450HX","scaleFactor":1.25,"display":"1536x864 DIP","chromeReadyMs":417,"ram":"16 GB"}
+T1 {"label":"busy pages, 0 tiles visible","sec":10,"chromeCorePct":85.1,"electronCorePct":0.2,"totalCorePct":85.2,"machinePct":7.1,"casting":[false,false,false],"fps":[0,0,0],"drawnFps":[0,0,0],"kBps":[0,0,0],"frameSize":["1262x704@400x224","1262x704@400x224","1262x704@400x224"]}
+renderer: ResizeObserver loop completed with undelivered notifications.
+renderer: ResizeObserver loop completed with undelivered notifications.
+T1 {"label":"busy pages, 3 tiles visible","sec":10,"chromeCorePct":215.8,"electronCorePct":160,"totalCorePct":375.8,"machinePct":31.32,"casting":[true,true,true],"fps":[94.9,95.3,95.1],"drawnFps":[94.8,95.3,95],"kBps":[297,1723,226],"frameSize":["1262x704@400x224","1262x704@400x224","1262x704@400x224"]}
+T1 {"label":"busy pages, 1 tile visible","sec":10,"chromeCorePct":158.6,"electronCorePct":73.6,"totalCorePct":232.2,"machinePct":19.35,"casting":[true,false,false],"fps":[92.1,0,0],"drawnFps":[92,0,0],"kBps":[288,0,0],"frameSize":["1262x704@400x224","1262x704@400x224","1262x704@400x224"]}
+renderer: ResizeObserver loop completed with undelivered notifications.
+renderer: ResizeObserver loop completed with undelivered notifications.
+T1 {"label":"busy pages, window minimized","sec":10,"chromeCorePct":111.4,"electronCorePct":0.8,"totalCorePct":112.2,"machinePct":9.35,"casting":[false,false,false],"fps":[0,0,0],"drawnFps":[0,0,0],"kBps":[0,0,0],"frameSize":["1262x704@400x224","1262x704@400x224","1262x704@400x224"]}
+T1 {"label":"busy pages, 3 visible, full-res frames (1280x800)","sec":10,"chromeCorePct":385.9,"electronCorePct":234.8,"totalCorePct":620.7,"machinePct":51.73,"casting":[true,true,true],"fps":[44.2,42.1,45.1],"drawnFps":[44.3,42,45.1],"kBps":[771,5817,598],"frameSize":["1262x704@1280x800","1262x704@1280x800","1262x704@1280x800"]}
+T1 {"label":"busy pages, 3 visible, capped at 10 fps (delayed ack)","sec":10,"chromeCorePct":199.5,"electronCorePct":69.6,"totalCorePct":269.1,"machinePct":22.43,"casting":[true,true,true],"fps":[27.9,27.9,37.2],"drawnFps":[27.9,27.9,37.2],"kBps":[87,504,88],"frameSize":["1262x704@400x224","1262x704@400x224","1262x704@400x224"]}
+T1 {"label":"busy pages, 3 visible, everyNthFrame 6","sec":10,"chromeCorePct":183.5,"electronCorePct":43.1,"totalCorePct":226.6,"machinePct":18.88,"casting":[true,true,true],"fps":[16,16,16.1],"drawnFps":[16,16,16.1],"kBps":[50,289,38],"frameSize":["1262x704@400x224","1262x704@400x224","1262x704@400x224"]}
+T1 {"label":"static pages, 3 tiles visible","sec":10,"chromeCorePct":0.5,"electronCorePct":0.3,"totalCorePct":0.8,"machinePct":0.06,"casting":[true,true,true],"fps":[0,0,0],"drawnFps":[0,0,0],"kBps":[0,0,0],"frameSize":["1262x704@400x224","1262x704@400x224","1262x704@400x224"]}
+T1 {"label":"agent working (typing/scrolling), 3 visible","sec":10,"chromeCorePct":27.8,"electronCorePct":19,"totalCorePct":46.8,"machinePct":3.9,"casting":[true,true,true],"fps":[10.8,10.7,10.7],"drawnFps":[10.8,10.8,10.8],"kBps":[38,210,30],"frameSize":["1262x704@400x224","1262x704@400x224","1262x704@400x224"]}
+T1 {"label":"agent working (typing/scrolling), 0 visible","sec":10,"chromeCorePct":20.9,"electronCorePct":1.4,"totalCorePct":22.4,"machinePct":1.87,"casting":[false,false,false],"fps":[0,0,0],"drawnFps":[0,0,0],"kBps":[0,0,0],"frameSize":["1262x704@400x224","1262x704@400x224","1262x704@400x224"]}
+renderer: ResizeObserver loop completed with undelivered notifications.
+renderer: ResizeObserver loop completed with undelivered notifications.
+renderer: ResizeObserver loop completed with undelivered notifications.
+clicks [{"tileW":320,"id":"t_tl","size":"12x12","hit":true,"errPx":1.4},{"tileW":320,"id":"t_tr","size":"12x12","hit":true,"errPx":2.2},{"tileW":320,"id":"t_bl","size":"12x12","hit":true,"errPx":1},{"tileW":320,"id":"t_br","size":"12x12","hit":true,"errPx":2},{"tileW":320,"id":"t_mid","size":"10x10","hit":true,"errPx":0},{"tileW":320,"id":"agree","size":"13x13","hit":true,"errPx":1},{"tileW":320,"id":"f2","size":"266x33","hit":true,"errPx":1.6},{"tileW":800,"id":"t_tl","size":"12x12","hit":true,"errPx":1.4},{"tileW":800,"id":"t_tr","size":"12x12","hit":true,"errPx":1},{"tileW":800,"id":"t_bl","size":"12x12","hit":true,"errPx":1},{"tileW":800,"id":"t_br","size":"12x12","hit":true,"errPx":0},{"tileW":800,"id":"t_mid","size":"10x10","hit":true,"errPx":1},{"tileW":800,"id":"agree","size":"13x13","hit":true,"errPx":0.4},{"tileW":800,"id":"f2","size":"266x33","hit":true,"errPx":1.6}]
+PASS clicks land on target, tile 320 CSS px wide (0.25x, scale 1.25) {"hits":"7/7","maxErrPagePx":2.2}
+PASS clicks land on target, tile 800 CSS px wide (0.63x, scale 1.25) {"hits":"7/7","maxErrPagePx":1.6}
+PASS checkbox toggled by two tile clicks (both sizes) -> unchecked false
+renderer: ResizeObserver loop completed with undelivered notifications.
+PASS long string with umlauts typed (102 chars) "Grüße aus Köln, Straße 12 – ÄÖÜ äöüß! @#€ {[]} 1234567890 The quick brown fox jumps over the lazy dog."
+PASS Backspace x4 " the lazy "
+PASS ArrowLeft x5 then type X "r the Xlazy "
+PASS Tab moves focus to next field "f2"
+PASS Ctrl+A then typing replaces the field "ersetzt"
+PASS Ctrl+A, Ctrl+C in tile puts selection on the owner clipboard "ersetzt"
+PASS Ctrl+V in tile pastes the owner clipboard "ersetzt"
+PASS multi-line paste with umlauts into textarea "Zeile 1 äöüß\nZeile 2 ÄÖÜ €"
+PASS Enter in textarea makes a new line "\" €\\nZeile 3\""
+headless clipboard probe false ersetzt
+PASS Enter in text field submits the form 1
+PASS page sees real keydown events with key codes (Backspace 8, Tab 9, Enter 13, ArrowLeft 37) ["Backspace:8","ArrowLeft:37","Tab:9","Enter:13"]
+latency {"n":163,"keyToFrameMedianMs":13,"keyToFrameP95Ms":54,"cdpMedianMs":5,"cdpP95Ms":24}
+renderer: ResizeObserver loop completed with undelivered notifications.
+PASS mouse wheel in tile scrolls the page down and back up {"y0":420,"y1":780,"y2":420}
+renderer: ResizeObserver loop completed with undelivered notifications.
+renderer: ResizeObserver loop completed with undelivered notifications.
+PASS agent stops on owner click (no agent text during 2 s pause) {"typedAtClick":32,"lenAfterOwner":33,"lenAfter2s":33}
+PASS "Agent paused / Hand back" banner shown true
+PASS owner text went to the owner field, not the agent field "OWNER"
+PASS Hand back resumes the agent; it re-focuses its field and finishes the text intact "159/159"
+PASS banner gone after Hand back null
+PASS agent noticed the pause within one step {"noticedAfterMs":38,"typedWhilePaused":0}
+PASS hovering over a tile does not pause the agent false
+renderer: ResizeObserver loop completed with undelivered notifications.
+renderer: ResizeObserver loop completed with undelivered notifications.
+renderer: ResizeObserver loop completed with undelivered notifications.
+T4 {"tileCssW":320,"frame":"400x223","qrPxInFrame":84,"pxPerModuleFrame":1.37,"frameDecodes":false,"screen":"400x224","pxPerModuleScreen":1.37,"screenDecodes":false,"jpegKB":5}
+renderer: ResizeObserver loop completed with undelivered notifications.
+T4 {"tileCssW":480,"frame":"600x335","qrPxInFrame":126,"pxPerModuleFrame":2.06,"frameDecodes":false,"screen":"600x335","pxPerModuleScreen":2.06,"screenDecodes":false,"jpegKB":9}
+renderer: ResizeObserver loop completed with undelivered notifications.
+T4 {"tileCssW":640,"frame":"800x446","qrPxInFrame":167,"pxPerModuleFrame":2.74,"frameDecodes":true,"screen":"800x447","pxPerModuleScreen":2.74,"screenDecodes":false,"jpegKB":17}
+renderer: ResizeObserver loop completed with undelivered notifications.
+T4 {"tileCssW":800,"frame":"1000x558","qrPxInFrame":209,"pxPerModuleFrame":3.43,"frameDecodes":true,"screen":"1000x558","pxPerModuleScreen":3.43,"screenDecodes":true,"jpegKB":24}
+renderer: ResizeObserver loop completed with undelivered notifications.
+T4 {"tileCssW":1000,"frame":"1250x697","qrPxInFrame":261,"pxPerModuleFrame":4.29,"frameDecodes":true,"screen":"1250x698","pxPerModuleScreen":4.29,"screenDecodes":true,"jpegKB":34}
+T4 zoom {"size":"528x528","decodes":true,"pxPerModule":8.66} {"modules":57,"payloadChars":262,"cssPx":264}
+renderer: ResizeObserver loop completed with undelivered notifications.
+renderer: ResizeObserver loop completed with undelivered notifications.
+T5 before {"cookie":"jsSession=yes; persistent=yes; session=yes","localStorage":"yes","sessionStorage":"yes","draft":"half typed","scrollY":600,"url":"/persist"}
+T5 headed {"cookie":"persistent=yes","localStorage":"yes","sessionStorage":null,"draft":"","scrollY":0,"url":"/persist"} screencast true
+TEST CRASH TypeError: Object has been destroyed
+    at popIn (C:\codebases\alongra\spikes\02-agent-tiles\main.js:188:51)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Object.run (C:\codebases\alongra\spikes\02-agent-tiles\tests.js:345:18)
+    at async C:\codebases\alongra\spikes\02-agent-tiles\main.js:262:11
