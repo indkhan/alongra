@@ -148,6 +148,12 @@ Two states per option: **Ask** ("Find interview transcript" found two candidate 
 - Problems state what happened · what I tried · what I need, with one-click fixes.
 - Anything needing my hands (login, 2FA, captcha, payment) uses **hand me the wheel**: the agent's real window comes to me framed at the exact spot; I act, then hand it back. Credentials never pass through alongra; sessions stay in the agent's Chrome profile.
 - **Update (2026-12-10, ADR 0026):** the wheel is the agent's tile opened large, with input on, or a popped-out window for passkeys and OS dialogs. Saved passwords are typed by code (`login(site)`, ANSWERS D1).
+- **Tile rules (spikes 1-2, 2026-12-11):**
+  - Tiles stream at most about 10 fps (400x224 JPEG) and only while visible; hidden or minimized tiles stop casting. The opened-large take-over view may go higher.
+  - Take-over starts on the first click, key or wheel in the tile (not hover). The agent pauses within about 50 ms and an "Agent paused / Hand back" banner shows.
+  - A QR code needs a large tile: at least 640 px wide (or a one-shot full-resolution snapshot of the QR). Small wall tiles are for watching only.
+  - Open in window is a close and relaunch of the browser (about 1 s), not a move: persistent logins stay, but session-only state (session cookies, sessionStorage, half-typed text, scroll) survives only if alongra carries it over.
+  - Headless Chrome has no clipboard, so alongra bridges copy and paste between the owner's clipboard and the tile.
 
 ## 6. Proactive moments & missed offers
 
@@ -465,7 +471,7 @@ Source files: [design/11-onboarding/project/](design/11-onboarding/project/)
 - **First wow:** alongra reads Sent mail (for how you write), open threads, the next 14 days of Calendar, and promises in both directions. Then it shows one real draft at its source, plus "you owe Lena the case report by Fri · 4 people · 3 projects".
 - **Just in time:**
   - Notion: a page picker on the first Notion job.
-  - WhatsApp: a QR code via hand me the wheel.
+  - WhatsApp: a QR code via hand me the wheel, in a large tile (at least 640 px wide).
   - alongra-box (WSL): one Needs you card on the first terminal job; other jobs keep running.
   - Coding agents: detected automatically.
   - Backups: offered once on day 3.
@@ -583,7 +589,7 @@ The canvas shows the wizard. The earlier pill-based boards are in git history.
 3. **Apps:** each one is optional.
    - Google: alongra creates the personal-mode login in its own browser, and you only sign in.
    - Notion: all of it is read. alongra asks before changing anything.
-   - WhatsApp: the QR code is shown inline. It links `wacli` as a read-only device (ADR 0027); alongra never sends and never marks a chat read.
+   - WhatsApp: the QR code is shown inline, large enough to scan. It links `wacli` as a read-only device (ADR 0027); alongra never sends and never marks a chat read.
    - Meetings: alongra finds your notetaker (e.g. Wispr Flow) and connects it; otherwise it offers its own capture with cloud or local transcription (ADR 0028).
 4. **Your laptop:** set up in the background.
    - Terminal access. (Changed 2026-12-10, ADR 0026: no virtual-desktop helper and no WSL. Agents use headless Chrome and their own Windows sessions, so no restart is needed.)

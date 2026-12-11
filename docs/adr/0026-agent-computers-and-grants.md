@@ -20,12 +20,12 @@ Tested on this laptop on 2026-12-10:
 | Grant | What the agent gets | Watch / take over |
 |---|---|---|
 | `none` | connectors via the alongra MCP server | — |
-| `browser:<profile>` | its own headless Chrome profile over CDP; `login(site)` types saved passwords by code, bound to the site's origin | live screencast tile; click into it, or **Open in window ↗** |
-| `terminal` | PowerShell in an agent Windows session, or on the host (`host-terminal`, ADR 0021) | PTY tile (xterm.js) |
-| `computer` | **its own Windows session (MXC)**, with an alongra helper inside for screenshots, input and launching apps; agents drive apps by screenshots plus keys and clicks | helper-fed tile with input |
+| `browser:<profile>` | its own headless Chrome profile over CDP; `login(site)` types saved passwords by code, bound to the site's origin | live screencast tile (at most ~10 fps, only while visible; opened large or a one-shot snapshot for QR codes); click into it, or **Open in window ↗** (a profile relaunch, ~1 s) |
+| `terminal` | PowerShell in an agent Windows session (the safe, tested default; can ship in M3), or on the host (`host-terminal`, ADR 0021) | PTY tile (xterm.js) |
+| `computer` | **its own Windows session (MXC)** for classic Win32/Qt apps, installers and Explorer, with an alongra helper inside for screenshots, input and launching apps; **not** browsers or Electron/DirectX apps (they draw blank). Later than `terminal` | helper-fed tile with input |
 | `host-screen` | the owner's screen, mouse and keyboard, with the `user-desktop` lock; only for apps that don't run in an agent session | "Borrowing your screen" + Stop |
 
-- **Windows only in v1 (owner, 2026-12-10).** There is no WSL and no Linux computer. Tools agents need (Python, Node, ffmpeg, git) are installed natively with winget when needed. A Linux environment is added later only if a real task needs it.
+- **Windows only in v1 (owner, 2026-12-10).** There is no WSL and no Linux computer. The agent account has git and PowerShell 5.1 only; Python, Node and ffmpeg must be installed machine-wide (winget, may need admin) or copied into a granted folder. A Linux environment is added later only if a real task needs it.
 - **Several computers and browsers can run at once.** Each agent can have its own.
 - **The orchestrator grants freely.** When the owner says "get this done", it uses whatever it needs without asking. Only `host-screen` needs the owner in the moment (the lock).
 - **A sub-agent gets at most its parent's grants,** checked in code when the lease is made. Crew members keep standing grants in their definition (`grants:` replaces `environments:` and `workspace:`).
@@ -33,7 +33,8 @@ Tested on this laptop on 2026-12-10:
 - **No memory budget.** The orchestrator sees free RAM and decides how many environments to run. Idle profiles close after a while; their logins stay on disk.
 - **Code guards** what MXC doesn't isolate:
   - working folders are granted explicitly (world-writable folders like `C:\codebases` are reachable);
-  - alongra's local API needs a token, because localhost is shared.
+  - alongra's local API needs a token, because localhost is shared (agent to owner loopback was refused in tests; keep the token anyway);
+  - alongra reaps orphan agent sessions and accounts at start and after a crash, deletes the per-session workspace only after copying files out, and hides the exec-host console window.
 - **The gate is unchanged** (ADR 0004/0005). The host terminal runs as the owner, and every command is logged.
 
 ## Consequences
@@ -43,5 +44,9 @@ Tested on this laptop on 2026-12-10:
 - Risks:
   - MXC is a preview SDK (Node ≥ 24, pinned version, re-probe after Windows updates) and not a security boundary;
   - sites may flag headless Chrome (override the UA);
-  - Store apps and headed Chrome don't draw in the agent session.
-- Spikes before M3: the headless profile end to end (logins, sleep and wake); tile take-over in Electron; real target apps in an MXC session.
+  - Store apps don't launch in the agent session, and Chromium, Electron and DirectX apps (tested Chrome, Edge, VS Code, Notion, T3 Code, Wispr Flow, Zed) draw blank whatever flag is used. They need `host-screen` or a connector. Browsers never go through `computer`.
+- Spikes 1-3 are done (2026-12-11, `spikes/`):
+  - Take-over in Electron works: clicks, keys, wheel, pause within ~50 ms, hand back. Three profiles at once are about 1.7 GB and ~4% CPU when working. Tiles stream at most ~10 fps (a busy page otherwise casts ~95 fps and ~30% of the machine for 3 tiles), only while visible; hidden tiles stop casting.
+  - Open in window is a close and relaunch of the profile (~1 s). Persistent cookies, localStorage and tab URLs survive; session cookies, sessionStorage, drafts and scroll are lost unless alongra carries them over via CDP.
+  - MXC: session plus helper ready in 1.6 s, ~100 fps screenshots, 11 ms keypress to change. Pin `@microsoft/mxc-sdk` 1.2.0 and re-run the smoke test after each Windows update. Office is untested.
+  - Still open: real sleep/resume and reboot with the browser.

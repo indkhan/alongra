@@ -299,14 +299,15 @@ env.browser(id) → CDP endpoint, used through Playwright MCP                // 
 env.view(id) → { screencast | helper | pty }                                // how I watch it as a tile
 env.release(id)
 ```
-- **Windows only in v1.** No WSL, no virtual desktops. Agent tools (python, node, ffmpeg, git) are installed natively with winget when needed.
-- **browser:** a headless Chrome profile per agent or task, own logins, UA override. `login(site)` types saved passwords by code on the saved origin only. Playwright MCP (accessibility snapshots first, screenshots as fallback; re-check the target before acting). Idle profiles close; logins stay on disk.
-- **computer:** an agent Windows session via the MXC SDK (`@microsoft/mxc-sdk` or `wxc-exec.exe`; Node ≥ 24; pinned). A small helper inside launches apps, streams screenshots and replays input. Agents drive apps by screenshots plus keys and clicks. Work folders are granted explicitly; alongra's local API needs a token (localhost is shared).
+- **Windows only in v1.** No WSL, no virtual desktops. The agent account has git and PowerShell 5.1 only; python, node and ffmpeg must be installed machine-wide (winget, may need admin) or copied into a granted folder.
+- **browser:** one shared persistent alongra browser profile (ADR 0030), one tab per agent, so logins are shared; a separate profile only for a clean slate or other logins. UA recipe required: `--user-agent`, `--disable-blink-features=AutomationControlled` and a per-tab CDP UA override, else `HeadlessChrome` and `webdriver=true` get sites to block. Quit gracefully; alongra snapshots session cookies and re-injects them on start (Chrome flushes cookies only every ~30 s). Budget about 350 MB plus ~180 MB per page. `login(site)` types saved passwords by code on the saved origin only. Playwright MCP (accessibility snapshots first, screenshots as fallback; re-check the target before acting). Idle profiles close; logins stay on disk.
+- **Tiles:** default 10 fps cap, 400x224 JPEG q70, streaming only while visible; a large tile (at least 640 px) or a snapshot for QR codes; a clipboard bridge between my clipboard and the tile (headless Chrome has none). Take-over pauses the agent on first click, key or wheel.
+- **computer:** an agent Windows session via the MXC SDK (`@microsoft/mxc-sdk` 1.2.0 or `wxc-exec.exe`; Node ≥ 24; pinned). A small helper inside launches apps, streams screenshots and replays input. Viable for classic Win32/Qt apps, Explorer, installers and a terminal; **not** browsers or Electron/DirectX apps (they draw blank; use the browser grant, `host-screen` or a connector). Agents drive apps by screenshots plus keys and clicks. Orphan sessions and agent accounts are reaped at start. Work folders are granted explicitly; alongra's local API needs a token (localhost is shared).
 - **terminal / host-terminal** (ADR 0021): PowerShell in an agent session or on the laptop, run through a PTY alongra owns; every command logged. Read-only commands are free; changes follow trust; agent-initiated deletes, installs, system settings and pushes follow the gate. A direct instruction counts as approval; a much bigger-than-expected order shows its scope once.
-- **host-screen:** the `user-desktop` lock, when I'm idle/away or after "Can I borrow your screen?". Only for apps that won't run in an agent session (Store apps). Any input from me stops the agent.
+- **host-screen:** the `user-desktop` lock, when I'm idle/away or after "Can I borrow your screen?". Only for apps that won't run in an agent session (Store apps, Chromium/Electron apps such as Notion or WhatsApp Desktop). Any input from me stops the agent.
 - **Grants:** the orchestrator grants freely; when I say "get this done" it doesn't ask. Sub-agents get at most the parent's grants (checked in code). The orchestrator sees free RAM and decides how many environments to run (no memory budget). Several computers and browsers can run at once.
 - **Locks:** `user-desktop`, `tab:<id>`. Simple FIFO with priority for handoffs over initiative.
-- **Take over:** click into an agent's tile (or "Open in window ↗"); the agent pauses until I hand back.
+- **Take over:** click into an agent's tile (or "Open in window ↗", a ~1 s profile relaunch that loses session-only state unless carried over; agents pause and reconnect); the agent pauses until I hand back.
 
 ## 10. Commit gate, trust, scheduling (ADR 0004, 0005)
 
@@ -345,8 +346,8 @@ Details: [memory-v1-draft.md](design/08-memory/memory-v1-draft.md).
 | Gmail | threads, labels, attachments, sent mail | drafts (free), send / reply / forward (commit) | Google's official Gmail MCP (`gmailmcp.googleapis.com`), OAuth client from "personal mode onboarding" |
 | Calendar | events | create/update/respond (commit unless trusted) | Google's official Calendar MCP (`calendarmcp.googleapis.com`) |
 | Notion | all pages and databases | pages/blocks (one rule for all of Notion: ask / update and tell / don't touch) | Notion hosted MCP (`mcp.notion.com/mcp`, OAuth + PKCE) |
-| WhatsApp | every message, edit, delete, media, history | none: replies open prefilled in my WhatsApp, I press Send; never marks read | `wacli` sidecar, read-only (ADR 0027) |
-| Meetings | transcripts, summaries, speakers, calendar link | none | Wispr Flow MCP + local DB as "done" signal; other notetakers' MCP/API; own capture of real calls as fallback (ADR 0028) |
+| WhatsApp | every message, edit, delete, media, history (older history by paced per-chat backfill) | none: replies open prefilled in my WhatsApp, I press Send; never marks read | `wacli` sidecar, read-only enforced by a command allowlist in code (ADR 0027) |
+| Meetings | transcripts, summaries, speakers, calendar link | none | Wispr Flow MCP + local DB (read-only) as "done" signal (ready = finalized, transcriptReady, summaryReady, refineStatus complete; ~8 s); other notetakers' MCP/API; own capture of real calls as fallback (ADR 0028) |
 | GitHub | notifications, issues, PRs | per trust (commit) | GitHub's official MCP; a standing watch feeds the record (ADR 0029) |
 | Any MCP server | its tools; watches I or alongra set up | per trust, starts at ask | "Add MCP server" in Settings: paste a URL or command, sign in (ADR 0029) |
 | Sites without an API | what the page shows (code captures) | per the gate | site checks in an agent browser profile with `login(site)` (ANSWERS D1) |
@@ -382,7 +383,7 @@ quick        = "anthropic:haiku"              # triage, every screen segment, re
 deep         = "anthropic:opus"               # consider, heartbeat, dream, procedures (API only)
 implementers = ["codex:gpt-mini", "openrouter:haiku", "claude:sonnet"]  # pool; orchestrator picks per task
 search       = "cloud:multilingual-embed+rerank"
-listening    = "cloud:<picked by bake-off>"   # or "local:whisper-large-v3-turbo" on the GPU (ADR 0028)
+listening    = "cloud:<picked by bake-off>"   # or "local:whisper-large-v3-turbo" on the GPU (~10-28x real time, no diarization; ADR 0028)
 ```
 - The orchestrator rates each task (small / normal / hard) and picks an implementer from the pool.
 - A Crew member's definition can pin its own model.
@@ -435,13 +436,13 @@ Agent fetches the project file, understands it → starts a T3 thread in the rig
 
 One build plan: the app milestones with the four memory steps (ADR 0023) inside them. Memory is not a separate project.
 
-**Spikes first (≈ 4 days):**
-1. a headless Chrome profile end to end (Google, uni portal via `login(site)`, sleep/wake, headless ↔ headed);
-2. tile take-over in Electron (screencast + input);
-3. real target apps in an MXC agent session;
-4. linking wacli to my number on Windows (no passkey step), with quiet presence keeping phone notifications;
-5. reading Wispr Flow through its MCP + local DB;
-6. a transcription bake-off on 3 real recordings.
+**Spikes (done 2026-12-11, results in `spikes/`):**
+1. DONE: headless Chrome profile end to end. Persistence, vault login by code, TOTP, tabs, CSV import pass; headed take-over is a ~1.2 s restart; cookies flush ~30 s so alongra snapshots them; UA override needed. Real sleep/resume untested.
+2. DONE: tile take-over in Electron (screencast + input, hand back, 3 profiles at once). Cap 10 fps; hidden tiles stop casting; QR needs a tile of at least 640 px.
+3. DONE: MXC agent session with helper. Classic Win32/Qt apps and a terminal work; Chromium, Electron and DirectX apps draw blank. `computer` is narrow; browsers stay on CDP.
+4. DONE: wacli linked by QR, no passkey step, quiet live sync running; read-only enforced in code; older history needs per-chat backfill. Phone-side checks still with owner.
+5. DONE (partly): Wispr reader is read-only and the ready rule works (~8 s); transcript parsing awaits one real meeting.
+6. PARTLY: local Whisper measured (~10-28x real time, no diarization); cloud bake-off harness ready, blocked on API keys and 3 real recordings.
 
 | Milestone | Scope | Done when |
 |---|---|---|
@@ -470,7 +471,8 @@ Verify each license at the commit we borrow from.
 
 ## 20. Risks and open questions
 - **MXC agent sessions** are a preview SDK and not a security boundary: pin the version, re-probe after Windows updates, guard folders and localhost in code.
-- **Headless Chrome** may be flagged by some sites: override the UA; fall back to headed for those.
+- **Headless Chrome** may be flagged by some sites: override the UA (flag plus per-tab CDP); fall back to headed for those. Bot-defense sites (Cloudflare, Google) are untested.
+- **MXC `computer`** cannot show Chromium/Electron/DirectX apps; Office is untested.
 - **WhatsApp:** account restriction (low, owner-accepted); protocol and pairing changes (passkey); keep wacli current.
 - **Screen lane 2** guesses wrong sometimes: shadow weeks, the learned gate and replay keep it quiet.
 - **Laptop asleep** = agents stop. Future: an always-on host for Crew heartbeats.

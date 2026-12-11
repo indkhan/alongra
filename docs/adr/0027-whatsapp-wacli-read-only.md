@@ -20,6 +20,7 @@ Memory (ADR 0023) needs every WhatsApp message and voice note in the record as i
 ## Consequences
 - The owner accepts a low but real risk of account restriction. Reported bans cluster on bots, bulk sends, unknown and new numbers; none were found for read-only personal use.
 - WhatsApp has no commit type, because the owner sends. UC2 no longer fetches audio by browser; the audio is already in the record.
+- Spike 4 (2026-12-10): linking on Windows by QR works with no passkey step; wacli v0.28.0. First link brought only the recent window (687 messages, 272 chats, about 15 per chat, ~20 s), so older history needs a paced background `history fill` per chat, newest first, capped at 2 GB, with the phone online. `--read-only` cannot be used with `sync` (it writes the local store), so read-only is enforced in code: an allowlist of `sync` and read commands; never `send`, `chats mark-read`, `presence`, `profile`, `groups` or `poll`. Quiet presence never announces a device. App-state sync warnings on first link are known noise. Still to check with the owner: phone notifications, unread state kept, a live voice note, backfill depth.
 - Verify before building:
   - linking the owner's number on Windows without a passkey step;
   - quiet presence keeps phone notifications;
