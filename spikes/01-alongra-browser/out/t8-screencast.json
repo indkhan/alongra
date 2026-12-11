@@ -1,0 +1,47 @@
+{
+  "results": [
+    {
+      "name": "animated page, jpeg q60, every frame",
+      "fps": 96.2,
+      "firstFrameMs": 34,
+      "avgKB": 15,
+      "cssSize": "1348x672",
+      "chromeCpuPctOfOneCore": 207
+    },
+    {
+      "name": "animated page, jpeg q60, max 960 wide",
+      "fps": 99.1,
+      "firstFrameMs": 20,
+      "avgKB": 9,
+      "cssSize": "1348x672",
+      "chromeCpuPctOfOneCore": 123
+    },
+    {
+      "name": "animated page, everyNthFrame 2",
+      "fps": 41.7,
+      "firstFrameMs": 120,
+      "avgKB": 15,
+      "cssSize": "1348x672",
+      "chromeCpuPctOfOneCore": 220
+    },
+    {
+      "name": "static page (wikipedia)",
+      "fps": 50.1,
+      "firstFrameMs": 59,
+      "avgKB": 120,
+      "cssSize": "1348x672",
+      "chromeCpuPctOfOneCore": 246
+    },
+    {
+      "name": "animated page in a background tab",
+      "fps": 101.1,
+      "firstFrameMs": 28,
+      "avgKB": 15,
+      "cssSize": "1348x672",
+      "chromeCpuPctOfOneCore": 177
+    }
+  ],
+  "idle": {
+    "chromeCpuPctOfOneCore_noScreencast": 3
+  }
+}

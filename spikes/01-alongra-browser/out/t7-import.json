@@ -1,0 +1,23 @@
+{
+  "report": {
+    "rows": 6,
+    "imported": 3,
+    "skippedNonWeb": 1,
+    "duplicatesSameOrigin": [
+      {
+        "origin": "https://portal.uni.example",
+        "usernames": 2
+      }
+    ],
+    "badUrl": 1
+  },
+  "quotedPasswordRoundTrip": true,
+  "noteKept": true,
+  "inVault": [
+    "https://portal.uni.example (student42)",
+    "http://shop.example:8080 (dave)",
+    "https://example.org (alice@example.org)"
+  ],
+  "csvDeleted": true,
+  "alongraCredsLeft": 0
+}

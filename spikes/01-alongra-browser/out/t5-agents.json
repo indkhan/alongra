@@ -1,0 +1,42 @@
+{
+  "r1": {
+    "cart": "3"
+  },
+  "r2": {
+    "titles": [
+      "Headless browser - Wikipedia",
+      "The Internet",
+      "Example Domain"
+    ],
+    "rows": 4
+  },
+  "timerTicksIn2s_whileOthersBusy": {
+    "ticks": 200,
+    "vis": "visible"
+  },
+  "timerTicksIn2s_twoTabsAtOnce": [
+    {
+      "ticks": 200,
+      "vis": "visible"
+    },
+    {
+      "ticks": 200,
+      "vis": "visible"
+    }
+  ],
+  "ram": {
+    "procs": 15,
+    "privateMB": 542,
+    "workingSetMB": 1084
+  },
+  "sharedLogin": true,
+  "a2SeesTabs": 4,
+  "a2AfterA1Gone": "Example Domain",
+  "a3PagesAfterA1Gone": 4,
+  "log": [
+    "1812 a1 start",
+    "1812 a2 start",
+    "3251 a2 done",
+    "8245 a1 done"
+  ]
+}

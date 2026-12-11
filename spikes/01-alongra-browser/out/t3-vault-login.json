@@ -1,0 +1,96 @@
+{
+  "totpRfcVectors": [
+    {
+      "t": 59,
+      "ok": true
+    },
+    {
+      "t": 1111111109,
+      "ok": true
+    },
+    {
+      "t": 1111111111,
+      "ok": true
+    },
+    {
+      "t": 1234567890,
+      "ok": true
+    },
+    {
+      "t": 2000000000,
+      "ok": true
+    },
+    {
+      "t": 20000000000,
+      "ok": true
+    }
+  ],
+  "vault": {
+    "roundTripPassword": true,
+    "roundTripTotp": true,
+    "username": "alice",
+    "printedAs": "[secret]",
+    "jsonAs": "{\"origin\":\"http://127.0.0.1:51029\",\"username\":\"alice\",\"password\":\"[secret]\",\"totp\":\"[secret]\",\"note\":\"spike test\"}",
+    "listed": [
+      "http://127.0.0.1:51029",
+      "https://the-internet.herokuapp.com",
+      "https://www.saucedemo.com"
+    ],
+    "cmdkeySeesTargets": 4
+  },
+  "login": [
+    {
+      "name": "local site, right origin, with 2FA",
+      "result": "typed",
+      "origin": "http://127.0.0.1:51029",
+      "typedUser": true,
+      "typedPassword": true,
+      "typedTotp": true,
+      "pageSays": "2FA OK"
+    },
+    {
+      "name": "saucedemo, right origin",
+      "result": "typed",
+      "origin": "https://www.saucedemo.com",
+      "typedUser": true,
+      "typedPassword": true,
+      "typedTotp": false,
+      "landedOn": "https://www.saucedemo.com/inventory.html"
+    },
+    {
+      "name": "the-internet, right origin",
+      "result": "typed",
+      "origin": "https://the-internet.herokuapp.com",
+      "typedUser": true,
+      "typedPassword": true,
+      "typedTotp": false,
+      "landedOn": "https://the-internet.herokuapp.com/secure"
+    },
+    {
+      "name": "saucedemo login asked on the-internet page",
+      "result": "refused",
+      "reason": "page is on https://the-internet.herokuapp.com, saved login is for https://www.saucedemo.com",
+      "fieldStillEmpty": true
+    },
+    {
+      "name": "A's login asked on B's page",
+      "result": "refused",
+      "reason": "page is on http://localhost:51030, saved login is for http://127.0.0.1:51029"
+    },
+    {
+      "name": "A's page with B's form in an iframe",
+      "result": "refused",
+      "reason": "no password field in a frame on http://127.0.0.1:51029",
+      "iframeFieldStillEmpty": true
+    },
+    {
+      "name": "site with nothing saved",
+      "result": "refused",
+      "reason": "no saved login for https://example.com"
+    }
+  ],
+  "totpExample": {
+    "seed": "test seed JBSWY3DP…",
+    "codeNow": "613648"
+  }
+}

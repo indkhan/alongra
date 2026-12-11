@@ -1,0 +1,29 @@
+{
+  "normalQuit": {
+    "cookiesBefore": 6,
+    "cookiesAfter": 5,
+    "sessionCookiesBefore": 1,
+    "sessionCookiesAfter": 0,
+    "sauceStillLoggedIn_persistentCookie": true,
+    "herokuStillLoggedIn_sessionCookie": false
+  },
+  "restoreLastSessionFlag": {
+    "tabsRestored": 2,
+    "herokuStillLoggedIn": true
+  },
+  "sessionSnapshotRestore": {
+    "sessionCookiesSaved": 1,
+    "loggedInBeforeRestore": false,
+    "loggedInAfterRestore": true
+  },
+  "hardKill": {
+    "after3s": {
+      "sauce": false,
+      "heroku": false
+    },
+    "after35s": {
+      "sauce": true,
+      "heroku": true
+    }
+  }
+}

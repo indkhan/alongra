@@ -1,0 +1,17 @@
+{
+  "name": "alongra-spike-01-browser",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "all": "for t in t1-launch t2-persist t3-vault-login t5-agents t6-headed t7-import t8-screencast; do tsx src/$t.ts || exit 1; done"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "koffi": "^3.5.0",
+    "playwright-core": "^1.65.2"
+  }
+}

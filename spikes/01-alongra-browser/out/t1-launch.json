@@ -1,0 +1,82 @@
+{
+  "chrome": "158.0.8127.108",
+  "starts": [
+    {
+      "kind": "first ever (new profile)",
+      "ms": 295
+    },
+    {
+      "kind": "relaunch 1",
+      "ms": 279
+    },
+    {
+      "kind": "relaunch 2",
+      "ms": 260
+    },
+    {
+      "kind": "relaunch 3",
+      "ms": 260
+    }
+  ],
+  "ramEmpty": {
+    "procs": 11,
+    "privateMB": 346,
+    "workingSetMB": 637
+  },
+  "ramPage": {
+    "procs": 14,
+    "privateMB": 513,
+    "workingSetMB": 932
+  },
+  "ramTwoPages": {
+    "procs": 15,
+    "privateMB": 699,
+    "workingSetMB": 1184
+  },
+  "ua": [
+    {
+      "mode": "plain",
+      "uaHeaderHasHeadless": true,
+      "secChUaHasHeadless": false,
+      "secChUa": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+      "secChUaFull": "\"Chromium\";v=\"158.0.8127.108\", \"Not.A/Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"158.0.8127.108\"",
+      "jsUaHasHeadless": true,
+      "jsBrands": "Chromium, Not.A/Brand, Google Chrome",
+      "jsFull": "Chromium 158.0.8127.108, Not.A/Brand 24.0.0.0, Google Chrome 158.0.8127.108",
+      "webdriver": true
+    },
+    {
+      "mode": "flag",
+      "uaHeaderHasHeadless": false,
+      "secChUaHasHeadless": false,
+      "secChUa": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+      "secChUaFull": "",
+      "jsUaHasHeadless": false,
+      "jsBrands": "Chromium, Not.A/Brand, Google Chrome",
+      "jsFull": "",
+      "webdriver": false
+    },
+    {
+      "mode": "cdp",
+      "uaHeaderHasHeadless": false,
+      "secChUaHasHeadless": false,
+      "secChUa": "\"Google Chrome\";v=\"158\", \"Chromium\";v=\"158\", \"Not_A Brand\";v=\"24\"",
+      "secChUaFull": "\"Google Chrome\";v=\"158.0.8127.108\", \"Chromium\";v=\"158.0.8127.108\", \"Not_A Brand\";v=\"24.0.0.0\"",
+      "jsUaHasHeadless": false,
+      "jsBrands": "Google Chrome, Chromium, Not_A Brand",
+      "jsFull": "Google Chrome 158.0.8127.108, Chromium 158.0.8127.108, Not_A Brand 24.0.0.0",
+      "webdriver": false
+    },
+    {
+      "mode": "flag+cdp",
+      "uaHeaderHasHeadless": false,
+      "secChUaHasHeadless": false,
+      "secChUa": "\"Google Chrome\";v=\"158\", \"Chromium\";v=\"158\", \"Not_A Brand\";v=\"24\"",
+      "secChUaFull": "\"Google Chrome\";v=\"158.0.8127.108\", \"Chromium\";v=\"158.0.8127.108\", \"Not_A Brand\";v=\"24.0.0.0\"",
+      "jsUaHasHeadless": false,
+      "jsBrands": "Google Chrome, Chromium, Not_A Brand",
+      "jsFull": "Google Chrome 158.0.8127.108, Chromium 158.0.8127.108, Not_A Brand 24.0.0.0",
+      "webdriver": false
+    }
+  ]
+}

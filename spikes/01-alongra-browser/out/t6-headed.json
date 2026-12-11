@@ -1,0 +1,28 @@
+{
+  "openWhileHeadlessRuns": {
+    "secondProcessExitedAfterMs": 1134,
+    "tabsInHeadlessNow": [
+      "about:blank"
+    ],
+    "note": "Chrome's process singleton hands the URL to the running headless browser; no window appears"
+  },
+  "headed": {
+    "switchMs": 1188,
+    "sauce": true,
+    "heroku": true
+  },
+  "headlessAgain": {
+    "switchMs": 456,
+    "withoutSessionRestore": {
+      "sauce": true,
+      "heroku": true,
+      "expand": true
+    },
+    "withSessionRestore": {
+      "sauce": true,
+      "heroku": true,
+      "expand": true
+    }
+  },
+  "processesLeft": 0
+}
