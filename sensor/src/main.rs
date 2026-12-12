@@ -6,7 +6,7 @@ use windows::{
     Win32::{
         Foundation::{CloseHandle, HWND, RECT},
         Graphics::{
-            Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute},
+            Dwm::{DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute},
             Gdi::*,
         },
         System::{Com::*, SystemInformation::GetTickCount, Threading::*},
@@ -87,8 +87,19 @@ fn handle(uia: &IUIAutomation, req: &Value) -> Option<Value> {
         };
         let caret =
             unsafe { GetGUIThreadInfo(0, &mut info).is_ok() && !info.hwndCaret.0.is_null() };
+        // Only the explicit handoff needs physical screen coordinates.
+        let frame =
+            if req["locate"] == true {
+                let mut r = RECT::default();
+                unsafe {
+                DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS,
+                    (&mut r as *mut RECT).cast(), std::mem::size_of::<RECT>() as u32).ok()
+            }.map(|_| json!({"x":r.left,"y":r.top,"width":r.right-r.left,"height":r.bottom-r.top}))
+            } else {
+                None
+            };
         return Some(
-            json!({"window":window,"idle":idle,"caret":caret,"presenting":state==Some(QUNS_PRESENTATION_MODE),
+            json!({"window":window,"frame":frame,"idle":idle,"caret":caret,"presenting":state==Some(QUNS_PRESENTATION_MODE),
             "quiet":state==Some(QUNS_QUIET_TIME)}),
         );
     }

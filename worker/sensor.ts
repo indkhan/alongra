@@ -22,6 +22,14 @@ const probe = z.object({
   quiet: z.boolean(),
   presenting: z.boolean(),
   caret: z.boolean().optional(),
+  frame: z
+    .object({
+      x: z.number().int(),
+      y: z.number().int(),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+    })
+    .nullish(),
 });
 type Probe = z.infer<typeof probe>;
 export interface Reader {
@@ -70,8 +78,8 @@ export class NativeReader implements Reader {
   }
 }
 
-export async function inspect(reader: Reader, record: FocusRecord, ownPid?: number) {
-  const raw = await reader.request({ op: "probe" });
+export async function inspect(reader: Reader, record: FocusRecord, ownPid?: number, locate = false) {
+  const raw = await reader.request({ op: "probe", locate });
   if (!raw) return;
   const p = probe.parse(raw);
   if (p.window.pid === ownPid || blocked(p.window, record.policy)) return;
@@ -240,14 +248,14 @@ export class Watching {
     }
   }
 
-  async handoff() {
+  async handoff(onFrame?: (frame: NonNullable<Probe["frame"]>) => void) {
     if (!this.reader || this.manual) return;
     // Do not queue a press behind a slow background UIA request.
     this.generation++;
     const reader = (this.manual = this.standby ?? this.create());
     this.standby = undefined;
     try {
-      const p = await inspect(reader, this.record, this.pid);
+      const p = await inspect(reader, this.record, this.pid, true);
       let original: string | undefined;
       const event =
         p &&
@@ -255,6 +263,7 @@ export class Watching {
           if (reader === this.manual) original = this.record.matchingSource({ ...p.window, url });
         }));
       if (reader !== this.manual) return;
+      if (event && p?.frame) onFrame?.(p.frame);
       // The window can go away while UIA is reading. Only reuse a settled
       // snapshot if the press independently confirmed the exact surface.
       if (!event && original && original === this.record.current()?.id) {

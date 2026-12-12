@@ -110,9 +110,12 @@ server.on("connection", (ws) => {
           record.unpin();
           break;
         case "handoff": {
-          const pin = await watching.handoff();
+          let frame;
+          const pin = await watching.handoff((bounds) => {
+            frame = bounds;
+          });
           if (!stopping && watching.running)
-            send({ notice: pin ? "Source pinned" : "No eligible source was captured" });
+            send({ notice: pin ? "Source pinned" : "No eligible source was captured", frame: pin && frame });
           break;
         }
         case "search":

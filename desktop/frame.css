@@ -1,0 +1,19 @@
+body {
+  margin: 4px;
+  height: calc(100vh - 8px);
+  box-sizing: border-box;
+  border: 2px solid #fb923c;
+  box-shadow: 0 0 0 4px #fb923c29;
+  border-radius: 12px;
+  animation: identify 1.4s ease both;
+}
+@keyframes identify {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  76% {
+    opacity: 1;
+  }
+}

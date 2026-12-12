@@ -96,7 +96,10 @@ function render() {
   }
 }
 function layout() {
-  if (!compact) send("height", { height: Math.ceil(document.querySelector("main").scrollHeight) + 28 });
+  if (compact) return;
+  const content = get("content");
+  const overflow = content.scrollHeight - content.clientHeight;
+  send("height", { height: document.querySelector("main").scrollHeight + overflow + 28 });
 }
 new ResizeObserver(layout).observe(get("content"));
 window.alongra.listen(({ state, results, notice, small, shortcut }) => {

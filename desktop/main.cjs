@@ -1,4 +1,4 @@
-const { app, BrowserWindow, globalShortcut, ipcMain, screen } = require("electron");
+﻿const { app, BrowserWindow, globalShortcut, ipcMain, screen, nativeTheme } = require("electron");
 const { join } = require("node:path");
 const { readFileSync, writeFileSync } = require("node:fs");
 const WebSocket = require("ws");
@@ -56,32 +56,89 @@ app.whenReady().then(async () => {
     attempted = false;
   const post = (data) => win.webContents.send("view", data);
   let height = 240;
-  function fit(point) {
+  function bounds(point) {
     const r = screen.getDisplayNearestPoint(point).workArea;
     const width = Math.min(650, r.width);
     const h = Math.min(height, r.height);
-    win.setBounds({
+    return {
       width,
       height: h,
       x: Math.max(r.x, Math.min(point.x, r.x + r.width - width)),
       y: Math.max(r.y, Math.min(point.y, r.y + r.height - h)),
-    });
+    };
   }
-  function resize(compact) {
-    if (small === compact) return;
-    if (compact) win.setBounds({ ...spot, ...pill });
-    else {
+  let motion,
+    outline,
+    moving = false;
+  function frameSource(rect) {
+    if (outline && !outline.isDestroyed()) outline.destroy();
+    const border = (outline = new BrowserWindow({
+      x: rect.x - 4,
+      y: rect.y - 4,
+      width: rect.width + 8,
+      height: rect.height + 8,
+      show: false,
+      transparent: true,
+      frame: false,
+      focusable: false,
+      skipTaskbar: true,
+      resizable: false,
+      hasShadow: false,
+      alwaysOnTop: true,
+      webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
+    }));
+    border.setIgnoreMouseEvents(true);
+    border.once("ready-to-show", () => {
+      if (border.isDestroyed()) return;
+      border.showInactive();
+      win.moveTop();
+    });
+    border.loadFile(join(__dirname, "frame.html"));
+    setTimeout(() => {
+      if (!border.isDestroyed()) border.destroy();
+    }, 1600);
+  }
+  win.on("closed", () => {
+    clearInterval(motion);
+    if (outline && !outline.isDestroyed()) outline.destroy();
+  });
+  function resize(compact, anchor) {
+    if (small === compact && !anchor) return;
+    clearInterval(motion);
+    if (small && !moving) {
       const [x, y] = win.getPosition();
       spot = { x, y };
-      fit(spot);
     }
+    const from = win.getBounds();
+    const to = compact ? { ...spot, ...pill } : bounds(anchor || spot);
+    const fly = small !== compact && !nativeTheme.prefersReducedMotion;
     small = compact;
-    post({ small });
+    moving = true;
+    if (small) post({ small });
+    const finish = () => {
+      clearInterval(motion);
+      win.setBounds(to);
+      moving = false;
+      if (!small) post({ small });
+    };
+    if (!fly) return finish();
+    const start = Date.now();
+    motion = setInterval(() => {
+      const progress = Math.min(1, (Date.now() - start) / 180);
+      if (progress >= 1) return finish();
+      const ease = 1 - (1 - progress) ** 3;
+      win.setBounds({
+        ...pill,
+        x: Math.round(from.x + (to.x - from.x) * ease),
+        y: Math.round(from.y + (to.y - from.y) * ease),
+      });
+    }, 16);
   }
   win.on("moved", () => {
-    if (small && !smoke) {
+    if (small && !smoke && !moving) {
       const [x, y] = win.getPosition();
-      writeFileSync(position, JSON.stringify({ x, y }));
+      spot = { x, y };
+      writeFileSync(position, JSON.stringify(spot));
     }
   });
   await win.loadFile(join(__dirname, "index.html"));
@@ -113,7 +170,28 @@ app.whenReady().then(async () => {
       data.shortcut = shortcut;
     }
     if (data.notice && !smoke) {
-      resize(false);
+      const cursor = screen.getCursorScreenPoint();
+      const area = screen.getDisplayNearestPoint(cursor).workArea;
+      let anchor = {
+        x: Math.round(area.x + (area.width - 650) / 2),
+        y: Math.round(area.y + (area.height - height) / 2),
+      };
+      if (data.frame) {
+        const rect = screen.screenToDipRect(null, data.frame);
+        frameSource(rect);
+        const inside =
+          cursor.x >= rect.x &&
+          cursor.x < rect.x + rect.width &&
+          cursor.y >= rect.y &&
+          cursor.y < rect.y + rect.height;
+        const line = inside ? cursor.y : Math.round(rect.y + rect.height / 2);
+        const region = screen.getDisplayMatching(rect).workArea;
+        anchor = {
+          x: Math.round(rect.x + (rect.width - 650) / 2),
+          y: line + height + 14 <= region.y + region.height ? line + 14 : line - height - 14,
+        };
+      }
+      resize(false, anchor);
       if (!win.isVisible()) win.showInactive();
     }
     post(data);
@@ -129,10 +207,10 @@ app.whenReady().then(async () => {
       if (globalShortcut.isRegistered(key)) return app.exit(1);
       console.log(key, "registered and released on pause");
       app.quit();
-    } else if (message.action === "height" && Number.isInteger(message.height) && !small) {
+    } else if (message.action === "height" && Number.isInteger(message.height) && !small && !moving) {
       height = Math.max(110, Math.min(message.height, 680));
       const [x, y] = win.getPosition();
-      fit({ x, y });
+      win.setBounds(bounds({ x, y }));
     } else if (message.action === "size") resize(!small);
     else if (message.action === "quit") app.quit();
     else send(message);
@@ -140,7 +218,8 @@ app.whenReady().then(async () => {
   if (smoke) setTimeout(() => app.exit(1), 8000).unref();
   else {
     win.show();
-    win.setAlwaysOnTop(true, "floating");
+    win.setAlwaysOnTop(true, "pop-up-menu");
+    win.moveTop();
   }
 });
 app.on("window-all-closed", () => app.quit());
