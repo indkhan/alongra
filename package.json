@@ -12,7 +12,8 @@
     "sensor": "cargo build --locked --manifest-path sensor/Cargo.toml",
     "start": "npm run build && npm run sensor && node dist/worker/live.js",
     "test:windows": "npm run build && npm run sensor && powershell.exe -NoProfile -File sensor/check.ps1 && node dist/worker/live.js --smoke",
-    "test:accounts": "npm run build && node dist/worker/check-accounts.js"
+    "test:accounts": "npm run build && node dist/worker/check-accounts.js",
+    "test:answers": "npm run build && node dist/worker/replay-answers.js"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
