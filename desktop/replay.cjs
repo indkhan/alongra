@@ -33,12 +33,20 @@ module.exports = async function replay(win) {
       if (!document.querySelector("#answer details").open) throw Error("Citation");
       return;
     }
+    document.querySelector("#answer > button").click();
     $("notes").click();
+    await wait(() => $("entries").children.length === 2, "journal");
     document.querySelector("#entries summary").click();
     document.querySelector("#entries .edit").click();
     fill("note", "Rehearsal is in the violet room.");
     $("save").click();
-    await wait(() => $("entries").textContent.includes("violet") && $("answer").hidden, "correction");
+    await wait(
+      () =>
+        $("entries").textContent.includes("violet") &&
+        $("answer").hidden &&
+        $("entries").children.length === 1,
+      "correction",
+    );
     window.confirm = () => true;
     document.querySelector("#entries details button:last-child").click();
     await wait(() => !$("entries").children.length, "forget");

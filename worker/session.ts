@@ -40,9 +40,15 @@ export class Session {
   private overview() {
     const db = this.r.corpus();
     this.send({
-      memory: db.latest("owner").map((id) => {
+      memory: [...db.latest("owner"), ...db.latest("learned")].map((id) => {
         const d = db.evidence(id)!;
-        return { ...cite(d, ""), page: d.pageName, scope: d.scope, excerpt: d.text };
+        return {
+          ...cite(d, ""),
+          page: d.pageName,
+          scope: d.scope,
+          excerpt: d.text,
+          learned: d.dependencies?.map((key) => cite(db.evidence(key)!, "")),
+        };
       }),
       servers: Object.keys(configuration().servers),
     });
@@ -66,6 +72,12 @@ export class Session {
     }
     if (m.action === "overview") {
       this.overview();
+      return;
+    }
+    if (m.action === "keep" && this.previous) {
+      this.notes().keep(this.previous);
+      this.overview();
+      this.send({ statusLine: "Saved in Journal with source links." });
       return;
     }
     if (m.action === "server") {
@@ -109,7 +121,10 @@ export class Session {
             () => this.cancel(true),
             Math.min(2147483647, Math.max(0, expiry - Date.now())),
           );
-        this.send({ answer: result, statusLine: "" });
+        this.send({
+          answer: { ...result, dependencies: undefined, canKeep: !!result.dependencies },
+          statusLine: "",
+        });
       } else if (m.action === "sync") {
         const query = z
           .string()
@@ -190,6 +205,10 @@ export class Session {
       if (this.task === controller) {
         this.task = undefined;
         this.send({ busy: false });
+        if (this.r.corpus().purgePending()) {
+          this.notes().refresh();
+          this.overview();
+        }
       }
     }
   }

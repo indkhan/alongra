@@ -23,6 +23,7 @@ export type Evidence = {
   untrusted: boolean;
   scope?: string;
   pageName?: string;
+  dependencies?: string[];
 };
 
 export class History {
@@ -49,6 +50,15 @@ export class History {
       CREATE TABLE IF NOT EXISTS snapshots(digest TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS notebook_state(id INTEGER PRIMARY KEY, purge INTEGER NOT NULL);
       INSERT OR IGNORE INTO notebook_state VALUES(1,0);
+      CREATE INDEX IF NOT EXISTS derived ON records(json_extract(meta,'$.source')) WHERE meta->>'source'='learned';
+      CREATE TRIGGER IF NOT EXISTS purge_summary AFTER DELETE ON records WHEN old.meta->>'source'='learned'
+      BEGIN UPDATE notebook_state SET purge=1; END;
+      CREATE TRIGGER IF NOT EXISTS supersede_summary AFTER INSERT ON records WHEN new.meta->>'source'<>'learned'
+      BEGIN
+        DELETE FROM records WHERE meta->>'source'='learned' AND EXISTS (
+          SELECT 1 FROM json_each(records.meta,'$.dependencies') dep JOIN records d ON d.id=dep.value
+          WHERE d.item=new.item AND d.id<>new.id AND d.ts<=new.ts);
+      END;
       CREATE TABLE IF NOT EXISTS vectors(
         id TEXT PRIMARY KEY REFERENCES records(id) ON DELETE CASCADE,
         model TEXT NOT NULL, data BLOB NOT NULL
@@ -98,6 +108,9 @@ export class History {
         if (denied) hide.run(row.id!);
         if (!m.localOnly && (denied || surfaces.some((s) => localOnly(s, policy)))) restrict.run(row.id!);
       }
+      this.db.exec(
+        "DELETE FROM records WHERE meta->>'source'='learned' AND (id IN excluded OR EXISTS (SELECT 1 FROM json_each(records.meta,'$.dependencies') WHERE value IN excluded))",
+      );
       this.db.exec("COMMIT");
     } catch (error) {
       this.db.exec("ROLLBACK");
@@ -185,6 +198,7 @@ export class History {
     try {
       for (const row of JSON.parse(data)) {
         const meta = JSON.parse(row.meta);
+        if (meta.source === "learned") continue;
         const surfaces = [meta, { ...meta, app: meta.source }];
         if (surfaces.some((s) => blocked(s, policy))) continue;
         if (surfaces.some((s) => localOnly(s, policy))) meta.localOnly = true;
@@ -295,7 +309,7 @@ export class History {
     try {
       this.db
         .prepare(
-          "UPDATE notebook_state SET purge=1 WHERE EXISTS(SELECT 1 FROM records WHERE id=? AND meta->>'source'='owner')",
+          "UPDATE notebook_state SET purge=1 WHERE EXISTS(SELECT 1 FROM records WHERE id=? AND meta->>'source' IN ('owner','learned'))",
         )
         .run(id);
       this.db
@@ -304,7 +318,9 @@ export class History {
         SELECT item FROM records WHERE id=? OR meta->>'ref'=(SELECT item FROM records WHERE id=?)`,
         )
         .run(id, id);
-      this.db.exec("DELETE FROM records WHERE item IN (SELECT item FROM suppressed)");
+      this.db.exec(`DELETE FROM records WHERE meta->>'source'='learned' AND EXISTS(
+        SELECT 1 FROM json_each(records.meta,'$.dependencies') dep JOIN records d ON d.id=dep.value WHERE d.item IN suppressed);
+        DELETE FROM records WHERE item IN (SELECT item FROM suppressed)`);
       this.db.exec("COMMIT");
     } catch (error) {
       this.db.exec("ROLLBACK");

@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { FocusRecord } from "./record.js";
 import { hash } from "./store.js";
 import { redact } from "./privacy.js";
+import type { Answer } from "./answer.js";
 
 export const note = z.object({
   page: z.enum(["me", "rules", "now", "journal", "people", "projects"]),
@@ -60,6 +61,46 @@ export class Notebook {
     this.refresh();
     return id;
   }
+  keep(a: Answer) {
+    const db = this.record.corpus(),
+      latest = new Set(db.latest());
+    const dependencies = a.dependencies;
+    if (
+      !dependencies?.length ||
+      !a.sources.length ||
+      a.sources.some((s) => !dependencies.includes(s.id)) ||
+      dependencies.some((id) => {
+        const d = db.evidence(id);
+        return !d || !latest.has(id) || d.expires != null || ["learned", "screen"].includes(d.source);
+      })
+    )
+      throw Error("Answer needs current, durable evidence");
+    const text = redact(a.text),
+      ts = Date.now(),
+      id = hash("learned", dependencies, text);
+    if (
+      !db.put(
+        id,
+        id,
+        ts,
+        ts,
+        {
+          app: "Notebook",
+          source: "learned",
+          pageName: "journal",
+          title: a.sources[0]!.title,
+          localOnly: true,
+          dependencies,
+          scope: a.model,
+          revision: id,
+        },
+        { text },
+      )
+    )
+      throw Error("Forgotten answer");
+    this.refresh();
+    return id;
+  }
   refresh() {
     const db = this.record.corpus();
     const git = (...args: string[]) =>
@@ -84,6 +125,7 @@ export class Notebook {
     const pages = ["me", "rules", "now", "journal", "people", "projects"];
     const current = new Set(db.latest("owner"));
     const rows = db.ownerRows().filter((d) => current.has(d.id));
+    rows.push(...db.latest("learned").map((id) => db.evidence(id)!));
     const files = [...pages, "index"].map((p) => p + ".md");
     // This repository is a projection. No user repository or remote is touched.
     if (db.purgePending() && existsSync(repo)) rmSync(repo, { recursive: true });
@@ -100,9 +142,9 @@ export class Notebook {
                   d.scope?.replaceAll("\n", " ") +
                   " · " +
                   d.text.replaceAll("\n", " ") +
-                  " [you:" +
-                  d.id +
-                  "]",
+                  (d.dependencies
+                    ? d.dependencies.map((id) => " [src:" + id + "]").join("")
+                    : " [you:" + d.id + "]"),
               );
       const path = join(this.path, page + ".md");
       if (existsSync(path) && !lstatSync(path).isFile()) throw Error("Unexpected notebook file");

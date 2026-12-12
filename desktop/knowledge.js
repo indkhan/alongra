@@ -25,7 +25,9 @@
       element("b", "View"),
     );
     detail.append(head, element("p", d.excerpt), element("small", new Date(d.ts).toLocaleString()));
-    if (owner) {
+    if (d.learned) {
+      detail.append(element("p", "Based on these local sources"), ...d.learned.map((s) => card(s)));
+    } else if (owner) {
       const edit = button("Edit", () => {
         editing = d.id;
         get("scope").value = d.scope;
@@ -128,6 +130,7 @@
           element("p", a.text),
           element("small", a.model + " · " + (a.semantic ? "Hybrid search" : "Keyword search")),
         );
+        if (a.canKeep) root.append(button("Save to Journal", () => send("keep")));
         for (const d of a.sources) root.append(card(d));
         get("content").scrollTop = 0;
         get("query").select();

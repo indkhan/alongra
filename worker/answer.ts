@@ -13,7 +13,13 @@ export type Source = {
   expires: number | null;
   revision?: string;
 };
-export type Answer = { text: string; model: string; semantic: boolean; sources: Source[] };
+export type Answer = {
+  text: string;
+  model: string;
+  semantic: boolean;
+  sources: Source[];
+  dependencies?: string[];
+};
 export function excerpt(d: Evidence, q: string) {
   const lower = d.text.toLowerCase();
   const match = terms(q)
@@ -75,7 +81,14 @@ export async function answer(
     if (!stillCurrent(r, docs)) throw Error("Sources changed during recall. Ask again.");
   };
   const include = (items: Evidence[]) => {
-    for (const d of items) if (!docs.some((x) => x.id === d.id)) docs.push(d);
+    for (const d of items) {
+      if (d.source === "learned") {
+        for (const id of d.dependencies ?? []) {
+          const source = db.evidence(id);
+          if (source && source.source !== "learned" && !docs.some((x) => x.id === id)) docs.push(source);
+        }
+      } else if (!docs.some((x) => x.id === d.id)) docs.push(d);
+    }
   };
   include(pinned ? [pinned] : []);
   include(first.hits.slice(0, 5));
@@ -128,6 +141,7 @@ export async function answer(
   }
   return {
     text: redact(completion.answer),
+    dependencies: docs.every((d) => !d.expires && d.source !== "screen") ? docs.map((d) => d.id) : undefined,
     model: brain.model,
     semantic: first.semantic,
     sources: cited.map((d) => cite(d!, question)),

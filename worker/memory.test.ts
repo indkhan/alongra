@@ -61,3 +61,32 @@ test("restore rejects foreign archives and never restores expired text", (t) => 
   assert.equal(r.search("Perishable").length, 0);
   assert.equal(r.search("Manuscript").length, 1);
 });
+test("model journal entries inherit every input and disappear on correction, Forget and restore", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "alongra-journal-"));
+  const r = new FocusRecord(":memory:");
+  t.after(() => {
+    r.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const notebook = new Notebook(r, dir);
+  const first = notebook.remember({ page: "me", scope: "Color", text: "Amber" });
+  const second = notebook.remember({ page: "rules", scope: "Travel", text: "Walk" });
+  const { answer } = await import("./answer.js");
+  const a = await answer(r, "Color?", {
+    model: "test",
+    async complete() {
+      return { answer: "golden", sources: [1] };
+    },
+  });
+  const id = notebook.keep(a);
+  assert.ok(r.corpus().has(id));
+  assert.match(readFileSync(join(dir, "journal.md"), "utf8"), /golden.*\[src:/);
+  const backup = r.snapshot();
+  r.forget(second);
+  notebook.refresh();
+  assert.throws(() => notebook.keep(a));
+  r.restore(backup);
+  assert.ok(!r.corpus().has(id));
+  assert.ok(r.corpus().has(first));
+  assert.doesNotMatch(execFileSync("git", ["log", "-p", "--all"], { cwd: dir, encoding: "utf8" }), /golden/);
+});

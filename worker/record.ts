@@ -68,7 +68,7 @@ export class FocusRecord {
   private revision(e: Revision, now: number) {
     const surface = { ...e, app: e.app ?? e.source };
     if (
-      ["screen", "owner"].includes(e.source) ||
+      ["screen", "owner", "learned"].includes(e.source) ||
       blocked(surface, this.policy) ||
       blocked({ ...surface, app: e.source }, this.policy) ||
       (e.expiresAt !== undefined && e.expiresAt <= now)
