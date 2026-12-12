@@ -36,7 +36,14 @@ test("mail reads skip excluded items and merge repeated Sent imports", async (t)
         assert.match(String(args.query), /in:sent/);
         return {
           emails: [
-            { id: "1", subject: "Delivery", thread_id: "abc" },
+            {
+              id: "1",
+              subject: "Delivery",
+              thread_id: "abc",
+              attachments: [
+                { filename: "plan.pdf", mime_type: "application/pdf", attachment_id: "volatile" + bodies },
+              ],
+            },
             { id: "2", display_url: "https://blocked.example/path" },
           ],
         };
@@ -51,6 +58,8 @@ test("mail reads skip excluded items and merge repeated Sent imports", async (t)
   assert.equal((await run()).added, 0);
   assert.equal(bodies, 2);
   assert.equal(r.search("Lighthouse")[0].thread, "abc");
+  assert.equal(r.search("plan")[0].thread, "abc");
+  assert.equal(r.search("volatile0").length, 0);
   r.forget(r.search("Lighthouse")[0].id);
   assert.equal((await run()).added, 0);
 });

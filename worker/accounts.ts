@@ -103,7 +103,17 @@ export async function sync(
           title,
           url,
           ts: stamp(mail.internal_date) || stamp(m.email_ts),
-          text: text(m.from_, m.to, m.labels, plain(mail.payload) || m.snippet, m.attachments),
+          text: text(
+            m.from_,
+            m.to,
+            m.labels,
+            plain(mail.payload) || m.snippet,
+            (list.safeParse(m.attachments).data ?? []).map(({ filename, mime_type, size_bytes }) => ({
+              filename,
+              mime_type,
+              size_bytes,
+            })),
+          ),
         });
       } catch {
         signal.throwIfAborted();
@@ -181,6 +191,7 @@ export async function sync(
 
 // The app connector's issue and PR searches do not expose the notification inbox.
 export async function notifications(record: FocusRecord, signal: AbortSignal) {
+  if (blocked({ app: "GitHub", title: "" }, record.policy)) throw Error("Source excluded");
   const get = async (path: string) =>
     JSON.parse(
       (
