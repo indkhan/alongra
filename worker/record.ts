@@ -48,6 +48,7 @@ export class FocusRecord {
     this.policy = settings.parse(Array.isArray(exclusions) ? { never: { all: exclusions } } : exclusions);
     this.history = new History(path);
     this.expire();
+    this.history.applyPolicy(this.policy);
   }
 
   private expire() {
@@ -205,7 +206,7 @@ export class FocusRecord {
     return this.corpus().snapshot();
   }
   restore(data: string) {
-    this.corpus().restore(data, this.clock(), (surface) => !blocked(surface, this.policy));
+    this.corpus().restore(data, this.clock(), this.policy);
   }
 
   matchingSource(window: Pick<Focus, "app" | "title" | "url" | "pid" | "hwnd">) {

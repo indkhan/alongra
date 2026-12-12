@@ -25,10 +25,16 @@ async function local(path: string, body: object, signal?: AbortSignal) {
   return response.json();
 }
 
+async function checkLocal(model: string, signal?: AbortSignal) {
+  const info = await local("show", { model }, signal);
+  if (info.remote_host || info.remote_model || !info.model_info || !Object.keys(info.model_info).length)
+    throw Error("A locally installed model is required");
+}
 export function embedding(model = "qwen3-embedding:0.6b"): Embedder {
   return {
     model,
     async embed(input, signal) {
+      await checkLocal(model, signal);
       const data = await local("embed", { model, input }, signal);
       return z.object({ embeddings: z.array(z.array(z.number())).length(input.length) }).parse(data)
         .embeddings;
@@ -40,6 +46,7 @@ export function assistant(model = "qwen3:4b"): Brain {
   return {
     model,
     async complete(context, signal) {
+      await checkLocal(model, signal);
       const data = await local(
         "chat",
         {

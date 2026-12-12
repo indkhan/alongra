@@ -1,5 +1,6 @@
 ﻿import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
+import { blocked, localOnly, type Policy } from "./privacy.js";
 
 export const lifetime = 14 * 86400000;
 export const hash = (...values: unknown[]) =>
@@ -42,6 +43,9 @@ export class History {
       CREATE INDEX IF NOT EXISTS pages ON records(json_extract(meta,'$.page'))
         WHERE json_extract(meta,'$.page') IS NOT NULL;
       CREATE TABLE IF NOT EXISTS suppressed(item TEXT PRIMARY KEY);
+      CREATE TEMP TABLE excluded(id TEXT PRIMARY KEY);
+      CREATE TRIGGER IF NOT EXISTS restrict_vector AFTER UPDATE OF meta ON records
+      WHEN new.meta->>'localOnly'=1 BEGIN DELETE FROM vectors WHERE id=new.id; END;
       CREATE TABLE IF NOT EXISTS snapshots(digest TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS notebook_state(id INTEGER PRIMARY KEY, purge INTEGER NOT NULL);
       INSERT OR IGNORE INTO notebook_state VALUES(1,0);
@@ -78,6 +82,28 @@ export class History {
     }
   }
 
+  applyPolicy(policy: Policy) {
+    const hide = this.db.prepare("INSERT OR IGNORE INTO excluded VALUES(?)");
+    const restrict = this.db.prepare(
+      "UPDATE records SET meta=json_set(meta,'$.localOnly',json('true')) WHERE id=?",
+    );
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      for (const row of this.db
+        .prepare("SELECT id,meta FROM records WHERE meta->>'source'<>'owner'")
+        .iterate()) {
+        const m = JSON.parse(String(row.meta));
+        const surfaces = [m, { ...m, app: m.source }];
+        const denied = surfaces.some((s) => blocked(s, policy));
+        if (denied) hide.run(row.id!);
+        if (!m.localOnly && (denied || surfaces.some((s) => localOnly(s, policy)))) restrict.run(row.id!);
+      }
+      this.db.exec("COMMIT");
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
   put(
     id: string,
     item: string,
@@ -143,23 +169,25 @@ export class History {
   // the live denial ledger with an older one. Unknown snapshots fail closed.
   snapshot() {
     const data = JSON.stringify(
-      this.db.prepare("SELECT id,item,ts,ingested,meta,body,expires FROM records ORDER BY rowid").all(),
+      this.db
+        .prepare(
+          "SELECT id,item,ts,ingested,meta,body,expires FROM records WHERE id NOT IN excluded ORDER BY rowid",
+        )
+        .all(),
     );
     this.db.prepare("INSERT OR IGNORE INTO snapshots VALUES(?)").run(hash(data));
     return data;
   }
-  restore(
-    data: string,
-    now: number,
-    permit: (surface: { app: string; title: string; url?: string }) => boolean,
-  ) {
+  restore(data: string, now: number, policy: Policy) {
     if (!this.db.prepare("SELECT 1 FROM snapshots WHERE digest=?").get(hash(data)))
       throw Error("Unverified restore");
     this.db.exec("BEGIN IMMEDIATE");
     try {
       for (const row of JSON.parse(data)) {
         const meta = JSON.parse(row.meta);
-        if (!permit(meta)) continue;
+        const surfaces = [meta, { ...meta, app: meta.source }];
+        if (surfaces.some((s) => blocked(s, policy))) continue;
+        if (surfaces.some((s) => localOnly(s, policy))) meta.localOnly = true;
         if (row.expires !== null && row.expires <= now) {
           if (meta.source !== "screen") continue;
           row.body = null;
@@ -195,7 +223,9 @@ export class History {
   }
   evidence(id: string): Evidence | undefined {
     const row = this.db
-      .prepare("SELECT id,item,ts,expires,meta,body->>'text' AS text FROM records WHERE id=?")
+      .prepare(
+        "SELECT id,item,ts,expires,meta,body->>'text' AS text FROM records WHERE id=? AND id NOT IN excluded",
+      )
       .get(id);
     if (!row) return;
     const meta = JSON.parse(String(row.meta));
@@ -213,7 +243,7 @@ export class History {
   latest(source?: string) {
     return this.db
       .prepare(
-        `SELECT id FROM records r WHERE (? IS NULL OR meta->>'source'=?)
+        `SELECT id FROM records r WHERE id NOT IN excluded AND (? IS NULL OR meta->>'source'=?)
       AND rowid=(SELECT rowid FROM records WHERE item=r.item ORDER BY ts DESC,rowid DESC LIMIT 1)
       ORDER BY ts DESC,rowid DESC`,
       )
@@ -226,7 +256,7 @@ export class History {
     return this.db
       .prepare(
         `SELECT records.id FROM words JOIN records ON words.rowid=records.rowid
-      WHERE words MATCH ? ORDER BY bm25(words,1,3,1,1),records.ts DESC LIMIT 200`,
+      WHERE words MATCH ? AND records.id NOT IN excluded ORDER BY bm25(words,1,3,1,1),records.ts DESC LIMIT 200`,
       )
       .all(tokens.map((t) => '"' + t.replaceAll('"', '""') + '"').join(" OR "))
       .map((row) => String(row.id));
@@ -253,7 +283,11 @@ export class History {
   }
 
   pinned() {
-    return this.db.prepare("SELECT id,ts,meta,body,item FROM records JOIN handoff USING(id)").get();
+    return this.db
+      .prepare(
+        "SELECT id,ts,meta,body,item FROM records JOIN handoff USING(id) WHERE records.id NOT IN excluded",
+      )
+      .get();
   }
 
   forget(id: string) {
@@ -286,7 +320,7 @@ export class History {
       words.app,words.title,words.origin,records.meta,records.item,records.digest,
       snippet(words,3,'','',' … ',22) AS excerpt
       FROM words JOIN records ON records.rowid=words.rowid
-      WHERE words MATCH ? ORDER BY records.ts DESC,records.rowid DESC LIMIT 100`,
+      WHERE words MATCH ? AND records.id NOT IN excluded ORDER BY records.ts DESC,records.rowid DESC LIMIT 100`,
       )
       .all(phrase)
       .map(({ meta, ...row }) => ({ ...row, ...JSON.parse(String(meta)), untrusted: true }));

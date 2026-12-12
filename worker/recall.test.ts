@@ -66,3 +66,31 @@ test("a stale matching revision cannot overrule the latest correction", async (t
     ["2"],
   );
 });
+test("tighter settings invalidate stored vectors and hide old sources on reopen and restore", async (t) => {
+  const { mkdtempSync, rmSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { settings } = await import("./privacy.js");
+  const root = mkdtempSync(join(tmpdir(), "alongra-policy-")),
+    path = join(root, "test.db");
+  let r = new FocusRecord(path);
+  t.after(() => {
+    r.close();
+    rmSync(root, { recursive: true, force: true });
+  });
+  r.ingest(rev);
+  const id = r.corpus().latest()[0]!;
+  r.corpus().index(id, "test", Float32Array.of(1));
+  const snapshot = r.snapshot();
+  r.close();
+  r = new FocusRecord(path, settings.parse({ local: { apps: ["mail"] } }));
+  assert.equal(r.corpus().vectors("test").size, 0);
+  assert.equal(r.corpus().evidence(id)?.localOnly, true);
+  r.close();
+  r = new FocusRecord(path, ["mail"]);
+  r.restore(snapshot);
+  assert.deepEqual(r.search("Reise"), []);
+  assert.deepEqual(r.corpus().latest(), []);
+  assert.equal(r.corpus().evidence(id), undefined);
+  assert.ok(!r.snapshot().includes("Reise"));
+});
