@@ -1,0 +1,137 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #242f2e;
+  background: #faf9f5;
+  font:
+    15px/1.45 "Segoe UI",
+    sans-serif;
+}
+header,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  height: 56px;
+  padding: 0 12px;
+  border-bottom: 1px solid #deded7;
+  app-region: drag;
+}
+strong {
+  font-size: 18px;
+  letter-spacing: -0.6px;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  app-region: no-drag;
+}
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 9px;
+  border-radius: 8px;
+}
+button:hover {
+  background: #e8e8df;
+}
+#toggle {
+  margin-left: auto;
+  background: #17584c;
+  color: white;
+  padding: 7px 12px;
+}
+#toggle:hover {
+  background: #17453c;
+}
+#size,
+#quit {
+  font-size: 21px;
+  padding: 3px 6px;
+}
+#size {
+  color: #17745e;
+}
+#status,
+small,
+#guide {
+  font-size: 13px;
+  color: #586665;
+}
+main {
+  padding: 21px 24px;
+  height: 534px;
+  overflow: auto;
+}
+section {
+  padding: 16px 18px;
+  background: #edf2ed;
+  border-radius: 15px;
+  margin-bottom: 16px;
+}
+#pin {
+  background: #fff;
+  border: 1px solid #deded7;
+}
+h1,
+label {
+  font-weight: 600;
+  font-size: 14px;
+  margin: 0;
+}
+.row {
+  justify-content: space-between;
+}
+p {
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+#notice:not(:empty),
+#guide {
+  margin: 10px 0 18px;
+}
+#notice {
+  color: #17584c;
+}
+input {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid #c7cbc5;
+  border-radius: 10px;
+  background: white;
+  padding: 11px 14px;
+}
+article {
+  border-bottom: 1px solid #deded7;
+  padding: 12px 0;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 14px/1.4 "Segoe UI";
+  max-height: 120px;
+  overflow: auto;
+}
+.compact main,
+.compact strong,
+.compact #quit {
+  display: none;
+}
+.compact header {
+  gap: 4px;
+  padding: 0 9px;
+}
+.compact #status {
+  max-width: 90px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

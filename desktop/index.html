@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'"
+    />
+    <title>Alongra</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <button id="size" title="Collapse or expand">◒</button><strong>Alongra</strong>
+      <span id="status">Connecting</span><button id="toggle" disabled>Start watching</button>
+      <button id="quit" aria-label="Quit Alongra">×</button>
+    </header>
+    <main>
+      <section>
+        <h1>Now</h1>
+        <p id="now">Watching is off</p>
+        <small id="detail"></small>
+      </section>
+      <p id="guide">
+        Alongra reads the active window’s title, site and visible text locally. Pinning a source can use
+        local OCR if text is missing. Images are discarded. Text expires after 14 days. Titles and sites stay
+        until forgotten.
+      </p>
+      <p id="shortcut" hidden></p>
+      <p id="notice" role="status"></p>
+      <section id="pin" hidden>
+        <div class="row">
+          <h1>Pinned source</h1>
+          <button id="unpin">Unpin</button>
+        </div>
+        <p id="source"></p>
+        <small id="origin"></small>
+        <pre id="preview"></pre>
+      </section>
+      <label for="query">Search local history</label>
+      <input id="query" type="search" placeholder="Find a title, site or phrase" maxlength="512" />
+      <div id="results"></div>
+    </main>
+    <script src="view.js"></script>
+  </body>
+</html>

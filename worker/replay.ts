@@ -4,7 +4,7 @@ import { FocusRecord } from "./record.js";
 
 const path = process.argv[2];
 if (!path) throw new Error("Provide a synthetic JSONL replay file.");
-const input = createInterface({input: createReadStream(path)});
+const input = createInterface({ input: createReadStream(path) });
 // Fixture timestamps are relative to the beginning of the replay.
 let now = 0;
 const record = new FocusRecord(":memory:", [], () => now);

@@ -1,3 +1,6 @@
 {"t":"focus","ts":100,"hwnd":"1","pid":210,"app":"Editor","title":"Survey results"}
 {"t":"hotkey","ts":105,"id":"handoff"}
+{"t":"revision","ts":60,"source":"catalog","account":"personal","item":"book","revision":"1","title":"Reading list","text":"Survey methods","mode":"history"}
+{"t":"revision","ts":60,"source":"catalog","account":"personal","item":"book","revision":"1","title":"Reading list","text":"Survey methods","mode":"reconnect"}
+{"t":"revision","ts":80,"source":"catalog","account":"personal","item":"book","revision":"2","title":"Reading list","text":"Survey methods and statistics","mode":"live"}
 {"t":"focus","ts":110,"hwnd":"2","pid":220,"app":"Browser","title":"Library","url":"https://library.example/catalog?token=sample"}

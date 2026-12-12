@@ -1,93 +1,194 @@
-import { createHash } from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
-import { z } from "zod";
+import { sensorEvent, type Event, type Focus, type Revision } from "./events.js";
+import { blocked, localOnly, redact, settings, type Policy } from "./privacy.js";
+import { hash, History, lifetime } from "./store.js";
+export { sensorEvent };
 
-const timestamp = z.number().int().nonnegative();
-export const sensorEvent = z.discriminatedUnion("t", [
-  z.object({
-    t: z.literal("focus"), ts: timestamp, hwnd: z.string().min(1),
-    pid: z.number().int().nonnegative(), app: z.string().min(1),
-    title: z.string(), url: z.string().optional(),
-  }),
-  z.object({ t: z.literal("hotkey"), ts: timestamp, id: z.literal("handoff") }),
-]);
-
-const lifetime = 14 * 24 * 60 * 60 * 1000;
-const privateWindow = /\b(incognito|inprivate|private browsing|private window|1password|bitwarden|keepass(?:xc)?|banking)\b/i;
-function redact(text: string) {
-  return text
-    .replace(/\b(?:password|passwort|api[ _-]?key|token|otp|verification code)\s*[:=]?\s*\S+/gi, "[redacted]")
-    .replace(/\b(?:\d[ -]?){12,18}\d\b/g, "[redacted]");
+type Snapshot = {
+  id: string;
+  ts: number;
+  item: string;
+  focus: { hwnd: string; app: string; title: string; url?: string; monitor: number };
+  localOnly: boolean;
+  untrusted: true;
+  via: string;
+  ref?: string;
+  text?: string;
+  selection?: string;
+  focusedText?: string;
+};
+const origin = (url?: string) => {
+  const parsed = url && URL.parse(url);
+  return parsed && ["https:", "http:"].includes(parsed.protocol) ? parsed.origin : undefined;
+};
+function pageKey(url?: string) {
+  if (!url || !origin(url)) return;
+  const parsed = new URL(url);
+  parsed.username = parsed.password = "";
+  // A shared homepage alone cannot establish item identity.
+  if (parsed.pathname === "/" && !parsed.hash && !parsed.search) return;
+  return hash(parsed.href);
 }
-
-function source(event: Extract<z.infer<typeof sensorEvent>, {t: "focus"}>, exclusions: string[]) {
-  const raw = [event.app, event.title, event.url ?? ""].join("\n");
-  if (privateWindow.test(raw) || exclusions.some(s => raw.toLowerCase().includes(s.toLowerCase()))) return;
-  let url: string | undefined;
-  if (event.url) {
-    const parsed = URL.parse(event.url);
-    if (!parsed || !["http:", "https:"].includes(parsed.protocol)) return;
-    // Keep only the origin until individual page resolvers can identify safe URLs.
-    url = parsed.origin;
-  }
-  const focus = { hwnd: event.hwnd, app: redact(event.app), title: redact(event.title), url };
-  const id = createHash("sha256").update(JSON.stringify([event.ts, event.pid, focus])).digest("hex");
-  return { id, ts: event.ts, focus };
-}
-type Snapshot = NonNullable<ReturnType<typeof source>>;
 
 export class FocusRecord {
-  private readonly db: DatabaseSync;
-  private readonly clock: () => number;
-  private readonly exclusions: string[];
+  private history: History;
+  readonly policy: Policy;
   private active?: Snapshot;
   private lastFocus = -1;
+  private start = 0;
+  private breakpoint = 0;
+  private idle: "active" | "idle" | "away" = "active";
+  private activity?: Extract<Event, { t: "activity" }>;
+  private surface?: Focus;
 
-  constructor(path: string, exclusions: string[] = [], clock = Date.now) {
-    this.clock = clock;
-    this.exclusions = [...exclusions];
-    this.db = new DatabaseSync(path);
-    this.db.exec(`
-      PRAGMA journal_mode = WAL;
-      CREATE TABLE IF NOT EXISTS events (
-        id TEXT PRIMARY KEY, ts INTEGER NOT NULL, focus TEXT NOT NULL
-      );
-      CREATE INDEX IF NOT EXISTS events_time ON events(ts);
-      CREATE VIRTUAL TABLE IF NOT EXISTS focus_search USING fts5(app, title, origin);
-      CREATE TRIGGER IF NOT EXISTS focus_added AFTER INSERT ON events BEGIN
-        INSERT INTO focus_search(rowid, app, title, origin)
-        VALUES (new.rowid, new.focus ->> 'app', new.focus ->> 'title', new.focus ->> 'url');
-      END;
-      CREATE TRIGGER IF NOT EXISTS focus_removed AFTER DELETE ON events BEGIN
-        DELETE FROM focus_search WHERE rowid = old.rowid;
-      END;
-    `);
+  constructor(
+    path: string,
+    exclusions: string[] | Policy = [],
+    private clock = Date.now,
+  ) {
+    this.policy = settings.parse(Array.isArray(exclusions) ? { never: { all: exclusions } } : exclusions);
+    this.history = new History(path);
     this.expire();
   }
 
   private expire() {
-    const cutoff = this.clock() - lifetime;
-    this.db.prepare("DELETE FROM events WHERE ts <= ?").run(cutoff);
-    if (this.active && this.active.ts <= cutoff) this.active = undefined;
-    return cutoff;
+    const now = this.clock();
+    this.history.expire(now);
+    if (this.active && this.active.ts <= now - lifetime) this.clear();
+    return now;
   }
 
-  ingest(input: unknown) {
-    const event = sensorEvent.parse(input);
-    const cutoff = this.expire();
-    if (event.ts <= cutoff || event.ts > this.clock()) return;
-    if (event.t === "hotkey") {
-      return event.ts >= this.lastFocus ? this.current() : undefined;
+  clear() {
+    this.active = undefined;
+    this.surface = undefined;
+    this.activity = undefined;
+    this.idle = "active";
+  }
+
+  private revision(e: Revision, now: number) {
+    const surface = { ...e, app: e.app ?? e.source };
+    if (
+      e.source === "screen" ||
+      blocked(surface, this.policy) ||
+      blocked({ ...surface, app: e.source }, this.policy) ||
+      (e.expiresAt !== undefined && e.expiresAt <= now)
+    )
+      return;
+    const item = hash(e.source, e.account, e.item);
+    const id = hash(item, e.revision);
+    this.history.put(
+      id,
+      item,
+      e.ts,
+      now,
+      {
+        source: redact(e.source),
+        account: redact(e.account),
+        nativeItem: redact(e.item),
+        revision: redact(e.revision),
+        thread: e.thread && redact(e.thread),
+        mode: e.mode,
+        range: e.range,
+        app: redact(surface.app),
+        title: redact(e.title),
+        url: origin(e.url),
+        page: pageKey(e.url),
+        localOnly:
+          e.localOnly ||
+          localOnly(surface, this.policy) ||
+          localOnly({ ...surface, app: e.source }, this.policy),
+      },
+      { text: redact(e.text) },
+      e.expiresAt,
+    );
+  }
+
+  ingest(input: unknown): Snapshot | undefined {
+    const e = sensorEvent.parse(input);
+    const now = this.expire();
+    if (e.ts > now) return;
+    if (e.t === "revision") {
+      this.revision(e, now);
+      return;
     }
-    const snapshot = source(event, this.exclusions);
-    // Entering an excluded window must also clear the prior handoff target.
-    if (event.ts >= this.lastFocus) {
-      this.lastFocus = event.ts;
-      this.active = snapshot;
+    if (e.ts <= now - lifetime) return;
+    if (e.t === "hotkey") {
+      if (e.ts < this.lastFocus) return;
+      this.history.pin(this.active?.id);
+      return this.current();
     }
-    if (snapshot) {
-      this.db.prepare("INSERT INTO events VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING")
-        .run(snapshot.id, snapshot.ts, JSON.stringify(snapshot.focus));
+    if (e.t === "activity") {
+      this.activity = e;
+      return;
+    }
+    if (e.t === "idle") {
+      if (e.ts < this.lastFocus) return;
+      this.idle = e.state;
+      if (e.state !== "active") {
+        this.lastFocus = e.ts;
+        this.surface = undefined;
+        this.active = undefined;
+      }
+      return;
+    }
+    if (e.t === "clear") {
+      if (e.ts >= this.lastFocus) {
+        this.clear();
+        this.lastFocus = e.ts;
+      }
+      return;
+    }
+    if (e.t === "uia" && (e.ts < this.lastFocus || this.surface?.hwnd !== e.hwnd)) return;
+    const event: Focus = e.t === "uia" ? { ...this.surface!, ...e, t: "focus" } : e;
+    const latest = event.ts >= this.lastFocus;
+    const url = origin(event.url);
+    if (latest) this.lastFocus = event.ts;
+    if (blocked(event, this.policy) || (event.url && !url)) {
+      if (latest) this.clear();
+      return;
+    }
+
+    const { app, title, hwnd, pid, ts, monitor = 0 } = event;
+    const focus = { app: redact(app), title: redact(title), hwnd, monitor, url };
+    // Keep an opaque page identity even when two redacted URLs share an origin.
+    const item = event.url ? hash("screen", event.url) : hash("screen", app, pid, hwnd, focus.title);
+    const page = pageKey(event.url);
+    const match = page && this.history.resolve(page);
+    const ref = match ? match.ref : undefined;
+    const restricted = localOnly(event, this.policy) || !!(match && match.restricted);
+    const fields: string[] = [];
+    for (const raw of [event.text, event.focusedText, event.selection]) {
+      if (!raw) continue;
+      const field = redact(raw);
+      if (!fields.some((s) => s.includes(field))) fields.push(field);
+    }
+    const body = fields.length
+      ? {
+          text: fields.join("\n"),
+          focusedText: event.focusedText && redact(event.focusedText),
+          selection: event.selection && redact(event.selection),
+        }
+      : undefined;
+    const via = event.via ?? (body ? "uia" : "metadata");
+    const segment =
+      this.active &&
+      this.active.item === item &&
+      this.active.focus.hwnd === hwnd &&
+      ts - this.start < 300000 &&
+      ts >= this.lastFocus
+        ? this.start
+        : ts;
+    const id = hash(ts, pid, focus, item, body);
+    const meta = { ...focus, source: "screen", segment, via, ref, localOnly: restricted };
+    if (!this.history.put(id, item, ts, now, meta, body, body && ts + lifetime)) {
+      if (latest) this.clear();
+      return;
+    }
+    if (latest) {
+      this.idle = "active";
+      if (!this.active || segment !== this.start) this.breakpoint = ts;
+      this.start = segment;
+      this.active = { id, ts, item, focus, via, ref, localOnly: restricted, untrusted: true, ...body };
+      this.surface = { t: "focus", app, title, hwnd, pid, ts, monitor, url: event.url };
     }
   }
 
@@ -96,16 +197,87 @@ export class FocusRecord {
     return structuredClone(this.active);
   }
 
-  search(query: string) {
-    this.expire();
-    if (!query.trim()) return [];
-    const phrase = '"' + query.replaceAll('"', '""') + '"';
-    return this.db.prepare(`
-      SELECT events.id, events.ts, focus_search.app, focus_search.title, focus_search.origin
-      FROM focus_search JOIN events ON events.rowid = focus_search.rowid
-      WHERE focus_search MATCH ? ORDER BY events.ts DESC
-    `).all(phrase);
+  matchingSource(window: Pick<Focus, "app" | "title" | "url" | "pid" | "hwnd">) {
+    const s = this.surface;
+    if (
+      s &&
+      s.app === window.app &&
+      s.pid === window.pid &&
+      s.hwnd === window.hwnd &&
+      s.title === window.title &&
+      s.url === window.url
+    )
+      return this.current()?.id;
   }
 
-  close() { this.db.close(); }
+  pinned(): Snapshot | undefined {
+    this.expire();
+    const row = this.history.pinned();
+    if (!row) return;
+    const { source, segment, via, ref, localOnly: restricted, ...focus } = JSON.parse(String(row.meta));
+    return {
+      id: String(row.id),
+      ts: Number(row.ts),
+      item: String(row.item),
+      focus,
+      via,
+      ref,
+      localOnly: restricted,
+      untrusted: true,
+      ...JSON.parse(String(row.body)),
+    };
+  }
+  unpin() {
+    this.history.pin();
+  }
+  forget(id: string) {
+    this.history.forget(id);
+    if (this.active && !this.history.has(this.active.id)) this.clear();
+  }
+
+  now() {
+    const s = this.current();
+    if (!s) return;
+    const ts = this.clock(),
+      a = this.activity;
+    const state = a?.inCall
+      ? "call"
+      : a?.presenting
+        ? "presenting"
+        : a?.fullscreen
+          ? "fullscreen"
+          : a?.quiet
+            ? "quiet"
+            : "normal";
+    const web = !!s.focus.url;
+    return {
+      ts,
+      state,
+      focus: s.focus,
+      object: {
+        kind: web ? "web" : "other",
+        ref: s.ref ?? (web ? s.item : undefined),
+        level: s.ref ? "sure" : web ? "likely" : "unsure",
+        how: s.ref ? "unique source URL" : web ? "page fingerprint" : "window title",
+        title: s.focus.title,
+      },
+      alsoVisible: [],
+      dwellS: Math.floor((ts - this.start) / 1000),
+      input: this.idle !== "active" ? "idle" : a?.typingBurst ? "typing" : "paused",
+      sinceBreakpointS: Math.floor((ts - this.breakpoint) / 1000),
+      links: { offers: [], loops: [], people: [], procedures: [] },
+      signals: {},
+      via: s.via,
+      localOnly: s.localOnly,
+      sourceId: s.id,
+    };
+  }
+
+  search(query: string) {
+    this.expire();
+    return query.trim() ? this.history.search(query.trim()) : [];
+  }
+  close() {
+    this.history.close();
+  }
 }

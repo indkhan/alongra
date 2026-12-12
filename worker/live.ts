@@ -1,0 +1,137 @@
+﻿import { randomBytes } from "node:crypto";
+import { mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { spawn } from "node:child_process";
+import { WebSocketServer, WebSocket } from "ws";
+import { FocusRecord } from "./record.js";
+import { Watching } from "./sensor.js";
+import { home, loadSettings } from "./settings.js";
+
+const smoke = process.argv.includes("--smoke");
+const policy = smoke ? [] : loadSettings();
+if (!smoke) mkdirSync(home, { recursive: true });
+const record = new FocusRecord(smoke ? ":memory:" : join(home, "alongra.sqlite"), policy);
+const token = randomBytes(32).toString("hex");
+const server = new WebSocketServer({
+  host: "127.0.0.1",
+  port: 0,
+  maxPayload: 4096,
+  verifyClient: ({ req }: { req: import("node:http").IncomingMessage }) =>
+    !req.headers.origin && req.headers.authorization === "Bearer " + token,
+});
+let watching: Watching | undefined;
+let stopping = false;
+let socket: WebSocket | undefined;
+let lastState = "";
+function send(message: object) {
+  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
+}
+function update() {
+  if (!watching || stopping) return;
+  const now = record.now();
+  const data = {
+    status: watching.status,
+    running: watching.running,
+    now: now && { ...now, ts: undefined },
+    pinned: record.pinned(),
+  };
+  const encoded = JSON.stringify(data);
+  if (lastState !== encoded) {
+    lastState = encoded;
+    send({ state: data });
+  }
+}
+function stop(code = 0) {
+  if (stopping) return;
+  stopping = true;
+  watching?.pause();
+  socket?.terminate();
+  server.close();
+  record.close();
+  process.exitCode = code;
+}
+
+server.on("listening", () => {
+  const address = server.address();
+  if (typeof address !== "object" || !address) throw Error("No local socket");
+  const electron: string = createRequire(import.meta.url)("electron");
+  const ui = spawn(electron, ["desktop/main.cjs"], {
+    windowsHide: smoke,
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      ELECTRON_RUN_AS_NODE: undefined,
+      ALONGRA_PORT: String(address.port),
+      ALONGRA_TOKEN: token,
+      ALONGRA_SMOKE: smoke ? "1" : "0",
+    },
+  });
+  watching = new Watching(record, ui.pid!, update);
+  ui.on("error", () => stop(1));
+  ui.on("exit", (code) => stop(code ?? 1));
+  process.once("SIGINT", () => {
+    ui.kill();
+    stop();
+  });
+  process.once("SIGTERM", () => {
+    ui.kill();
+    stop();
+  });
+});
+server.on("connection", (ws) => {
+  if (socket) return ws.close();
+  socket = ws;
+  ws.once("close", () => {
+    if (!stopping) watching?.pause();
+    socket = undefined;
+    lastState = "";
+  });
+  ws.on("error", () => ws.terminate());
+  let query = "";
+  const results = () => send({ results: record.search(query) });
+  const maintenance = setInterval(() => {
+    update();
+    if (query) results();
+  }, 30000);
+  ws.once("close", () => clearInterval(maintenance));
+  ws.on("message", async (raw) => {
+    if (!watching || stopping) return;
+    try {
+      const m = JSON.parse(raw.toString());
+      switch (m.action) {
+        case "start":
+          if (!smoke) watching.start();
+          break;
+        case "pause":
+          watching.pause();
+          break;
+        case "unpin":
+          record.unpin();
+          break;
+        case "handoff": {
+          const pin = await watching.handoff();
+          if (!stopping && watching.running)
+            send({ notice: pin ? "Source pinned" : "No eligible source was captured" });
+          break;
+        }
+        case "search":
+          if (typeof m.query === "string") {
+            query = m.query.slice(0, 512);
+            results();
+          }
+          break;
+        case "forget":
+          if (typeof m.id === "string") {
+            record.forget(m.id);
+            results();
+          }
+          break;
+      }
+      update();
+    } catch {
+      send({ notice: "Could not complete the request. Check the sensor and try again." });
+    }
+  });
+  update();
+});

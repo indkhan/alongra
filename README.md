@@ -22,10 +22,14 @@ An always-on AI layer on my laptop. It sees what I'm doing, knows me, offers to 
 - [UX](docs/ux.md) — how it looks and feels (in progress)
 
 ## Status
-The [v1 review](docs/v1-review.md) is incorporated into the design through [ADR 0031](docs/adr/0031-handoffs-and-memory.md). The integrated app remains to be built. The setup wizard and Brief Bar are approved.
+**M1 — Sees** is ready for the [build plan’s](docs/spec.md#18-build-plan) real-use trial. The local Windows app observes the foreground window, pins a source across window switches, and searches redacted history. Model answers, connected accounts, and execution come in later milestones.
 
-**M1 is underway.** The [worker](worker/record.ts) accepts synthetic focus and handoff events, keeps a searchable SQLite history and returns the source captured at handoff. Live sensing and the desktop UI are still pending. Follow the [build plan](docs/spec.md#18-build-plan) and [memory plan](docs/design/08-memory/memory-v1-draft.md).
+## Run on Windows
 
-## Run the worker demo
+Use Node.js 22.18+ with SQLite FTS5, npm, stable Rust (MSVC), and Visual Studio C++ Build Tools with a Windows SDK. Run `npm ci` once and `npm start` from the repository. The first launch may download Electron and build Windows bindings.
 
-Use Node.js 22.18+ with SQLite FTS5 and npm. Run `npm ci`, then `npm test` and `npm run demo`. The demo uses an in-memory database and [synthetic events](worker/fixtures/focus.jsonl). It does not read the desktop or contact a model. The initial exclusion and redaction rules have only been tested on fixtures.
+1. Alongra opens paused. Check [capture settings](docs/m1.md) before choosing **Start watching**.
+2. Use **Alt+Space** over another window to pin its source. If that shortcut is taken, Alongra automatically uses **Ctrl+Shift+Space**. The panel shows the active shortcut. You can switch away and inspect the pin or search local history. Pinning does not authorize actions.
+3. Use **◒** to collapse or expand the floating panel. Drag the header to move it. **Pause** stops sensing. **×** exits. Watching starts off on every launch.
+
+Run `npm test` for worker tests and `npm run demo` for a synthetic, in-memory replay. On Windows, `npm run test:windows` opens two temporary test windows, checks UI Automation and local OCR, and verifies the Electron startup handshake. The tests use disposable storage.
