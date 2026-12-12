@@ -1,12 +1,23 @@
-﻿const { app, BrowserWindow, globalShortcut, ipcMain, screen, nativeTheme } = require("electron");
+const { app, BrowserWindow, globalShortcut, ipcMain, screen, nativeTheme } = require("electron");
 const { join } = require("node:path");
 const { readFileSync, writeFileSync } = require("node:fs");
 const WebSocket = require("ws");
 const { ALONGRA_PORT: port, ALONGRA_TOKEN: token, ALONGRA_SMOKE: check } = process.env;
 delete process.env.ALONGRA_TOKEN;
 const smoke = check === "1";
+if (process.env.ALONGRA_REPLAY === "1")
+  process.on("uncaughtException", (error) => {
+    console.error(error);
+    process.exit(1);
+  });
 app.setName("Alongra");
-app.setPath("userData", join(app.getPath("appData"), smoke ? "Alongra Test" : "Alongra"));
+app.setPath(
+  "userData",
+  join(
+    process.env.ALONGRA_REPLAY === "1" ? process.env.APPDATA : app.getPath("appData"),
+    smoke ? "Alongra Test" : "Alongra",
+  ),
+);
 if (!app.requestSingleInstanceLock()) app.quit();
 app.whenReady().then(async () => {
   const position = join(app.getPath("userData"), "pill-position.json");
@@ -41,6 +52,7 @@ app.whenReady().then(async () => {
     title: "Alongra",
     webPreferences: {
       preload: join(__dirname, "preload.cjs"),
+      backgroundThrottling: process.env.ALONGRA_REPLAY !== "1",
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
@@ -164,6 +176,7 @@ app.whenReady().then(async () => {
   ws.on("error", () => app.exit(1));
   ws.on("close", () => app.quit());
   ws.on("message", (raw) => {
+    if (win.isDestroyed()) return;
     const data = JSON.parse(raw.toString());
     if (data.state) {
       setWatching(data.state.running);
@@ -197,8 +210,22 @@ app.whenReady().then(async () => {
     post(data);
   });
   ipcMain.on("action", (event, message) => {
-    if (event.sender !== win.webContents || event.senderFrame !== win.webContents.mainFrame) return;
-    if (message.action === "ready" && smoke) {
+    if (
+      win.isDestroyed() ||
+      event.sender !== win.webContents ||
+      event.senderFrame !== win.webContents.mainFrame
+    )
+      return;
+    if (message.action === "ready" && process.env.ALONGRA_REPLAY === "1") {
+      win.showInactive();
+      require("./replay.cjs")(win).then(
+        () => app.exit(0),
+        (err) => {
+          console.error(err);
+          app.exit(1);
+        },
+      );
+    } else if (message.action === "ready" && smoke) {
       console.log("Desktop received paused worker state");
       setWatching(true);
       const key = shortcut;
@@ -216,7 +243,7 @@ app.whenReady().then(async () => {
     else send(message);
   });
   if (smoke) setTimeout(() => app.exit(1), 8000).unref();
-  else {
+  else if (process.env.ALONGRA_REPLAY !== "1") {
     win.show();
     win.setAlwaysOnTop(true, "pop-up-menu");
     win.moveTop();

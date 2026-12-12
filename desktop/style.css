@@ -395,3 +395,110 @@ article button {
     }
   }
 }
+#answer > p,
+article p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+#answer > p {
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 450;
+  margin: 4px 0 8px;
+}
+#answer > small {
+  display: block;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+#progress {
+  margin-bottom: 9px;
+  color: var(--peach);
+}
+#cancel,
+.dismiss {
+  margin-left: auto;
+}
+#all,
+.dismiss,
+.edit,
+#cancel,
+#addServer summary {
+  color: var(--peach);
+}
+.sheet {
+  border-top: 1px solid var(--edge);
+  margin-top: 10px;
+  padding-top: 8px;
+}
+.sheet .line {
+  margin: 5px 0;
+}
+.sheet strong {
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1;
+}
+.sheet input,
+.sheet textarea,
+.sheet select {
+  border: 1px solid #494950;
+  background: #26262b;
+  color: inherit;
+  font: inherit;
+  border-radius: 8px;
+  padding: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.sheet textarea {
+  resize: vertical;
+  width: 100%;
+  user-select: text;
+}
+.sheet input {
+  flex: 1;
+}
+.sheet :is(input, textarea, select):focus {
+  outline: 1px solid var(--orange);
+}
+.sheet p {
+  color: #c3c3cc;
+  line-height: 1.55;
+}
+.sheet .primary {
+  color: #18181b;
+  background: var(--orange);
+  padding: 7px 12px;
+  font-weight: 650;
+}
+.sheet .primary:hover,
+#widen:enabled:hover {
+  background: #ffad6a;
+}
+.sheet :disabled {
+  opacity: 0.55;
+}
+#entries {
+  max-height: 172px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#addServer,
+#tools {
+  margin-top: 12px;
+}
+#schema {
+  font-size: 11px;
+  max-height: 110px;
+  white-space: pre-wrap;
+  overflow: auto;
+  user-select: text;
+}
+#addServer summary::before {
+  content: "+";
+}
+#addServer[open] summary::before {
+  content: "−";
+}

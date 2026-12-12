@@ -1,0 +1,166 @@
+(() => {
+  let editing,
+    server,
+    tools = [],
+    busy = false;
+  function feedback(text) {
+    get("progress").hidden = !text && !busy;
+    get("feedback").textContent = text;
+  }
+  function button(label, click) {
+    const b = element("button", label);
+    b.onclick = click;
+    return b;
+  }
+  function card(d, owner = false) {
+    const article = element("article", ""),
+      detail = element("details", ""),
+      head = element("summary", "");
+    const label = element("small", owner ? d.page : d.app);
+    label.className = "label";
+    head.append(
+      label,
+      element("span", d.title || d.app),
+      element("small", new Date(d.ts).toLocaleDateString()),
+      element("b", "View"),
+    );
+    detail.append(head, element("p", d.excerpt), element("small", new Date(d.ts).toLocaleString()));
+    if (owner) {
+      const edit = button("Edit", () => {
+        editing = d.id;
+        get("scope").value = d.scope;
+        get("page").value = d.page;
+        get("note").value = d.excerpt;
+        get("save").textContent = "Save correction";
+        get("discard").hidden = false;
+        get("note").focus();
+      });
+      edit.className = "edit";
+      detail.append(edit);
+    }
+    detail.append(
+      button("Forget", () => {
+        if (confirm("Forget this item and all its revisions, including its notebook history?")) {
+          if (d.id === editing) discard();
+          send("forget", { id: d.id });
+        }
+      }),
+    );
+    article.append(detail);
+    return article;
+  }
+  function discard() {
+    editing = undefined;
+    get("note").value = get("scope").value = "";
+    get("save").textContent = "Remember";
+    get("discard").hidden = true;
+  }
+  function sheet(id) {
+    for (const node of document.querySelectorAll(".sheet")) node.hidden = node.id !== id;
+    if (id) {
+      disclose("info", "guide", false);
+      send("overview");
+      get(id).scrollIntoView({ block: "nearest" });
+    } else get("query").focus();
+  }
+  for (const b of document.querySelectorAll(".dismiss")) b.onclick = () => sheet();
+  get("notes").onclick = () => sheet("notebook");
+  get("accounts").onclick = () => sheet("connections");
+  get("discard").onclick = discard;
+  get("save").onclick = () => {
+    const scope = get("scope").value.trim(),
+      text = get("note").value.trim();
+    if (!scope || !text) return feedback("Enter a topic and a note.");
+    send("remember", { note: { page: get("page").value, scope, text, replaces: editing } });
+  };
+  get("cancel").onclick = () => send("cancel");
+  get("service").onchange = get("filter").oninput = () => {
+    get("more").hidden = true;
+    get("filter").disabled = get("service").value === "Notifications";
+  };
+  for (const id of ["sync", "more"])
+    get(id).onclick = () =>
+      send("sync", { source: get("service").value, query: get("filter").value, more: id === "more" });
+  function json(id, fallback, fn) {
+    try {
+      fn(JSON.parse(get(id).value || fallback));
+    } catch {
+      feedback("Enter valid JSON.");
+    }
+  }
+  get("add").onclick = () => {
+    const endpoint = get("endpoint").value.trim(),
+      name = get("alias").value.trim();
+    if (!name || !endpoint) return feedback("Enter a server name and address.");
+    json("args", "[]", (args) =>
+      send("server", {
+        name,
+        config: /^https?:/i.test(endpoint)
+          ? { kind: "http", url: endpoint }
+          : { kind: "stdio", command: endpoint, args },
+      }),
+    );
+  };
+  get("tool").onchange = () => {
+    const t = tools[get("tool").selectedIndex];
+    get("params").value = "";
+    get("schema").textContent = t ? [t.description, JSON.stringify(t.inputSchema, null, 2)].join("\n") : "";
+  };
+  get("runRead").onclick = () =>
+    json("params", "{}", (args) => send("read", { name: server, tool: get("tool").value, args }));
+  window.alongra.listen((m) => {
+    if ("busy" in m) {
+      busy = m.busy;
+      if (!busy && get("answer").hidden) get("results").hidden = false;
+      get("cancel").hidden = !busy;
+      for (const id of ["sync", "more", "runRead", "add", "service", "filter"]) get(id).disabled = busy;
+      get("filter").disabled = busy || get("service").value === "Notifications";
+    }
+    if ("statusLine" in m) feedback(m.statusLine);
+    if ("answer" in m) {
+      const a = m.answer,
+        root = get("answer");
+      root.replaceChildren();
+      root.hidden = !a;
+      get("results").hidden = !!a;
+      if (a) {
+        root.append(
+          element("p", a.text),
+          element("small", a.model + " · " + (a.semantic ? "Hybrid search" : "Keyword search")),
+        );
+        for (const d of a.sources) root.append(card(d));
+        get("content").scrollTop = 0;
+        get("query").select();
+      }
+    }
+    if (m.saved) discard();
+    if (m.memory) get("entries").replaceChildren(...m.memory.map((d) => card(d, true)));
+    if ("more" in m) get("more").hidden = !m.more;
+    if (m.servers) {
+      get("servers").replaceChildren(
+        ...m.servers.map((name) => {
+          const line = element("div", "");
+          line.className = "line";
+          line.append(
+            element("strong", name),
+            button("Browse tools", () => {
+              if (busy) return;
+              server = name;
+              get("tools").hidden = true;
+              send("tools", { name });
+            }),
+            button("Disconnect", () => send("server", { name, config: null })),
+          );
+          return line;
+        }),
+      );
+      if (!m.servers.includes(server)) get("tools").hidden = true;
+    }
+    if (m.tools) {
+      tools = m.tools;
+      get("tools").hidden = !tools.length;
+      get("tool").replaceChildren(...tools.map((t) => element("option", t.name)));
+      get("tool").onchange();
+    }
+  });
+})();

@@ -1,4 +1,4 @@
-﻿const get = (id) => document.getElementById(id);
+const get = (id) => document.getElementById(id);
 const send = (action, fields = {}) => window.alongra.send({ action, ...fields });
 const describe = (f) => [f.app.replace(/\.exe$/i, ""), f.url].filter(Boolean).join(" · ");
 const mode = { uia: "Window text", ocr: "Local OCR", metadata: "Title only" };
@@ -21,17 +21,31 @@ get("info").onclick = () => disclose("info", "guide", get("guide").hidden);
 get("inspect").onclick = () => disclose("inspect", "previewBox", get("previewBox").hidden);
 function search() {
   wide = false;
+  get("answer").hidden = true;
+  get("results").hidden = false;
+  if (!get("query").value.trim()) send("reset");
+  else if (!get("cancel").hidden) send("cancel");
   get("widen").disabled = !get("query").value.trim();
   send("search", { query: get("query").value });
 }
 get("query").oninput = search;
 get("search").onsubmit = (e) => {
   e.preventDefault();
+  get("answer").hidden = true;
+  get("results").hidden = true;
+  send("ask", { query: get("query").value });
+};
+get("all").onclick = () => {
   wide = true;
   render();
 };
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    const close = document.querySelector(".sheet:not([hidden]) .dismiss");
+    if (close) {
+      close.click();
+      return;
+    }
     if (get("query").value) {
       e.preventDefault();
       get("query").value = "";
@@ -46,6 +60,7 @@ function element(type, text) {
 }
 function render() {
   const root = get("results");
+  get("all").hidden = wide || rows.length < 2;
   root.replaceChildren();
   if (!rows.length && get("query").value.trim()) root.append(element("p", "No matches in local history"));
   const seen = new Set();

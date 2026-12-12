@@ -51,6 +51,10 @@
           <span class="label">Now</span><span id="now"></span><span id="detail"></span>
         </div>
         <p id="notice" role="status" hidden></p>
+        <div class="line" id="progress" hidden>
+          <span id="feedback" role="status"></span><button id="cancel" hidden>Stop</button>
+        </div>
+        <section id="answer" aria-live="polite" hidden></section>
         <div id="results"></div>
         <form id="search">
           <svg viewBox="0 0 20 20">
@@ -60,12 +64,13 @@
           <input
             id="query"
             type="search"
-            aria-label="Search local history"
-            placeholder="Search local history"
-            maxlength="512"
+            aria-label="Ask Alongra or search history"
+            placeholder="Ask a question or search your history"
+            maxlength="2048"
             autocomplete="off"
           />
-          <button id="widen" disabled>Search <kbd>↵</kbd></button>
+          <button type="button" id="all" hidden>All matches</button>
+          <button id="widen" disabled>Ask <kbd>↵</kbd></button>
         </form>
         <footer>
           <button id="info" aria-expanded="true">
@@ -74,14 +79,78 @@
               <path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2" /></svg
             >On this device
           </button>
+          <button id="notes">Notebook</button>
+          <button id="accounts">Accounts</button>
           <span id="shortcut"></span><button id="escape" title="Return to pill"><kbd>Esc</kbd></button>
         </footer>
         <p id="guide">
           Watching reads the active window’s title, site and visible text. Pinning can use local OCR if text
           is missing. Images are discarded. Text expires after 14 days. Titles and sites stay until forgotten.
         </p>
+        <section id="notebook" class="sheet" hidden>
+          <div class="line"><strong>Notebook</strong><button class="dismiss">Done</button></div>
+          <div id="entries"></div>
+          <div class="line">
+            <select id="page" aria-label="Notebook page">
+              <option value="me">About me</option>
+              <option value="rules">Rules</option>
+              <option value="now">This week</option>
+              <option value="journal">Journal</option>
+              <option value="people">People</option>
+              <option value="projects">Projects</option></select
+            ><input id="scope" placeholder="Scope or topic" maxlength="120" />
+          </div>
+          <textarea id="note" rows="2" placeholder="What should I remember?" maxlength="4000"></textarea>
+          <div class="line">
+            <button class="primary" id="save">Remember</button
+            ><button id="discard" hidden>Cancel edit</button>
+          </div>
+        </section>
+        <section id="connections" class="sheet" hidden>
+          <div class="line"><strong>Read from an account</strong><button class="dismiss">Done</button></div>
+          <p>
+            Uses your signed-in apps. Each read saves a batch to local history, even when screen watching is
+            off.
+          </p>
+          <div class="line">
+            <select id="service" aria-label="Account">
+              <option>Gmail</option>
+              <option>Sent</option>
+              <option>Calendar</option>
+              <option>Notion</option>
+              <option>GitHub</option>
+              <option>Notifications</option>
+            </select>
+            <input id="filter" placeholder="Optional search in this account" maxlength="512" />
+            <button id="sync" class="primary">Read</button><button id="more" hidden>Next batch</button>
+          </div>
+          <div id="servers"></div>
+          <details id="addServer">
+            <summary>Add MCP server</summary>
+            <p>Use a trusted server. Local commands run as you. Keep credentials out of these fields.</p>
+            <div class="line">
+              <input id="alias" placeholder="Name" /><input
+                id="endpoint"
+                placeholder="HTTPS URL or executable"
+              />
+            </div>
+            <div class="line">
+              <input id="args" placeholder="Arguments as a JSON array" /><button id="add">Add server</button>
+            </div>
+          </details>
+          <div id="tools" hidden>
+            <select id="tool" aria-label="Read tool"></select>
+            <pre id="schema"></pre>
+            <div class="line">
+              <input id="params" placeholder="JSON arguments" /><button id="runRead" class="primary">
+                Run read
+              </button>
+            </div>
+          </div>
+        </section>
       </section>
     </main>
     <script src="view.js"></script>
+    <script src="knowledge.js"></script>
   </body>
 </html>

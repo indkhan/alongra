@@ -68,6 +68,10 @@ server.on("listening", () => {
       ALONGRA_PORT: String(address.port),
       ALONGRA_TOKEN: token,
       ALONGRA_SMOKE: smoke ? "1" : "0",
+      ALONGRA_REPLAY:
+        process.argv.includes("--desktop-replay") && home.startsWith(join(process.cwd(), "dist", "replay-"))
+          ? "1"
+          : "0",
     },
   });
   watching = new Watching(record, ui.pid!, update);
