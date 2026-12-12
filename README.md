@@ -16,16 +16,16 @@ An always-on AI layer on my laptop. It sees what I'm doing, knows me, offers to 
 - **Local execution, cloud models** — no cloud compute bill.
 
 ## Docs
+- [Product memo](docs/product-memo.md) — start here for the experience we're building toward
 - [Spec](docs/spec.md) — how it works, components, interfaces, build plan
 - [Decisions (ADRs)](docs/adr/README.md) — why it's built this way
 - [UX](docs/ux.md) — how it looks and feels (in progress)
 
 ## Status
-Design phase, complete for v1. The [setup wizard](docs/ux.md#11-onboarding) and the [Brief Bar](docs/ux.md#1-pill--handoff) are approved. On 2026-12-10, a full review found the last unplanned parts. Each got research and an owner decision ([v1 gaps](docs/design/12-v1-gaps/DECISIONS.md)):
-- the screen → offer engine ([ADR 0025](docs/adr/0025-screen-to-offer.md));
-- the agents' computers and grants ([0026](docs/adr/0026-agent-computers-and-grants.md));
-- WhatsApp via wacli ([0027](docs/adr/0027-whatsapp-wacli-read-only.md));
-- meetings ([0028](docs/adr/0028-meetings.md));
-- any MCP plus GitHub ([0029](docs/adr/0029-any-mcp-and-github.md)).
+The [v1 review](docs/v1-review.md) is incorporated into the design through [ADR 0031](docs/adr/0031-handoffs-and-memory.md). The integrated app remains to be built. The setup wizard and Brief Bar are approved.
 
-**Next:** build the whole application in one plan ([spec §18](docs/spec.md#18-build-plan)): six short spikes, then M1–M6, with memory's four steps ([build draft](docs/design/08-memory/memory-v1-draft.md), ADR [0023](docs/adr/0023-memory-record-notebook-loops.md), [0024](docs/adr/0024-ai-call-categories.md)) built inside them.
+**M1 is underway.** The [worker](worker/record.ts) accepts synthetic focus and handoff events, keeps a searchable SQLite history and returns the source captured at handoff. Live sensing and the desktop UI are still pending. Follow the [build plan](docs/spec.md#18-build-plan) and [memory plan](docs/design/08-memory/memory-v1-draft.md).
+
+## Run the worker demo
+
+Use Node.js 22.18+ with SQLite FTS5 and npm. Run `npm ci`, then `npm test` and `npm run demo`. The demo uses an in-memory database and [synthetic events](worker/fixtures/focus.jsonl). It does not read the desktop or contact a model. The initial exclusion and redaction rules have only been tested on fixtures.

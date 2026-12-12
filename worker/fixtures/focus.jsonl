@@ -1,0 +1,3 @@
+{"t":"focus","ts":100,"hwnd":"1","pid":210,"app":"Editor","title":"Survey results"}
+{"t":"hotkey","ts":105,"id":"handoff"}
+{"t":"focus","ts":110,"hwnd":"2","pid":220,"app":"Browser","title":"Library","url":"https://library.example/catalog?token=sample"}

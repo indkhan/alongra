@@ -1,0 +1,109 @@
+﻿1
+00:00:00,350 --> 00:00:02,810
+This is me. One pair of hands.
+
+2
+00:00:03,900 --> 00:00:07,941
+And tonight, a hundred people
+are coming to see my first film.
+
+3
+00:00:08,650 --> 00:00:11,598
+Small problem. We just lost the room.
+
+4
+00:00:12,450 --> 00:00:17,560
+See that little orange dot? That's Alongra.
+It lives on top of Windows.
+
+5
+00:00:18,350 --> 00:00:24,088
+It sees the cancellation, remembers our guest list,
+and offers to find another cinema.
+
+6
+00:00:24,200 --> 00:00:27,311
+Alt, space. There's the brief. I hit enter.
+
+7
+00:00:29,350 --> 00:00:32,647
+I get back to the last shot. It gets to work.
+
+8
+00:00:34,150 --> 00:00:39,191
+One click shows me what needs a decision.
+Everything else stays tucked away.
+
+9
+00:00:40,200 --> 00:00:43,613
+Open the board, and I can
+see the whole production.
+
+10
+00:00:45,200 --> 00:00:48,450
+But this is my favorite part.
+Switch to the wall.
+
+11
+00:00:50,050 --> 00:00:54,044
+It's like there's a tiny studio
+living inside my laptop.
+
+12
+00:00:54,650 --> 00:00:59,923
+One agent has its own browser.
+Another checks the subtitles in a terminal.
+
+13
+00:01:00,050 --> 00:01:03,765
+There's even a separate Windows
+session to package the files.
+
+14
+00:01:04,850 --> 00:01:07,589
+I can open any tile and watch it work.
+
+15
+00:01:08,650 --> 00:01:12,575
+Wait. That room has stairs.
+My brother uses a wheelchair.
+
+16
+00:01:14,050 --> 00:01:19,649
+I take over. The agent pauses.
+I pick step-free access, then hand it back.
+
+17
+00:01:21,050 --> 00:01:24,114
+There. A hundred and twenty seats. And a lift.
+
+18
+00:01:25,700 --> 00:01:28,880
+I want it to remember that.
+For every screening.
+
+19
+00:01:30,350 --> 00:01:36,088
+It finds the terms in the venue email and
+checks the price against my budget in Notion.
+
+20
+00:01:37,100 --> 00:01:41,211
+I approve the booking. Only then
+does it tell me we've got the room.
+
+21
+00:01:43,200 --> 00:01:46,869
+Now the invite has the new
+address. I hold to send.
+
+22
+00:01:48,200 --> 00:01:51,450
+And my brother?
+He gets the best seat in the house.
+
+23
+00:01:55,850 --> 00:01:58,984
+Alongra. Intelligence alongside you.
+
+

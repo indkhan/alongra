@@ -1,0 +1,20 @@
+{
+  "name": "alongra",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test dist/worker/record.test.js",
+    "demo": "npm run build && node dist/worker/replay.js worker/fixtures/focus.jsonl"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

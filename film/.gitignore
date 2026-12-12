@@ -1,0 +1,12 @@
+﻿.deps/
+__pycache__/
+*.bin
+*.onnx
+*.npy
+*.log
+*.wav
+*.mp3
+*.mp4
+*.jpg
+check.png
+

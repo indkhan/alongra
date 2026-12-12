@@ -43,20 +43,18 @@ These three map onto how the best agents work today:
 
 - **One SQLite database** (WAL). It has a row per item: email, calendar event, Notion page revision, chat message, site-check snapshot, screen moment, a turn with the owner, a job step or receipt.
 - Each item stores:
-  - its source and native id (Gmail thread id, URL…);
-  - people, time and text;
-  - a hash;
-  - its revision.
+  - source, account, native item ID and revision as stable identity, separate from thread and media hash
+  - event and ingest times, participants, content, parent references, allowed destinations and expiry
+  - import mode (history, reconnect or live). Replays merge by identity. Historical evidence can explain a fresh event without triggering a second action.
 
   Blobs (attachments, audio, screenshots) are files named by hash.
 - **Sent mail and the owner's own messages are first-class.** That is where the owner's questions and promises live.
-- **Attachments and voice notes** are turned into text on arrival: PDF/DOCX to text, and audio transcribed in the cloud (ADR 0020).
+- Extract permitted attachments and transcribe eligible audio with Listening. Keep original media available by reference. Local-only content stays local throughout retrieval and delegation (spec §15).
 - **Screen moments** come from the sensor (UIA text, URL, window; see the [screen REPORT](experiments/screen/REPORT.md)) and are kept 14 days.
 - **Search:**
   - SQLite FTS5 for words, with umlaut folding and trigram for compounds and short ids.
-  - Cloud embeddings in `sqlite-vec` for meaning.
-  - Weighted rank fusion of the two.
-  - **A cloud reranker on the top 50, then the top 20 snippets to the model.** In our [experiment](experiments/retrieval/README.md), the reranker was the step that lifted results from 89% to 97%, mostly on German↔English questions. It's one cheap API call, so it stays.
+  - For cloud-eligible sources, combine multilingual embeddings in `sqlite-vec` with weighted text ranking and rerank the candidates. Local-only content stays in local search. Apply destination policy to the query too.
+  - Start with 50 candidates and 20 snippets where useful. Let the model expand from any hit. The [local experiment](experiments/retrieval/results-e5-large.txt) found at least one relevant item in the top three for 97% of 38 synthetic queries with weighted fusion and reranking. All required evidence appeared in the top five for 89%. Validate complete answers and cloud providers separately.
 - The index also covers the notebook pages, so one `recall` finds both what happened and what alongra knows.
 
 ## 3. Notebook (the model writes; plain Markdown; under git)
@@ -78,10 +76,10 @@ memory/
 
 - **Every line names its source**, so "sure vs learned" is visible:
   - `Exam: Robotics, 3 Feb 09:00, Audimax [src:gmail:18c2a…]`
-  - `Prefers trains over night buses [you:2026-12-03]`
-  - `Usually records user-study sessions in Zoom and transcribes them the same day [learned: 2 sessions, 28 Nov + 5 Dec]`
+  - `Prefers trains over night buses [you:turn-62]`
+  - `Usually transcribes study sessions the same day [learned:job-31,job-42]`
 
-  Code checks every tag on write: a `src:` id must exist in the record, and a `you:` tag must match a turn where the owner said it. A line with no valid tag is rejected.
+  Validate every reference against the record, including each supporting job and the exact owner turn. Keep the scope and any superseded turn alongside the instruction. A date alone cannot identify two same-day corrections.
 - **Owner lines win.** A `[you:]` line can be changed only in a run the owner started. Background runs can add a learned line beside it (for example, "you said X, but the last 3 times you did Y"), but can't overwrite it.
 - **Size caps keep the always-loaded part small and cacheable.** `me` + `rules` + `now` + `index` stay at about 4–6k tokens; everything else loads on demand. These are the same caps the market uses: Hermes 2.2k/1.4k chars, OpenClaw 20k/60k, Claude Code 200 lines.
 - **Git commit after every change.** That gives history, Undo, and "what did you change about me this week?" for free.
@@ -112,7 +110,7 @@ memory/
   - chat with alongra.
 - Casual remarks don't become loops. A loop needs a `why` or a `matters_by`.
 - A loop is **resolved** only with evidence or the owner's word.
-- A loop is **dropped** when its date passes, or when the owner says it's not needed.
+- A missed `matters_by` triggers reassessment. Keep overdue promises open. Drop only on explicit expiry of the opportunity, evidence that it is no longer relevant, or owner cancellation. Record the reason. Track each requested contribution separately from the overall collection and downstream job.
 
 **Fixed point:** a dated thing the owner is committed to: an exam, a final, a trip, an appointment, a deadline someone set.
 - Fields: `what`, `when`, `where`, `source`, `superseded_by`.
@@ -159,7 +157,7 @@ Every AI call belongs to a category. The owner picks the model for each category
 - Every trace and receipt names the model used, so the owner can compare and switch per category.
 
 **Changes from earlier plans:**
-- **The Quick model reads every email, message and Notion change.** The owner decided this on 2026-12-10 (ADR 0024 amends ADR 0020). Screen moments stay code-first. We avoid silent filter misses: the newsletter with the HiWi job, or the recording sent by the wrong person. A weekly Deep run re-checks a sample of the items Quick passed over.
+- Quick reads eligible connector changes and settled screen segments (ADR 0025). Revisit uncertain matches when new evidence arrives, including owner replies. Sample missed items weekly within source permissions.
 - **No digest cadence and no fast-path rules to tune.** Triage plus heartbeat covers both.
 - **Dream gates, copied from OpenClaw because they are cheap and proven:**
   - never promote text that came from outside mail or web into `me`/`rules`;
@@ -169,7 +167,7 @@ Every AI call belongs to a category. The owner picks the model for each category
 ## 6. What a chat run sees, and "never ask twice"
 
 - **Always loaded (cached prefix):** role and tools, then `me`, `rules`, `now` and `index`.
-- **Active recall:** before the strong model answers, a cheap step reads the message plus `index.md` and loads the 0–3 pages or records that clearly matter. This is the same idea as Muse Active Memory and OpenClaw's active memory. It catches what the model wouldn't think to search for.
+- **Active recall:** prefetch likely evidence from the message and index. The orchestrator can search further, open sources and ignore stale suggestions. A procedure is optional experience. Its absence never blocks a new task.
 - **Tools** (about 8; the Agent SDK file tools cover the notebook):
   - `recall(query)`, `open(id)` and `sql` (read-only, code mode, ADR 0022);
   - notebook read/write/edit, with path rules by run type;
@@ -179,11 +177,8 @@ Every AI call belongs to a category. The owner picks the model for each category
   - `commit.request` (the gate).
 - **`ask` checks memory first.** This is code, not a prompt.
   1. When any run calls `ask(question)`, the tool first runs `recall` over the notebook, the record and past turns.
-  2. If it finds a likely answer, it returns it to the model ("you may already know: 'Prefers Zoom' [you:2026-12-03]") and the model decides.
-  3. If it still asks, the owner's answer is written straight to the journal and the right page with a `[you:date]` tag.
-
-  So a second ask of the same thing must get past a recorded answer.
-- Corrections in chat take effect at once. They go in the tail for the current run and on the page for every later run.
+  2. Return likely answers with source, scope and freshness. A fact can spare a repeat question. A prior approval cannot authorize a different job.
+  3. Record answers against the exact owner turn. Apply a correction immediately to this job. Save durable instructions only at the expressed scope, superseding older instructions within that scope. Observations may inform suggestions. “This time” stays job-local.
 
 ## 7. Procedures: "this is how you do it, I can take over"
 
@@ -199,8 +194,8 @@ Every AI call belongs to a category. The owner picks the model for each category
   - the steps;
   - pitfalls;
   - `learned from` (dates and sources).
-- **Use:** when a loop closes or a trigger matches a procedure's "when to use", consider offers it: "Ali's recording is here. Your usual: transcribe, save to `study/recordings`, open a T3 Code session with the coding prompt. Do it?"
-- **Becoming standing:** a learned procedure is a *suggestion* until the owner accepts it once. Then it moves to the owning Crew member's playbook or `rules.md`. Every effect still goes through trust and the gate (ADR 0004/0005).
+- **Use:** the model can adapt a procedure to the current evidence and offer the outcome. A yes runs that job once.
+- **Standing instructions:** only an explicit request for future behavior or acceptance of a clearly labeled recurring proposal changes the playbook or rules. Record the owner's exact turn, scope, trigger and allowed effects. Check each effect against current authority (ADR 0031).
 - Watching the owner do it once ([#1](https://github.com/indkhan/alongra/issues/1)) and agents improving themselves ([#3](https://github.com/indkhan/alongra/issues/3)) are later steps on this same mechanism.
 
 ## 8. The owner's five moments, walked through
@@ -210,11 +205,10 @@ Every AI call belongs to a category. The owner picks the model for each category
    - Two days pass with no reply. The heartbeat finds the loop due and runs `recall`, then a site check of the event page. The page now says travel isn't covered.
    - Consider reads `me.md` ("bachelor's student [src:…]") and notices the event targets master's students.
    - Offer: "Mistral's page says travel isn't covered, and the event is for master's students. Confirm before you book?" The loop stays open on the unanswered part.
-2. **The recording from someone else.**
-   - Loop "Need a user-study recording" came from the owner's message to Lena.
-   - Jonas sends a 10-minute audio: "here's my recording". It is transcribed on arrival.
-   - Triage sees the loop index and matches by meaning, not by sender. Consider closes the loop with that evidence and finds `procedures/user-study-recording.md`.
-   - Offer: "Recording from Jonas. Run your usual (transcribe, save, start the T3 Code session)?"
+2. **Monio Voice Lab.**
+   - I ask multiple people for recordings. A ten-minute audio file arrives with a vague caption or none. It might come through someone else.
+   - The model checks what I asked for, replies, other plausible projects, the file and current T3 work. My later thanks can disambiguate it. Reconsider the same candidate without creating a duplicate offer.
+   - If supported, link this contribution to the right request. Keep other outstanding requests open. Offer implementation in the exact project, preserving the original audio. Track receipt of the file separately from verified completion of the work.
 3. **"Keep checking my webmail."**
    - This makes a standing watch: a site check every 2 days, with the model running only on change.
    - New deadline mails become loops, and `now.md` gains their dates.
@@ -242,12 +236,10 @@ Every AI call belongs to a category. The owner picks the model for each category
 3. **Authorized effects.** Sends, payments and deletes go through the gate with trust and dedupe (ADR 0004/0005). Taking over a procedure is no exception.
 4. **Attention.** Delivery follows ADR 0018/0006 with Windows quiet. The emergency lane is unchanged.
 5. **Forget reaches everything.**
-   - Deleting a record item also removes the lines whose *only* tag was that item. A line with other sources keeps its other tags.
-   - The item is removed from the index.
-   - It is stripped from loop evidence.
-   - Git history is squashed on request.
-
-   This is plain code over source tags; no model needed. Issue [#9](https://github.com/indkhan/alongra/issues/9) is its first test.
+   - Immediately suppress reads, replay and reimport using a minimal keyed identifier for the selected item across revisions. Invalidate pending context, writes and stale dream merges. Check deletion state again at publication.
+   - Remove affected records, indexes, extracts, raw copies, traces, receipts, loop evidence, Git history and Alongra-managed connector caches. Purge unreferenced blobs. Rebuild mixed summaries only from surviving sources. Reassess loops that lose their evidence.
+   - Apply current suppressions before making a restored backup searchable. If the current suppression history cannot be verified, hold the restore for review. Track offline backup cleanup as pending. Report any copies outside Alongra's control separately, including original services.
+   - Test [#9](https://github.com/indkhan/alongra/issues/9) through restart, resync, a stale writer and restore. Test the same paths for expired screen excerpts and screenshots.
 
 Everything else is coaching and must earn its place in traces. That includes recipes, a review step after every action, and fixed investigation steps.
 
@@ -279,15 +271,16 @@ Everything else is coaching and must earn its place in traces. That includes rec
 | Step | Build | Proves |
 |---|---|---|
 | **1** | Gmail + Calendar + Notion sync, including sent mail · record + search · notebook (`me`, `rules`, `now`, `index`, journal), seeded from the record and one onboarding talk · chat with active recall · `ask` that checks first · Forget + test #9 | "What did Weber say about the deadline?"; never asks twice |
-| **2** | WhatsApp Web + voice-note transcription · loops from sent and incoming mail, messages and Notion · triage on every item · heartbeat · watches · site checks (webmail) | Mistral; "keep checking my webmail"; recording from someone else |
+| **2** | Read-only wacli, Listening, Wispr, loops, triage, heartbeat, watches and site checks | Mistral, webmail watch, Monio contributions |
 | **3** | Dream: Now page, people/projects pages, lessons · fixed points and date-clash check | Final vs Metz; better every week |
-| **4** | Screen moments in the record · procedures from screen and job traces · take-over offers | "This is how you do it, I can take over" |
+| **4** | Procedures from existing screen and job traces, take-over offers and Crew | Repeat a handoff with less explanation |
 
 **Update (2026-12-10):** step 2 uses the `wacli` connector (ADR 0027) instead of WhatsApp Web, and adds meetings via Wispr Flow (ADR 0028). Screen moments reach the record from M1, and Quick reads every segment from M4 (ADR 0025); step 4 keeps procedures and take-over. The merged order is spec §18.
 
 **Memory is built together with the whole application, not as a separate project.** These steps set the order in which memory parts are tested inside the app build (spec §18). **All four steps get built, and the whole draft runs at the end, loops included.** The order only decides what is tested first. Each step is used and checked before the next one starts.
 
 **How we check each step:**
+- Start replay in M2 with the [Monio cases](../../handoff-cases.json), a corrected deadline, same-name contacts, bilingual and multi-source questions, local-only and forgotten items. Score the final answer and cited revisions, missed evidence, repeat questions and incorrect actions. Expand from actual misses at M5.
 - Every run writes a trace: what was loaded, what was recalled, what it decided and why.
 - The owner uses it for a week. Claude reads the traces and the misses, finds the *first* stage that failed (stored → found → loaded → used → right; issue #10's test), and fixes only that.
 - A small replay set of the owner's real moments grows with every miss.

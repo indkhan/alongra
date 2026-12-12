@@ -1,0 +1,116 @@
+﻿1
+00:00:00,450 --> 00:00:07,770
+On Friday, I had a presentation, a shift at the café,
+and exactly one chance to pick up my new keys.
+
+2
+00:00:07,850 --> 00:00:12,470
+Luckily, I've got Alongra.
+It lives right on top of Windows.
+
+3
+00:00:12,550 --> 00:00:17,970
+It sees my screen, and connects my Gmail,
+Notion, and Google Calendar.
+
+4
+00:00:18,050 --> 00:00:23,587
+Like this email from my landlord.
+Three o'clock. Right in the middle of my shift.
+
+5
+00:00:24,200 --> 00:00:29,604
+Before I even hit reply, it's found
+a gap after class and drafted this.
+
+6
+00:00:30,050 --> 00:00:33,591
+I hit send. He says yes. Calendar sorted.
+
+7
+00:00:34,150 --> 00:00:38,134
+On campus, I'm hunting through
+my notes for one chart.
+
+8
+00:00:38,450 --> 00:00:44,170
+Alongra spots the slide I'm working on,
+and finds the original survey in Notion.
+
+9
+00:00:44,250 --> 00:00:47,369
+One click. New chart. Source included.
+
+10
+00:00:49,050 --> 00:00:51,037
+Twelve thirty. Keys.
+
+11
+00:00:52,400 --> 00:00:55,031
+And by two, I'm making coffee.
+
+12
+00:00:55,850 --> 00:01:01,254
+At closing time, I open last week's
+handover. Alongra knows the drill.
+
+13
+00:01:01,500 --> 00:01:06,749
+It pulls the stock count and the
+supplier's email into a fresh Notion page.
+
+14
+00:01:07,150 --> 00:01:10,535
+That's when I get a message
+I wasn't expecting.
+
+15
+00:01:11,350 --> 00:01:17,309
+Four days ago, I emailed a hackathon in Hamburg.
+Could they cover my train fare?
+
+16
+00:01:17,800 --> 00:01:20,919
+No reply. I'd pretty much given up.
+
+17
+00:01:21,550 --> 00:01:24,780
+But Alongra kept an eye on their website.
+
+18
+00:01:25,400 --> 00:01:31,536
+They just updated the travel page.
+Students can claim up to a hundred and twenty euros.
+
+19
+00:01:32,100 --> 00:01:35,973
+That return ticket I saved
+in Notion? Eighty-six.
+
+20
+00:01:36,300 --> 00:01:40,861
+And the one thing I'd have missed?
+I need to apply before I book.
+
+21
+00:01:41,850 --> 00:01:45,413
+It fills out the request.
+I check it, and send.
+
+22
+00:01:46,050 --> 00:01:48,415
+Saturday morning. Approved.
+
+23
+00:01:49,350 --> 00:01:51,959
+I thought I'd be unpacking boxes.
+
+24
+00:01:52,250 --> 00:01:54,970
+Instead, I'm on my way to Hamburg.
+
+25
+00:01:56,120 --> 00:01:59,550
+Alongra. Intelligence alongside you.
+
+

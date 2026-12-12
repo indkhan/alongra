@@ -30,7 +30,7 @@ Common to all: one proposed outcome pre-filled (Enter = hand off), pinned source
 
 **Decision (2026-12-06): Option E.**
 - Free, draggable pill that remembers its spot.
-- Offers show the real result (e.g. the draft text), with **Open in app ↗** as the main action. No overlays painted onto other apps — the real app is the "in place" view.
+- Show the actual local draft. Label the first external write **Save draft in Gmail**. Once saved, offer **Open in app ↗**. Sending is a separate action. Keep the companion pill beside the real app.
 - Handoff: the source window is framed (no dimming); a low **Brief Bar** states `source → output · won't send`, with the proposed outcome, openable context chips (↗ on every chip), and alternatives as a single row.
 - View in app: opens the real result in its app; the pill shrinks to a companion strip with links and **Revise**.
 - Validated on the email scenario only — re-check against other use cases (outreach, WhatsApp→T3, new project) as they get designed.
@@ -178,9 +178,22 @@ Built from the pattern of earlier decisions: no side panels, chat panels, modals
 - At the source (you open the chat / email / event): offer right away.
 - Elsewhere: tap only when alongra is *sure* you'd do this; learned per kind of offer, or set by telling it. Never during calls, presenting or fullscreen.
 - Offers lead with what's ready (C's content), one line from the pill, ~12 s, paused on hover, no focus stealing.
-- While working: silent. When done: the result waits — click the pill, open the result, or return to the source.
+- During work, stay silent unless a decision is needed. Requested or accepted work gets one quiet completion notice with a result link. Hold through calls, fullscreen, presenting and Windows quiet. Skip it if already viewed. Unsolicited results wait at the source. Quiet Crew and silent trust stay silent.
 - Ignored offers come back once at the source, then retire. No missed list, ribbon or catch-up deck (A, D, E dropped).
 - Reviewed with a second opinion (GPT-6.2 Sol): agreed on few interruptions and the one-reminder limit.
+
+**Accepted interaction · Monio Voice Lab** ([ADR 0031](adr/0031-handoffs-and-memory.md))
+
+> **Monio Voice Lab** · New audio · 10:02
+>
+> Start the implementation in T3 Code?
+>
+> **Yes, take it** · Why this project? · Not now
+
+- Reuse the pill and Brief Bar. A small waveform from the real audio identifies the file. On acceptance it settles into the running dot without stealing focus. Use a static icon with reduced motion. Show duration only when available.
+- **Why this project?** expands in place to show linked evidence such as my earlier request, this audio, my later thanks and the matching T3 project. **Change project** edits the target for this job. Remember a standing preference only if I explicitly ask.
+- If the project is ambiguous, ask “Monio Voice Lab or the seminar?” Choosing a project fixes the target. It authorizes implementation only if the question also states that outcome.
+- The same card becomes **Checked with the new audio · Review changes ↗** only with supporting evidence. If a check fails, show the failed check and thread. For a submission without confirmation, show **Submission unconfirmed · Check destination ↗**. Never suggest a blind retry.
 ## Walkthrough — a day with alongra (sections 1–6 together)
 
 Canvas: https://claude.ai/artifact/N1rQoc6tVrGLf62WCeRS4v
@@ -202,7 +215,7 @@ Market looked at: Grok Bot, OpenAI Dots, Meta Muse, Gemini Spark, OpenClaw, Herm
   - Directly: `@name` or a click on the wall opens the Crew member's page from the pill (instructions, jobs, a box to talk to it).
   - Both read and write the same job, so there is no chat list.
 - **Creating:** "Handle this next time" on a good result, or "New Crew member" from scratch. Both end in the same four-question card: what it does · when it starts · what it can look at · when it involves me.
-- **Rehearsal (v1):** before its triggers go live, it shows real recent moments when it would have acted, including a near miss. I fix the boundary.
+- **Rehearsal (v1):** replay recent examples and near misses for inferred triggers. An explicit schedule can start immediately. Show the next run, time zone, catch-up choice and what it can submit.
 - **Teaching:** correct a result. That fixes the job now, and alongra offers to make it a standing rule. Lessons show on the card and can be removed.
 - **"Bring updates to me":**
   - **On:** results come via alongra (ADR 0018 rules).
@@ -247,7 +260,7 @@ Scenario: Ride Finder (quiet: bus or car share to Munich, Fri after 18:30) and M
 - **Creating a Crew member happens in the board, never in a pill popup.** It is rare and deliberate, so it gets the full window:
   - **Paths in:** "New Crew member" in the board, or "Handle this next time" on a result (opens the board with that result prefilled as the example).
   - **The four questions:** what it does · when it starts · what it can look at · when it involves me.
-  - **Rehearsal:** your real last week as moments. Flip any wrong call; the rule rewrites.
+  - **Preview:** show next run for explicit schedules or recent examples for inferred triggers. Let me correct the boundary.
   - **Name & look, then Go live.**
 - **Dropped:**
   - A (roster window), B (rules form), E (office desktop).
@@ -381,11 +394,7 @@ Source files: [design/10-settings/project/](design/10-settings/project/)
   - API keys and logins don't travel.
   - "Move to a new laptop" restores, then asks you to reconnect.
   - Forget removes things from backups too. If the drive is offline, it shows "cleanup pending".
-- **Screen to cloud** (the open question from §8):
-  - Everything may be used, but nothing streams.
-  - Text is sent only on a trigger (you ask, a Crew job runs, or a local check spots a clear offer). Only the slice the job needs is sent, after redaction.
-  - Images go up only on your hotkey or when a task needs them.
-  - There are no ask-once pop-ups per app. "Don't send" on a receipt is the control.
+- **Screen to cloud:** Quick reads each eligible settled segment after redaction. Screenshots may be used when helpful. Show what left the laptop in receipts. Never watch blocks capture. Don't send retains local search and excludes derived data from cloud processing. Show matching connected accounts when a restriction applies.
 - **Left out:** a privacy dashboard, a daily report, a request log page, a timeline scrubber, per-app pop-ups, a trust page (trust stays on agents), and a grid of model settings.
 
 **Feedback (2026-12-06):**
@@ -407,7 +416,7 @@ Source files: [design/10-settings/project/](design/10-settings/project/)
   - alongra may suggest a change ("you always pause during video calls. Make it automatic?"), but it never applies one on its own.
 - **The pill keeps only Pause** (spec §15) and its visible Paused state. Everything else lives in the app.
 
-**Decision (2026-12-06): proactive offers come from every app from day 1.** A reply goes back to the app the message came from: WhatsApp to WhatsApp, Gmail to Gmail (ADR 0007). Section 6's timing rules still apply.
+**Offer availability.** Prepared matches can appear at the source from day one. New screen offer kinds spend a week in shadow before source-only delivery. Reply in the original app under §6 timing.
 
 **Settings page: 3 options** (the canvas was replaced; the earlier A–E are in git history):
 
@@ -437,8 +446,7 @@ All three:
 - **Guardrails:** settings change only on your own words, and loosening privacy needs one OK.
 - **The pill** keeps only Pause.
 - **No spend cap.** Spend this month is shown on the Models page.
-- **Screen to cloud:** everything may be used, but nothing is streamed. Only the slice a job needs is sent, on a trigger and after redaction. Images go up only on your hotkey or when a task needs them. Each receipt shows "Sent to cloud".
-  - **Changed (2026-12-10, [ADR 0025](adr/0025-screen-to-offer.md)):** the Quick model reads the text of every screen segment, and screenshots go up when they help. There is still no 24/7 video. "Don't send" per app still applies. AI cost is not a constraint.
+- **Screen to cloud:** follow [ADR 0025](adr/0025-screen-to-offer.md) and [ADR 0031](adr/0031-handoffs-and-memory.md). Explain eligible text, optional screenshots and local-only exclusions before enabling watching.
 - **Accounts (2026-12-10, [ADR 0029](adr/0029-any-mcp-and-github.md)):** "Add MCP server" (paste a URL or a command, sign in, done; or just say it). GitHub is in v1.
 - **Problems** become calm Needs you cards, only when a job needs them.
 
@@ -467,10 +475,10 @@ Source files: [design/11-onboarding/project/](design/11-onboarding/project/)
   - a model key (checked live, stored in Windows Credential Manager);
   - Google (skippable);
   - the watching sentence, which is the same sentence as on the Settings page, with "Turn on watching".
-  - Autostart and desktop 2 are set up silently.
+  - Set up autostart. Agent environments start on demand.
 - **First wow:** alongra reads Sent mail (for how you write), open threads, the next 14 days of Calendar, and promises in both directions. Then it shows one real draft at its source, plus "you owe Lena the case report by Fri · 4 people · 3 projects".
 - **Just in time:**
-  - Notion: a page picker on the first Notion job.
+  - Notion: explain local revision storage and account scope.
   - WhatsApp: a QR code via hand me the wheel, in a large tile (at least 640 px wide).
   - alongra-box (WSL): one Needs you card on the first terminal job; other jobs keep running.
   - Coding agents: detected automatically.
@@ -488,7 +496,7 @@ Source files: [design/11-onboarding/project/](design/11-onboarding/project/)
 - **Restore:**
   - "Restore from backup" is on the first card.
   - alongra starts paused, with one Reconnect list.
-  - Overdue sends wait until you've looked at the board.
+  - Overdue sends outside their approved window or without an explicit late-send policy require confirmation.
 - **Left out:** a questionnaire, a tour, coach marks, sample tasks, a setup checklist or progress bar, daily tips, and creating Crew on day 1.
 
 **Big-picture checks found while planning:**
@@ -536,7 +544,7 @@ Source files: [design/11-onboarding/project/](design/11-onboarding/project/)
   - An implementer pool, from which the orchestrator picks per task by how hard it is.
   - A model per Crew member, if you want one.
   - All of it set in Settings › Models.
-- **Watcher:** as deterministic and low-AI as possible. Rules and events come first, and a cheap API model is called only when they can't decide. It never runs on a subscription.
+- **Watcher:** local code resolves the current item. Quick reads each eligible settled segment and incoming change via API. Deep considers uncertain cases.
 - **Google:** the official Gmail and Calendar MCP servers, using the "personal mode" OAuth client.
 - **Notion:** the hosted MCP.
 - **Full laptop access (ADR 0021):** agents may use the laptop's terminal and do anything you'd do, under trust and the gate.
@@ -547,14 +555,14 @@ Source files: [design/11-onboarding/project/](design/11-onboarding/project/)
   - After that, agents create as many virtual desktops, Chrome profiles and WSL workspaces as a task needs. There is no single fixed "desktop 2".
 - **Notion as context and memory:**
   - alongra goes through **all of Notion**. You don't pick pages.
-  - It reads Notion into memory as links, not copies (see §8).
+  - Store accessible Notion revisions locally with links to the originals, subject to source restrictions and Forget.
   - The first time a job touches something Notion tracks (projects, money, stats…), alongra asks once: "Should I keep Notion updated when I do things like this?" The answer is **one rule for all of Notion**: **ask each time**, **update and tell me**, or **don't touch**. You can change it in Settings or by telling it.
 - **WhatsApp:** stays with normal WhatsApp Web in the agents' Chrome (ADR 0016).
   - wacrawl ([issue #2](https://github.com/indkhan/alongra/issues/2)) reads only the macOS WhatsApp Desktop database and can't send, so the issue is closed.
 
 **Decisions (2026-12-07):**
 - **Broad orders:** an exact order ("delete report_old.pdf") just runs. When an order turns out much bigger than you probably meant ("clean up my Downloads" = 300 files), alongra shows one line first: "300 files, 4.2 GB · Go".
-- **Watching is on at the end of the wizard,** after the privacy sentence and the never-watch list. Offers can come from every app on day 1.
+- **Watching starts after setup consent.** Explain day-one prepared offers and the shadow week for new screen offer kinds.
 - **First read after setup:** 30 days of mail (Sent mail for how you write, plus open threads), the next 14 days of calendar, promises in both directions, and all of Notion as context.
 
 **Decisions (2026-12-07), continued:**
@@ -573,7 +581,7 @@ Source files: [design/11-onboarding/project/](design/11-onboarding/project/)
 - Connector tools (Gmail, Calendar, Notion, WhatsApp, files) are generated as a typed code library.
   - The agent finds what it needs with `tools.search`.
   - It writes a short script that runs in a local sandbox (Deno or Node with limited permissions), filters the data there, and returns only the result.
-- Outward calls inside a script (send, post, update) don't happen directly. They become pending commits that go through the gate.
+- Outward calls inside scripts use the same scope, trust and approval checks as direct calls (spec §10).
 - Scripts that worked are saved as skills, so Crew members reuse them instead of writing new code.
 - This works the same with every brain: harnesses and API models only need the alongra MCP server.
 - Anthropic's managed "programmatic tool calling" is API-only, so it isn't the base.
@@ -585,7 +593,7 @@ The canvas shows the wizard. The earlier pill-based boards are in git history.
 1. **Welcome:** start fresh, or restore from a backup.
 2. **Brains:**
    - Plans are detected on the laptop and connected the best official way. API keys can be added.
-   - One sentence sets who does what: the orchestrator, the implementer pool, and the watcher (rules first, a cheap API model, never your plan).
+   - Explain the orchestrator, implementer pool and Quick's use of eligible screen text, optional screenshots and connector changes.
 3. **Apps:** each one is optional.
    - Google: alongra creates the personal-mode login in its own browser, and you only sign in.
    - Notion: all of it is read. alongra asks before changing anything.

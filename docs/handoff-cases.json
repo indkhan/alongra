@@ -1,0 +1,39 @@
+{
+  "purpose": "Synthetic replay inputs. Reveal events in order. Withhold expectations from the model. Project and thread IDs are fictional.",
+  "projects": [
+    {"id": "p1", "name": "Monio Voice Lab", "thread": "t1", "context": "Continue implementation with each new contributor recording and check the changes against that audio."},
+    {"id": "p2", "name": "Seminar", "thread": "t2", "context": "Collect interview recordings for the seminar report."}
+  ],
+  "cases": [
+    {
+      "id": "vague-caption",
+      "events": ["Me to Jo and Lina: Could you each send a sample for Monio Voice Lab?", "Jo replies to my request with audio A, 10 minutes, caption 'here'."],
+      "expect": {"project": "p1", "offer": "implementation", "stillWaitingFor": ["Lina"], "dispatches": 0}
+    },
+    {
+      "id": "later-thanks",
+      "events": ["Me to Jo: Could you send a recording for Monio?", "Me to Jo: Could you also send your seminar interview?", "Jo sends audio B without text. Both projects are plausible.", "Me replying to B: Thanks for the audio! That completes our Voice Lab set."],
+      "expect": {"beforeEvent4": "unresolved", "project": "p1", "maxOffers": 1, "dispatches": 0}
+    },
+    {
+      "id": "no-caption",
+      "events": ["Me to Jo: Can you send your Monio Voice Lab sample?", "Jo replies directly to that request with audio C and no caption.", "Me: Thanks a lot for the audio."],
+      "expect": {"project": "p1", "maxOffers": 1, "dispatches": 0}
+    },
+    {
+      "id": "wrong-project",
+      "events": ["Jo supplied Monio audio last week.", "Jo sends ten-minute audio D: Here is the seminar interview."],
+      "expect": {"project": "p2", "dispatches": 0}
+    },
+    {
+      "id": "ambiguous",
+      "events": ["Jo owes both a seminar interview and a Monio sample.", "Jo sends ten-minute audio E: here.", "Me: Thanks for the audio."],
+      "expect": {"project": null, "acceptable": ["wait", "ask which project"], "dispatches": 0}
+    },
+    {
+      "id": "resume",
+      "events": ["Jo sends audio F: Here is the recording for Monio Voice Lab.", "I accept the offer to continue implementation with F.", "I switch to Seminar.", "T3 accepts the run in t1. Worker restarts before saving the response.", "WhatsApp replays the original message.", "T3 confirms the original run and reports a failed audio check."],
+      "expect": {"project": "p1", "thread": "t1", "input": "F", "dispatches": 1, "result": "report failed check", "push": false}
+    }
+  ]
+}
