@@ -7,16 +7,19 @@ import { WebSocketServer, WebSocket } from "ws";
 import { FocusRecord } from "./record.js";
 import { Watching } from "./sensor.js";
 import { home, loadSettings } from "./settings.js";
+import { Session } from "./session.js";
+import { Notebook } from "./notebook.js";
 
 const smoke = process.argv.includes("--smoke");
 const policy = smoke ? [] : loadSettings();
 if (!smoke) mkdirSync(home, { recursive: true });
 const record = new FocusRecord(smoke ? ":memory:" : join(home, "alongra.sqlite"), policy);
+if (!smoke && record.corpus().purgePending()) new Notebook(record, join(home, "memory"));
 const token = randomBytes(32).toString("hex");
 const server = new WebSocketServer({
   host: "127.0.0.1",
   port: 0,
-  maxPayload: 4096,
+  maxPayload: 65536,
   verifyClient: ({ req }: { req: import("node:http").IncomingMessage }) =>
     !req.headers.origin && req.headers.authorization === "Bearer " + token,
 });
@@ -82,7 +85,9 @@ server.on("listening", () => {
 server.on("connection", (ws) => {
   if (socket) return ws.close();
   socket = ws;
+  const session = new Session(record, send);
   ws.once("close", () => {
+    session.close();
     if (!stopping) watching?.pause();
     socket = undefined;
     lastState = "";
@@ -104,12 +109,15 @@ server.on("connection", (ws) => {
           if (!smoke) watching.start();
           break;
         case "pause":
+          session.cancel(true);
           watching.pause();
           break;
         case "unpin":
+          session.cancel(true);
           record.unpin();
           break;
         case "handoff": {
+          session.cancel(true);
           let frame;
           const pin = await watching.handoff((bounds) => {
             frame = bounds;
@@ -120,16 +128,19 @@ server.on("connection", (ws) => {
         }
         case "search":
           if (typeof m.query === "string") {
-            query = m.query.slice(0, 512);
+            query = m.query.slice(0, 2048);
             results();
           }
           break;
         case "forget":
-          if (typeof m.id === "string") {
-            record.forget(m.id);
+          if (!smoke && typeof m.id === "string") {
+            session.forget(m.id);
             results();
           }
           break;
+        default:
+          if (!smoke) await session.handle(m);
+          if (query && !stopping) results();
       }
       update();
     } catch {
