@@ -22,7 +22,7 @@ An always-on AI layer on my laptop. It sees what I'm doing, knows me, offers to 
 - [UX](docs/ux.md) — how it looks and feels (in progress)
 
 ## Status
-**M1 — Sees** is ready for the [build plan’s](docs/spec.md#18-build-plan) real-use trial. The local Windows app observes the foreground window, pins a source across window switches, and searches redacted history. Model answers, connected accounts, and execution come in later milestones.
+**M2 — Knows and answers** adds local questions with inspectable sources, a versioned notebook and explicit account reads to the Windows capture app. See [M2 setup and validation](docs/m2.md) for the local models, signed-in apps and current limits. The [build plan](docs/spec.md#18-build-plan) puts execution in M3.
 
 ## Run on Windows
 
@@ -30,6 +30,7 @@ Use Node.js 22.18+ with SQLite FTS5, npm, stable Rust (MSVC), and Visual Studio 
 
 1. Alongra opens paused. Check [capture settings](docs/m1.md) before choosing **Start watching**.
 2. Use **Alt+Space** over another window to pin its source. If that shortcut is taken, Alongra automatically uses **Ctrl+Shift+Space**. The panel shows the active shortcut. You can switch away and inspect the pin or search local history. Pinning does not authorize actions.
-3. Use **◒** to collapse or expand the floating panel. Drag the header to move it. **Pause** stops sensing. **×** exits. Watching starts off on every launch.
+3. Use **Notebook** to record a fact or **Accounts** to read a batch. Type to search, then press **Enter** to ask a question.
+4. Use **−** to collapse the panel and select the pill to expand it. Drag the header to move it. **Pause** stops sensing. **×** exits. Watching starts off on every launch.
 
 Run `npm test` for worker tests and `npm run demo` for a synthetic, in-memory replay. On Windows, `npm run test:windows` opens two temporary test windows, checks UI Automation and local OCR, and verifies the Electron startup handshake. The tests use disposable storage.
