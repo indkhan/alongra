@@ -11,7 +11,8 @@ if (!app.requestSingleInstanceLock()) app.quit();
 app.whenReady().then(async () => {
   const position = join(app.getPath("userData"), "pill-position.json");
   const area = screen.getPrimaryDisplay().workArea;
-  let spot = { x: area.x + area.width - 270, y: area.y + area.height - 102 };
+  const pill = { width: 180, height: 62 };
+  let spot = { x: area.x + area.width - pill.width - 12, y: area.y + area.height - pill.height - 10 };
   try {
     const saved = JSON.parse(readFileSync(position, "utf8"));
     if (
@@ -20,21 +21,23 @@ app.whenReady().then(async () => {
         .some(
           ({ workArea: r }) =>
             saved.x >= r.x &&
-            saved.x + 246 <= r.x + r.width &&
+            saved.x + pill.width <= r.x + r.width &&
             saved.y >= r.y &&
-            saved.y + 56 <= r.y + r.height,
+            saved.y + pill.height <= r.y + r.height,
         )
     )
       spot = saved;
   } catch {}
   const win = new BrowserWindow({
-    width: 540,
-    height: 590,
+    width: 650,
+    height: 240,
     show: false,
     frame: false,
     resizable: false,
     minimizable: false,
-    backgroundColor: "#faf9f5",
+    transparent: true,
+    hasShadow: false,
+    backgroundColor: "#00000000",
     title: "Alongra",
     webPreferences: {
       preload: join(__dirname, "preload.cjs"),
@@ -52,19 +55,25 @@ app.whenReady().then(async () => {
     shortcut = "",
     attempted = false;
   const post = (data) => win.webContents.send("view", data);
+  let height = 240;
+  function fit(point) {
+    const r = screen.getDisplayNearestPoint(point).workArea;
+    const width = Math.min(650, r.width);
+    const h = Math.min(height, r.height);
+    win.setBounds({
+      width,
+      height: h,
+      x: Math.max(r.x, Math.min(point.x, r.x + r.width - width)),
+      y: Math.max(r.y, Math.min(point.y, r.y + r.height - h)),
+    });
+  }
   function resize(compact) {
     if (small === compact) return;
-    if (compact) win.setBounds({ ...spot, width: 246, height: 56 });
+    if (compact) win.setBounds({ ...spot, ...pill });
     else {
       const [x, y] = win.getPosition();
       spot = { x, y };
-      const r = screen.getDisplayNearestPoint(spot).workArea;
-      win.setBounds({
-        width: 540,
-        height: 590,
-        x: Math.max(r.x, Math.min(x, r.x + r.width - 540)),
-        y: Math.max(r.y, Math.min(y, r.y + r.height - 590)),
-      });
+      fit(spot);
     }
     small = compact;
     post({ small });
@@ -120,6 +129,10 @@ app.whenReady().then(async () => {
       if (globalShortcut.isRegistered(key)) return app.exit(1);
       console.log(key, "registered and released on pause");
       app.quit();
+    } else if (message.action === "height" && Number.isInteger(message.height) && !small) {
+      height = Math.max(110, Math.min(message.height, 680));
+      const [x, y] = win.getPosition();
+      fit({ x, y });
     } else if (message.action === "size") resize(!small);
     else if (message.action === "quit") app.quit();
     else send(message);

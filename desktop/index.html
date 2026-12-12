@@ -4,42 +4,83 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'"
     />
     <title>Alongra</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header>
-      <button id="size" title="Collapse or expand">◒</button><strong>Alongra</strong>
-      <span id="status">Connecting</span><button id="toggle" disabled>Start watching</button>
-      <button id="quit" aria-label="Quit Alongra">×</button>
-    </header>
     <main>
-      <section>
-        <h1>Now</h1>
-        <p id="now">Watching is off</p>
-        <small id="detail"></small>
-      </section>
-      <p id="guide">
-        Alongra reads the active window’s title, site and visible text locally. Pinning a source can use
-        local OCR if text is missing. Images are discarded. Text expires after 14 days. Titles and sites stay
-        until forgotten.
-      </p>
-      <p id="shortcut" hidden></p>
-      <p id="notice" role="status"></p>
-      <section id="pin" hidden>
-        <div class="row">
-          <h1>Pinned source</h1>
-          <button id="unpin">Unpin</button>
+      <header>
+        <span class="grip" title="Drag to move"></span>
+        <button id="expand" title="Open Alongra">
+          <i></i><strong>Alongra</strong><span id="status">Connecting</span>
+        </button>
+        <button id="toggle" disabled>
+          <svg viewBox="0 0 20 20"><path id="toggleIcon" d="M6 4l10 6-10 6z" /></svg
+          ><span id="toggleText">Start watching</span>
+        </button>
+        <button id="size" title="Collapse to pill" aria-label="Collapse to pill">
+          <svg viewBox="0 0 20 20"><path d="M4 10h12" /></svg>
+        </button>
+        <button id="quit" title="Quit Alongra" aria-label="Quit Alongra">
+          <svg viewBox="0 0 20 20"><path d="M5 5l10 10M5 15L15 5" /></svg>
+        </button>
+      </header>
+      <section id="content">
+        <div id="pin" hidden>
+          <div class="line">
+            <div class="source">
+              <button id="inspect" aria-expanded="false">
+                <svg viewBox="0 0 20 20">
+                  <rect x="2" y="3" width="16" height="14" rx="3" />
+                  <path d="M2 7h16" /></svg
+                ><span id="source"></span><svg viewBox="0 0 20 20"><path d="M5 15L15 5M6 5h9v9" /></svg>
+              </button>
+              <button id="unpin" title="Remove source" aria-label="Remove source">×</button>
+            </div>
+            <svg viewBox="0 0 20 20"><path d="M3 10h14m-5-5 5 5-5 5" /></svg>
+            <span id="kind"></span><span class="muted">· local only</span>
+          </div>
+          <div id="previewBox" hidden>
+            <div id="origin"></div>
+            <pre id="preview"></pre>
+          </div>
         </div>
-        <p id="source"></p>
-        <small id="origin"></small>
-        <pre id="preview"></pre>
+        <div id="nowLine" class="line" hidden>
+          <span class="label">Now</span><span id="now"></span><span id="detail"></span>
+        </div>
+        <p id="notice" role="status" hidden></p>
+        <div id="results"></div>
+        <form id="search">
+          <svg viewBox="0 0 20 20">
+            <circle cx="8.5" cy="8.5" r="5.8" />
+            <path d="m13 13 4.5 4.5" />
+          </svg>
+          <input
+            id="query"
+            type="search"
+            aria-label="Search local history"
+            placeholder="Search local history"
+            maxlength="512"
+            autocomplete="off"
+          />
+          <button id="widen" disabled>Search <kbd>↵</kbd></button>
+        </form>
+        <footer>
+          <button id="info" aria-expanded="true">
+            <svg viewBox="0 0 20 20">
+              <rect x="4" y="8" width="12" height="9" rx="2" />
+              <path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2" /></svg
+            >On this device
+          </button>
+          <span id="shortcut"></span><button id="escape" title="Return to pill"><kbd>Esc</kbd></button>
+        </footer>
+        <p id="guide">
+          Watching reads the active window’s title, site and visible text. Pinning can use local OCR if text
+          is missing. Images are discarded. Text expires after 14 days. Titles and sites stay until forgotten.
+        </p>
       </section>
-      <label for="query">Search local history</label>
-      <input id="query" type="search" placeholder="Find a title, site or phrase" maxlength="512" />
-      <div id="results"></div>
     </main>
     <script src="view.js"></script>
   </body>
