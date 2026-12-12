@@ -19,6 +19,7 @@ export type Answer = {
   semantic: boolean;
   sources: Source[];
   dependencies?: string[];
+  expires?: number;
 };
 export function excerpt(d: Evidence, q: string) {
   const lower = d.text.toLowerCase();
@@ -141,6 +142,10 @@ export async function answer(
   }
   return {
     text: redact(completion.answer),
+    expires: docs.reduce<number | undefined>(
+      (earliest, d) => (d.expires == null ? earliest : Math.min(earliest ?? Infinity, d.expires)),
+      undefined,
+    ),
     dependencies: docs.every((d) => !d.expires && d.source !== "screen") ? docs.map((d) => d.id) : undefined,
     model: brain.model,
     semantic: first.semantic,

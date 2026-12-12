@@ -18,11 +18,15 @@
       head = element("summary", "");
     const label = element("small", owner ? d.page : d.app);
     label.className = "label";
+    const view = element("b", "View");
+    detail.ontoggle = () => {
+      view.textContent = detail.open ? "Close" : "View";
+    };
     head.append(
       label,
       element("span", d.title || d.app),
       element("small", new Date(d.ts).toLocaleDateString()),
-      element("b", "View"),
+      view,
     );
     detail.append(head, element("p", d.excerpt), element("small", new Date(d.ts).toLocaleString()));
     if (d.learned) {
@@ -137,7 +141,10 @@
       }
     }
     if (m.saved) discard();
-    if (m.memory) get("entries").replaceChildren(...m.memory.map((d) => card(d, true)));
+    if (m.memory) {
+      if (editing && !m.memory.some((d) => d.id === editing)) discard();
+      get("entries").replaceChildren(...m.memory.map((d) => card(d, true)));
+    }
     if ("more" in m) get("more").hidden = !m.more;
     if (m.servers) {
       get("servers").replaceChildren(

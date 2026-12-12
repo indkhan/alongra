@@ -70,3 +70,31 @@ test("pinned selection stays attached while active focus changes", async (t) => 
   });
   assert.equal(a.sources[0]?.title, "Grove");
 });
+test("an uncited expiring input also limits answer display and journal eligibility", async (t) => {
+  const r = new FocusRecord(":memory:");
+  t.after(() => r.close());
+  save(r, msg);
+  const expiresAt = Date.now() + 60000;
+  r.ingest({
+    t: "revision",
+    ts: Date.now(),
+    mode: "history",
+    source: "Calendar",
+    account: "abc",
+    item: "event",
+    revision: "one",
+    text: "Schedule",
+    title: "Schedule",
+    expiresAt,
+  });
+  const a = await answer(r, "Schedule", {
+    model: "test",
+    async complete(input) {
+      const docs = JSON.parse(input).evidence;
+      return { answer: "noon", sources: [docs.find((d: { source: string }) => d.source === "Inbox").number] };
+    },
+  });
+  assert.equal(a.sources.length, 1);
+  assert.equal(a.dependencies, undefined);
+  assert.equal(a.expires, expiresAt);
+});

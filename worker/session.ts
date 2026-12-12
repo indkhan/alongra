@@ -115,7 +115,7 @@ export class Session {
         signal.throwIfAborted();
         this.previous = result;
         clearTimeout(this.timer);
-        const expiry = Math.min(...result.sources.map((d) => d.expires ?? Infinity));
+        const expiry = result.expires ?? Infinity;
         if (Number.isFinite(expiry))
           this.timer = setTimeout(
             () => this.cancel(true),
