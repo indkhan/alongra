@@ -1,4 +1,4 @@
-const get = (id) => document.getElementById(id);
+﻿const get = (id) => document.getElementById(id);
 const send = (action, fields = {}) => window.alongra.send({ action, ...fields });
 const describe = (f) => [f.app.replace(/\.exe$/i, ""), f.url].filter(Boolean).join(" · ");
 const mode = { uia: "Window text", ocr: "Local OCR", metadata: "Title only" };
@@ -65,7 +65,18 @@ function render() {
     summary.append(
       app,
       element("span", hit.title || hit.origin || hit.app),
-      element("small", date.toLocaleDateString(undefined, { month: "short", day: "numeric" })),
+      element(
+        "small",
+        wide
+          ? date.toLocaleString(undefined, {
+              month: "short",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+            })
+          : date.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+      ),
       view,
     );
     const forget = element("button", "Forget item");
