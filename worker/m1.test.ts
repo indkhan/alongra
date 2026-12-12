@@ -202,3 +202,30 @@ test("a switch during UIA preserves only the source verified at the press", asyn
   assert.equal(await watcher.handoff(), undefined);
   assert.equal(r.pinned(), undefined);
 });
+
+test("repeated handoffs preserve a single settled selection without multiplying searchable text", async (t) => {
+  const r = new FocusRecord(":memory:");
+  const text = "München 東京\nSequoia compass\nAmber waves";
+  const selection = "Sequoia compass\nAmber waves";
+  const watcher = new Watching(r, 12, () => {}, () => ({
+    close() {},
+    async request(cmd) {
+      switch ((cmd as { op: string }).op) {
+        case "probe": return probe;
+        case "url": return { url: null };
+        case "read": return { text, selection, focusedText: selection, via: "uia" };
+      }
+    },
+  }));
+  t.after(() => { watcher.pause(); r.close(); });
+  watcher.start();
+  const first = await watcher.handoff();
+  assert.equal(first?.text, text);
+  assert.equal(first?.selection, selection);
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal((await watcher.handoff())?.id, first?.id);
+  assert.equal(r.search("München 東京").length, 1);
+  watcher.pause();
+  assert.equal(r.current(), undefined);
+  assert.equal(r.pinned()?.selection, selection);
+});
