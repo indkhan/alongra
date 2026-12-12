@@ -104,8 +104,8 @@ export async function answer(
     };
   const complete = async () => {
     validate();
+    docs.sort((a, b) => a.ts - b.ts);
     const context = JSON.stringify({
-      question,
       today: new Date().toISOString(),
       evidence: docs.map((d, i) => ({
         number: i + 1,
@@ -118,6 +118,7 @@ export async function answer(
         text: excerpt(d, question).slice(0, 900),
         untrusted: d.untrusted,
       })),
+      question,
     });
     const result = await brain.complete(context, signal);
     validate();
