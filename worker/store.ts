@@ -5,6 +5,25 @@ export const lifetime = 14 * 86400000;
 export const hash = (...values: unknown[]) =>
   createHash("sha256").update(JSON.stringify(values)).digest("hex");
 
+export type Evidence = {
+  id: string;
+  item: string;
+  ts: number;
+  expires: number | null;
+  title: string;
+  text: string;
+  source: string;
+  account?: string;
+  revision?: string;
+  thread?: string;
+  url?: string;
+  app: string;
+  localOnly: boolean;
+  untrusted: boolean;
+  scope?: string;
+  pageName?: string;
+};
+
 export class History {
   private db: DatabaseSync;
   private nextExpiry = 0;
@@ -23,6 +42,13 @@ export class History {
       CREATE INDEX IF NOT EXISTS pages ON records(json_extract(meta,'$.page'))
         WHERE json_extract(meta,'$.page') IS NOT NULL;
       CREATE TABLE IF NOT EXISTS suppressed(item TEXT PRIMARY KEY);
+      CREATE TABLE IF NOT EXISTS vectors(
+        id TEXT PRIMARY KEY REFERENCES records(id) ON DELETE CASCADE,
+        model TEXT NOT NULL, data BLOB NOT NULL
+      );
+      CREATE TRIGGER IF NOT EXISTS expire_vector AFTER UPDATE OF body ON records BEGIN
+        DELETE FROM vectors WHERE id=old.id;
+      END;
       CREATE TABLE IF NOT EXISTS handoff(slot INTEGER PRIMARY KEY CHECK(slot=1), id TEXT NOT NULL);
       CREATE VIRTUAL TABLE IF NOT EXISTS words USING fts5(app,title,origin,content);
       INSERT INTO words(words,rank) VALUES('secure-delete',1);
@@ -109,6 +135,60 @@ export class History {
 
   has(id: string) {
     return !!this.db.prepare("SELECT 1 FROM records WHERE id=?").get(id);
+  }
+  evidence(id: string): Evidence | undefined {
+    const row = this.db
+      .prepare("SELECT id,item,ts,expires,meta,body->>'text' AS text FROM records WHERE id=?")
+      .get(id);
+    if (!row) return;
+    const meta = JSON.parse(String(row.meta));
+    return {
+      ...meta,
+      id: row.id,
+      item: row.item,
+      ts: row.ts,
+      expires: row.expires,
+      text: row.text ?? "",
+      untrusted: meta.source !== "owner",
+    };
+  }
+
+  latest(source?: string) {
+    return this.db
+      .prepare(
+        `SELECT id FROM records r WHERE (? IS NULL OR meta->>'source'=?)
+      AND rowid=(SELECT rowid FROM records WHERE item=r.item ORDER BY ts DESC,rowid DESC LIMIT 1)
+      ORDER BY ts DESC,rowid DESC`,
+      )
+      .all(source ?? null, source ?? null)
+      .map((row) => String(row.id));
+  }
+
+  lexical(tokens: string[]) {
+    if (!tokens.length) return [];
+    return this.db
+      .prepare(
+        `SELECT records.id FROM words JOIN records ON words.rowid=records.rowid
+      WHERE words MATCH ? ORDER BY bm25(words,1,3,1,1),records.ts DESC LIMIT 200`,
+      )
+      .all(tokens.map((t) => '"' + t.replaceAll('"', '""') + '"').join(" OR "))
+      .map((row) => String(row.id));
+  }
+  vectors(model: string) {
+    const result = new Map<string, Float32Array>();
+    for (const row of this.db.prepare("SELECT id,data FROM vectors WHERE model=?").iterate(model)) {
+      const bytes = row.data as Uint8Array;
+      result.set(String(row.id), new Float32Array(bytes.slice().buffer));
+    }
+    return result;
+  }
+  index(id: string, model: string, vector: Float32Array) {
+    this.db
+      .prepare(
+        `INSERT OR REPLACE INTO vectors SELECT id,?,? FROM records
+      WHERE id=? AND meta->>'localOnly' IS NOT 1 AND body IS NOT NULL`,
+      )
+      .run(model, new Uint8Array(vector.buffer), id);
   }
   pin(id?: string) {
     if (id) this.db.prepare("INSERT OR REPLACE INTO handoff VALUES(1,?)").run(id);

@@ -196,6 +196,11 @@ export class FocusRecord {
     this.expire();
     return structuredClone(this.active);
   }
+  // Reads always cross the same retention boundary as local search.
+  corpus() {
+    this.expire();
+    return this.history;
+  }
 
   matchingSource(window: Pick<Focus, "app" | "title" | "url" | "pid" | "hwnd">) {
     const s = this.surface;
