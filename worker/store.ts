@@ -42,6 +42,9 @@ export class History {
       CREATE INDEX IF NOT EXISTS pages ON records(json_extract(meta,'$.page'))
         WHERE json_extract(meta,'$.page') IS NOT NULL;
       CREATE TABLE IF NOT EXISTS suppressed(item TEXT PRIMARY KEY);
+      CREATE TABLE IF NOT EXISTS snapshots(digest TEXT PRIMARY KEY);
+      CREATE TABLE IF NOT EXISTS notebook_state(id INTEGER PRIMARY KEY, purge INTEGER NOT NULL);
+      INSERT OR IGNORE INTO notebook_state VALUES(1,0);
       CREATE TABLE IF NOT EXISTS vectors(
         id TEXT PRIMARY KEY REFERENCES records(id) ON DELETE CASCADE,
         model TEXT NOT NULL, data BLOB NOT NULL
@@ -136,6 +139,60 @@ export class History {
   has(id: string) {
     return !!this.db.prepare("SELECT 1 FROM records WHERE id=?").get(id);
   }
+  // Restore merges a known export into the current database, never overwriting
+  // the live denial ledger with an older one. Unknown snapshots fail closed.
+  snapshot() {
+    const data = JSON.stringify(
+      this.db.prepare("SELECT id,item,ts,ingested,meta,body,expires FROM records ORDER BY rowid").all(),
+    );
+    this.db.prepare("INSERT OR IGNORE INTO snapshots VALUES(?)").run(hash(data));
+    return data;
+  }
+  restore(
+    data: string,
+    now: number,
+    permit: (surface: { app: string; title: string; url?: string }) => boolean,
+  ) {
+    if (!this.db.prepare("SELECT 1 FROM snapshots WHERE digest=?").get(hash(data)))
+      throw Error("Unverified restore");
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      for (const row of JSON.parse(data)) {
+        const meta = JSON.parse(row.meta);
+        if (!permit(meta)) continue;
+        if (row.expires !== null && row.expires <= now) {
+          if (meta.source !== "screen") continue;
+          row.body = null;
+          row.expires = null;
+        }
+        this.put(
+          row.id,
+          row.item,
+          row.ts,
+          row.ingested,
+          meta,
+          JSON.parse(row.body) ?? undefined,
+          row.expires ?? undefined,
+        );
+      }
+      this.db.exec("COMMIT");
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+  ownerRows() {
+    return this.db
+      .prepare("SELECT id FROM records WHERE meta->>'source'='owner' ORDER BY ts,rowid")
+      .all()
+      .map((row) => this.evidence(String(row.id))!);
+  }
+  purgePending() {
+    return !!this.db.prepare("SELECT 1 FROM notebook_state WHERE purge=1").get();
+  }
+  purged() {
+    this.db.exec("UPDATE notebook_state SET purge=0");
+  }
   evidence(id: string): Evidence | undefined {
     const row = this.db
       .prepare("SELECT id,item,ts,expires,meta,body->>'text' AS text FROM records WHERE id=?")
@@ -202,6 +259,11 @@ export class History {
   forget(id: string) {
     this.db.exec("BEGIN IMMEDIATE");
     try {
+      this.db
+        .prepare(
+          "UPDATE notebook_state SET purge=1 WHERE EXISTS(SELECT 1 FROM records WHERE id=? AND meta->>'source'='owner')",
+        )
+        .run(id);
       this.db
         .prepare(
           `INSERT OR IGNORE INTO suppressed

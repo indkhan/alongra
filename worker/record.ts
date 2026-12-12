@@ -67,7 +67,7 @@ export class FocusRecord {
   private revision(e: Revision, now: number) {
     const surface = { ...e, app: e.app ?? e.source };
     if (
-      e.source === "screen" ||
+      ["screen", "owner"].includes(e.source) ||
       blocked(surface, this.policy) ||
       blocked({ ...surface, app: e.source }, this.policy) ||
       (e.expiresAt !== undefined && e.expiresAt <= now)
@@ -200,6 +200,12 @@ export class FocusRecord {
   corpus() {
     this.expire();
     return this.history;
+  }
+  snapshot() {
+    return this.corpus().snapshot();
+  }
+  restore(data: string) {
+    this.corpus().restore(data, this.clock(), (surface) => !blocked(surface, this.policy));
   }
 
   matchingSource(window: Pick<Focus, "app" | "title" | "url" | "pid" | "hwnd">) {
