@@ -178,6 +178,10 @@ app.whenReady().then(async () => {
   ws.on("message", (raw) => {
     if (win.isDestroyed()) return;
     const data = JSON.parse(raw.toString());
+    if (data.reveal) {
+      require("electron").shell.showItemInFolder(data.reveal);
+      return;
+    }
     if (data.state) {
       setWatching(data.state.running);
       data.shortcut = shortcut;

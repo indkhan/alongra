@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { z } from "zod";
 import { configuration, home } from "./settings.js";
 import { Jobs, plan } from "./jobs.js";
-import { Effects } from "./effects.js";
+import { Effects, artifact } from "./effects.js";
 import { reap } from "./windows.js";
 import { makePlan } from "./brain.js";
 import type { FocusRecord } from "./record.js";
@@ -10,6 +10,8 @@ import { redact } from "./privacy.js";
 import { put, remove } from "./vault.js";
 import { webURL } from "./browser.js";
 import { base32Decode } from "./totp.js";
+import { hash } from "./store.js";
+import { connect } from "./mcp.js";
 const input = z.discriminatedUnion("type", [
   z.object({ type: z.literal("click"), x: z.number().min(0).max(1), y: z.number().min(0).max(1) }),
   z.object({ type: z.literal("wheel"), delta: z.number() }),
@@ -24,6 +26,7 @@ export class Board {
   private takeover?: string;
   private rendering = false;
   private closed = false;
+  private available = new Map<string, { binding: string; tools: unknown[] }>();
   constructor(
     private r: FocusRecord,
     private send: (m: object) => void,
@@ -42,6 +45,7 @@ export class Board {
     if (!this.closed) this.send({ jobs: this.jobs.list() });
   }
   async start() {
+    this.send({ workServers: Object.keys(configuration().servers) });
     await reap(join(this.root, "leases")).catch(() =>
       this.send({ notice: "An old agent session still needs cleanup." }),
     );
@@ -65,6 +69,35 @@ export class Board {
     try {
       const id = String(m.id);
       switch (m.op) {
+        case "reveal": {
+          const j = this.jobs.get(id),
+            i = z.number().int().nonnegative().parse(m.index);
+          const s = j.steps[i],
+            proof = j.receipts[i];
+          if (
+            j.state !== "done" ||
+            !s ||
+            !proof?.undo ||
+            !proof.ref ||
+            artifact(this.root, id, s.target) !== proof.ref
+          )
+            throw Error();
+          this.send({ reveal: proof.ref });
+          break;
+        }
+        case "discover": {
+          const server = z.string().parse(m.server);
+          const config = configuration().servers[server];
+          if (!config) throw Error();
+          const reader = await connect(config, AbortSignal.timeout(30000));
+          try {
+            this.available.set(server, { binding: hash(config), tools: reader.tools });
+            this.send({ workStatus: reader.tools.length + " read tools available from " + server });
+          } finally {
+            reader.close();
+          }
+          break;
+        }
         case "plan": {
           this.planning?.abort();
           const request = z.string().trim().min(1).max(4096).parse(m.request);
@@ -76,6 +109,7 @@ export class Board {
           if (prior?.intent) throw Error("Verify outstanding action first");
           const source = prior?.source ?? pin?.id;
           const context = {
+            connected: [...this.available].map(([server, v]) => ({ server, tools: v.tools })),
             source: source ? this.r.corpus().evidence(source)?.text.slice(0, 3000) : undefined,
             prior: prior?.receipts,
             selection: pin?.selection,
@@ -86,12 +120,27 @@ export class Board {
             : await makePlan(model, redact(request), context, controller.signal);
           controller.signal.throwIfAborted();
           if (this.closed) return;
+          for (const s of proposal.steps) {
+            if (s.kind === "mcp") {
+              const info = this.available.get(s.target);
+              if (!info) throw Error("Choose a connection first");
+              const spec = z
+                .object({ tool: z.string(), args: z.record(z.string(), z.unknown()) })
+                .parse(JSON.parse(s.value));
+              s.value = JSON.stringify({ ...spec, binding: info.binding });
+            }
+          }
           if (
             redact(JSON.stringify(proposal)).includes("[redacted]") &&
             !JSON.stringify(proposal).includes("[redacted]")
           )
             throw Error("Sensitive proposal");
-          this.jobs.propose(request, m.direct ? "Owner" : model, proposal, source);
+          this.jobs.propose(
+            request,
+            m.direct && !proposal.steps.some((s) => s.kind === "report") ? "Owner" : model,
+            proposal,
+            source,
+          );
           this.send({ planning: false, workStatus: "" });
           break;
         }

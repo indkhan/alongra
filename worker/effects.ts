@@ -9,6 +9,10 @@ import { grant, keyFor, scope, type Executor, type Job, type Proof, type Step } 
 import { hash } from "./store.js";
 import type { Policy } from "./privacy.js";
 import { borrow } from "./screen.js";
+import { compose } from "./brain.js";
+import { connect } from "./mcp.js";
+import { configuration } from "./settings.js";
+import { blocked } from "./privacy.js";
 
 const handoff = z.strictObject({
   project: z.string(),
@@ -89,6 +93,39 @@ export class Effects implements Executor {
     const id = j.id;
     const output = (terminal: string) => this.emit({ id, terminal });
     switch (s.kind) {
+      case "mcp": {
+        const cfg = configuration().servers[s.target];
+        const spec = z
+          .object({ tool: z.string(), args: z.record(z.string(), z.unknown()), binding: z.string() })
+          .parse(JSON.parse(s.value));
+        if (
+          !cfg ||
+          hash(cfg) !== spec.binding ||
+          blocked({ app: "MCP/" + s.target, title: spec.tool }, this.policy)
+        )
+          throw Error("Connection changed");
+        const reader = await connect(cfg, signal);
+        try {
+          const value = await reader.read(spec.tool, spec.args);
+          const evidence = typeof value === "string" ? value : JSON.stringify(value);
+          return { verified: !!evidence && evidence.includes(s.check), evidence };
+        } finally {
+          reader.close();
+        }
+      }
+      case "report": {
+        const value = await compose(
+          j.model,
+          s.value,
+          j.receipts.map((p) => p.evidence),
+          signal,
+          s.check,
+        );
+        signal.throwIfAborted();
+        if (s.check && !value.includes(s.check))
+          return { verified: false, evidence: "Report did not meet the requested check. No file created." };
+        return this.file(j, { ...s, value }, true);
+      }
       case "file":
         return this.file(j, s, true);
       case "host-terminal": {
@@ -200,7 +237,7 @@ export class Effects implements Executor {
     if (s.kind === "t3") {
       const h = handoff.parse(JSON.parse(s.value));
       const t = await this.t3.find(s.target);
-      const ref = j.receipts.at(-1)?.ref;
+      const ref = j.intent ? undefined : j.receipts.at(-1)?.ref;
       const matches = t.threads.filter((r) => r.title === "alongra-" + j.intent);
       if (!ref && matches.length !== 1) return;
       const { thread, run } = ref ? JSON.parse(ref) : { thread: matches[0]!.threadId };
@@ -209,9 +246,10 @@ export class Effects implements Executor {
   }
   async undo(j: Job) {
     const paths = j.steps.map((s, i) => {
-      if (s.kind !== "file" || this.file(j, s, false).undo !== j.receipts[i]?.undo)
+      const path = artifact(this.root, j.id, s.target);
+      if (!["file", "report"].includes(s.kind) || hash(readFileSync(path, "utf8")) !== j.receipts[i]?.undo)
         throw Error("File changed");
-      return artifact(this.root, j.id, s.target);
+      return path;
     });
     for (const path of paths) unlinkSync(path);
   }

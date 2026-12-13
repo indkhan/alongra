@@ -8,6 +8,8 @@
     prior;
   const names = {
     file: "Create",
+    report: "Write report",
+    mcp: "Read from",
     site: "Check",
     takeover: "Open",
     login: "Fill saved login",
@@ -42,6 +44,7 @@
     prior = undefined;
   };
   get("stopPlan").onclick = () => call("stopPlan");
+  get("discover").onclick = () => call("discover", { server: get("workServer").value });
   get("toolKind").onchange = () => {
     const k = get("toolKind").value;
     get("destination").placeholder =
@@ -184,6 +187,8 @@
               [new Date(proof.at).toLocaleString(), proof.evidence, proof.ref].filter(Boolean).join("\n"),
             ),
           );
+        if (j.state === "done" && proof?.undo && proof.ref)
+          actions.append(btn("Show file", () => call("reveal", { id, index: i })));
       });
       details.append(element("small", j.model + " · " + new Date(j.created).toLocaleString()));
       article.append(details);
@@ -264,6 +269,11 @@
     }
   }
   window.alongra.listen((m) => {
+    if (m.workServers || m.servers) {
+      const names = m.workServers ?? m.servers;
+      get("workServer").replaceChildren(...names.map((name) => new Option(name, name)));
+      get("discovery").hidden = !names.length;
+    }
     if (m.state) {
       get("attach").hidden = !m.state.pinned;
       if (!m.state.pinned) get("attachPin").checked = false;

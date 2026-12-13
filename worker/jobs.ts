@@ -6,6 +6,8 @@ import { redact } from "./privacy.js";
 
 export const kinds = [
   "file",
+  "report",
+  "mcp",
   "site",
   "click",
   "fill",
@@ -29,10 +31,11 @@ export const plan = z.strictObject({
 export type Step = z.infer<typeof step>;
 export type Plan = z.infer<typeof plan>;
 export type Grant =
-  "workspace" | "browser" | "computer" | "terminal" | "host-screen" | "host-terminal" | "t3";
+  "workspace" | "browser" | "computer" | "terminal" | "host-screen" | "host-terminal" | "t3" | "mcp";
 export function grant(s: Step): Grant {
   switch (s.kind) {
     case "file":
+    case "report":
       return "workspace";
     case "site":
     case "click":
@@ -232,7 +235,12 @@ export class Jobs {
         const last = j.receipts.at(-1)!;
         last.evidence = redact(proof.evidence);
         last.ref = proof.ref;
-        this.update(j, "unconfirmed", "Inspect the checks before accepting the result.");
+        last.verified = proof.verified;
+        this.update(
+          j,
+          proof.verified ? "done" : "unconfirmed",
+          proof.verified ? undefined : "Inspect the checks before accepting the result.",
+        );
       }
       return;
     }

@@ -72,7 +72,7 @@ module.exports = async function replay(win) {
     await wait(() => document.querySelector(".job.done,.job.unconfirmed"), "verified file");
     const done = document.querySelector(".job.done");
     if (!done?.textContent.includes("Read back 6 bytes")) throw Error("File did not verify");
-    done.querySelector("button").click();
+    [...done.querySelectorAll("button")].find((b) => b.textContent === "Undo").click();
     await wait(() => document.querySelector(".job.undone"), "undo");
     fill("destination", "later.txt");
     fill("payload", "test");

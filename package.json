@@ -18,7 +18,8 @@
     "helper": "powershell.exe -NoProfile -File spikes/03-agent-windows-session/build.ps1 -Out dist/alongra-helper.exe",
     "test:computer": "npm run build && npm run helper && node dist/worker/check-windows-job.js",
     "test:browser": "npm run build && node dist/worker/check-browser.js",
-    "test:screen": "npm run build && node dist/worker/check-screen.js"
+    "test:screen": "npm run build && node dist/worker/check-screen.js",
+    "test:job": "npm run build && node dist/worker/check-job.js"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
