@@ -52,6 +52,33 @@ test("local review rejects fabrication, never learns from itself, purges stale d
   );
   assert.equal(r.corpus().latest("learned").length, 0);
 });
+test("a late fact in a long call survives review and an interrupted batch remains retryable", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "late-fact-")),
+    r = new FocusRecord(":memory:");
+  t.after(() => {
+    r.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const b = new Notebook(r, dir);
+  save(r, { ...e, source: "Call", text: "Discussion. ".repeat(1200) + e.text });
+  const controller = new AbortController();
+  await assert.rejects(
+    dream(r, b, controller.signal, async () => {
+      controller.abort();
+      return { notes: [] };
+    }),
+  );
+  assert.equal(r.corpus().dreamBatch().length, 1);
+  let pages = 0;
+  assert.equal(
+    await dream(r, b, sig, async (input) => {
+      pages++;
+      return { notes: input.includes(e.text) ? [fact] : [] };
+    }),
+    1,
+  );
+  assert.ok(pages >= 3);
+});
 test("idle review stays eligible after foreground text has cleared", () => {
   const r = new FocusRecord(":memory:");
   r.ingest({ t: "idle", state: "away", ts: Date.now(), sinceMs: 300000 });
