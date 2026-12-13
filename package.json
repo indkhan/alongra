@@ -15,6 +15,7 @@
     "start": "npm run build && npm run sensor && npm run audio && npm run helper && node dist/worker/live.js",
     "test:windows": "npm run build && npm run sensor && powershell.exe -NoProfile -File sensor/check.ps1 && node dist/worker/live.js --smoke",
     "test:accounts": "npm run build && node dist/worker/check-accounts.js",
+    "test:learning": "npm run build && node dist/worker/check-learning.js",
     "test:answers": "npm run build && node dist/worker/replay-answers.js",
     "test:desktop": "npm run build && node dist/worker/check-desktop.js",
     "test:incoming": "npm run build && powershell.exe -NoProfile -File worker/listening-check.ps1 && node dist/worker/check-incoming.js",

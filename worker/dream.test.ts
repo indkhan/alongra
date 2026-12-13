@@ -52,6 +52,15 @@ test("local review rejects fabrication, never learns from itself, purges stale d
   );
   assert.equal(r.corpus().latest("learned").length, 0);
 });
+test("idle review stays eligible after foreground text has cleared", () => {
+  const r = new FocusRecord(":memory:");
+  r.ingest({ t: "idle", state: "away", ts: Date.now(), sinceMs: 300000 });
+  assert.equal(r.now(), undefined);
+  assert.equal(r.idleForReview, true);
+  r.clear();
+  assert.equal(r.idleForReview, false);
+  r.close();
+});
 test("failed publication is atomic", () => {
   const r = new FocusRecord(":memory:");
   save(r, e);

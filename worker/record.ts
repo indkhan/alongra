@@ -58,6 +58,10 @@ export class FocusRecord {
     return now;
   }
 
+  get idleForReview() {
+    return this.idle !== "active";
+  }
+
   clear() {
     this.active = undefined;
     this.surface = undefined;

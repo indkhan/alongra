@@ -35,7 +35,8 @@ export class Session {
           return;
         }
       }
-      if (this.r.now()?.input !== "idle" || db.attention.setting("review-day") === today) return;
+      if (!this.r.idleForReview || (db.attention.setting("review-day") === today && !db.dreamBatch().length))
+        return;
       const controller = (this.background = new AbortController());
       try {
         await dream(this.r, this.notes(), controller.signal);
