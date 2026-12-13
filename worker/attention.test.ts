@@ -11,6 +11,23 @@ test("resolve relative deadlines against the local source date across year and t
   assert.equal(deadline("Monday or Tuesday", origin, "2028-03-04"), undefined);
 });
 const sig = new AbortController().signal;
+test("screen proposals remain evaluation-only even after the initial week", async (t) => {
+  let now = 100;
+  const judge: Judge = {
+    model: "mock",
+    quick: async () => ({ reason: "", consider: true, sure: true }),
+    deep: async () => ({ findings: [f] }),
+  };
+  const r = new FocusRecord(":memory:", [], () => now);
+  t.after(() => r.close());
+  const a = new Attention(r, judge, () => now);
+  for (const time of [100, 8 * 86400000]) {
+    now = time;
+    r.ingest({ t: "focus", ts: now, app: "editor.exe", hwnd: "1", pid: 1, title: "notes", text: "leaflet" });
+    assert.equal(await a.process(sig), "shadow");
+  }
+  assert.ok(a.store.cards().every((c) => c.shadow));
+});
 test("a promise in the last minute of a long meeting is still considered", async (t) => {
   const { r, a, s, judge } = fixture();
   t.after(() => r.close());
