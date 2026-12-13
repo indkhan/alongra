@@ -2,6 +2,7 @@ import { z } from "zod";
 import { join } from "node:path";
 import { answer, cite, type Answer } from "./answer.js";
 import { assistant, embedding } from "./brain.js";
+import { dream } from "./dream.js";
 import { Notebook } from "./notebook.js";
 import { changeServer, configuration, home, name } from "./settings.js";
 import { hash } from "./store.js";
@@ -20,6 +21,34 @@ export class Session {
     private send: (msg: object) => void,
     private root = home,
   ) {}
+  private nightly?: NodeJS.Timeout;
+  private background?: AbortController;
+  startLearning() {
+    this.nightly = setInterval(async () => {
+      if (this.task || this.background) return;
+      const db = this.r.corpus(),
+        today = new Date().toDateString();
+      if (db.purgePending()) {
+        try {
+          this.notes().refresh();
+        } catch {
+          return;
+        }
+      }
+      if (this.r.now()?.input !== "idle" || db.attention.setting("review-day") === today) return;
+      const controller = (this.background = new AbortController());
+      try {
+        await dream(this.r, this.notes(), controller.signal);
+        db.attention.setting("review-day", today);
+        this.overview();
+      } catch {
+        if (!controller.signal.aborted)
+          this.send({ statusLine: "Local review paused. Retry from Notebook." });
+      } finally {
+        this.background = undefined;
+      }
+    }, 300000);
+  }
   private notes() {
     return (this.notebook ??= new Notebook(this.r, join(this.root, "memory")));
   }
@@ -34,6 +63,8 @@ export class Session {
     }
   }
   close() {
+    clearInterval(this.nightly);
+    this.background?.abort();
     this.cancel(true);
     this.cursors.clear();
   }
@@ -93,17 +124,27 @@ export class Session {
       this.send({ saved: true, statusLine: "Saved in your local notebook." });
       return;
     }
-    if (!["ask", "sync", "tools", "read"].includes(String(m.action))) return;
+    if (!["dream", "ask", "sync", "tools", "read"].includes(String(m.action))) return;
+    this.background?.abort();
     this.cancel(m.action !== "ask");
     const controller = (this.task = new AbortController());
     const signal = controller.signal;
     this.send({
       busy: true,
-      statusLine: m.action === "ask" ? "Checking local sources…" : "Reading connected sources…",
+      statusLine:
+        m.action === "dream"
+          ? "Reviewing local records…"
+          : m.action === "ask"
+            ? "Checking local sources…"
+            : "Reading connected sources…",
     });
     try {
       const cfg = configuration();
-      if (m.action === "ask") {
+      if (m.action === "dream") {
+        const count = await dream(this.r, this.notes(), signal);
+        this.overview();
+        this.send({ statusLine: "Local review complete · " + count + " new notes" });
+      } else if (m.action === "ask") {
         const query = z.string().trim().min(1).max(2048).parse(m.query);
         const result = await answer(
           this.r,
@@ -154,6 +195,7 @@ export class Session {
         })();
         signal.throwIfAborted();
         const next = "next" in result ? result.next : undefined;
+        if (selected === "Calendar") this.notes().refresh();
         if (typeof next === "string") this.cursors.set(key, next);
         else this.cursors.delete(key);
         this.send({

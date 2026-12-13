@@ -80,6 +80,7 @@
     } else get("query").focus();
   }
   for (const b of document.querySelectorAll(".dismiss")) b.onclick = () => sheet();
+  get("dream").onclick = () => send("dream");
   get("notes").onclick = () => sheet("notebook");
   get("accounts").onclick = () => sheet("connections");
   get("discard").onclick = discard;

@@ -71,6 +71,9 @@ export class History {
       CREATE TABLE IF NOT EXISTS notebook_state(id INTEGER PRIMARY KEY, purge INTEGER NOT NULL);
       INSERT OR IGNORE INTO notebook_state VALUES(1,0);
       CREATE INDEX IF NOT EXISTS derived ON records(json_extract(meta,'$.source')) WHERE meta->>'source'='learned';
+      CREATE TABLE IF NOT EXISTS reviewed(id TEXT PRIMARY KEY REFERENCES records(id) ON DELETE CASCADE);
+      CREATE TRIGGER IF NOT EXISTS withdraw_summary AFTER DELETE ON records WHEN old.meta->>'source'<>'learned'
+      BEGIN DELETE FROM records WHERE meta->>'source'='learned' AND EXISTS(SELECT 1 FROM json_each(records.meta,'$.dependencies') WHERE value=old.id); END;
       CREATE TRIGGER IF NOT EXISTS purge_dates AFTER DELETE ON records WHEN old.meta->>'when' IS NOT NULL
       BEGIN UPDATE notebook_state SET purge=1; END;
       CREATE TRIGGER IF NOT EXISTS purge_summary AFTER DELETE ON records WHEN old.meta->>'source'='learned'
@@ -318,6 +321,33 @@ export class History {
     };
   }
 
+  dreamBatch() {
+    return this.db
+      .prepare(
+        `SELECT id FROM records r WHERE expires IS NULL AND body IS NOT NULL AND id NOT IN excluded
+    AND meta->>'source' NOT IN ('screen','learned') AND (meta->>'source'<>'owner' OR meta->>'pageName'='journal')
+    AND id NOT IN reviewed AND rowid=(SELECT rowid FROM records WHERE item=r.item ORDER BY ts DESC,rowid DESC LIMIT 1)
+    ORDER BY ingested DESC,rowid DESC LIMIT 8`,
+      )
+      .all()
+      .map((row) => this.evidence(String(row.id))!);
+  }
+  publishDream(batch: Evidence[], write: () => number) {
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      for (const d of batch) {
+        if (!this.attention.current(d.id) || hash(d) !== hash(this.evidence(d.id)))
+          throw Error("Review sources changed");
+        this.db.prepare("INSERT INTO reviewed VALUES(?)").run(d.id);
+      }
+      const result = write();
+      this.db.exec("COMMIT");
+      return result;
+    } catch (e) {
+      this.db.exec("ROLLBACK");
+      throw e;
+    }
+  }
   scheduled() {
     return this.db
       .prepare(

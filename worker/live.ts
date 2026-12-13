@@ -1,4 +1,4 @@
-﻿import { randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -98,6 +98,7 @@ server.on("connection", (ws) => {
   if (socket) return ws.close();
   socket = ws;
   const session = new Session(record, send);
+  if (!smoke) session.startLearning();
   if (!smoke) board = new Board(record, send);
   if (board) followups = new Followups(record, board, send);
   ws.once("close", () => {
