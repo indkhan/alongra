@@ -97,3 +97,58 @@ test("Forget removes linked plans and prevents late approvals", async (t) => {
   assert.throws(() => jobs.approve(j.id, j.version));
   assert.deepEqual(jobs.list(), []);
 });
+test("a late success after Stop cannot resume the remaining approved steps", async (t) => {
+  const { record, jobs, env } = fixture();
+  t.after(() => record.close());
+  const j = jobs.propose("two files", "local", { ...proposal, steps: [a, { ...a, target: "two" }] });
+  let calls = 0;
+  env.run = async () => {
+    calls++;
+    jobs.cancel(j.id);
+    return { verified: true, evidence: "accepted" };
+  };
+  env.reconcile = async () => ({ verified: true, evidence: "saved" });
+  jobs.approve(j.id, j.version);
+  await jobs.tick();
+  assert.equal(jobs.get(j.id).state, "unconfirmed");
+  await jobs.reconcile(j.id);
+  jobs.resume(j.id);
+  await jobs.tick();
+  assert.equal(jobs.get(j.id).state, "cancelled");
+  assert.equal(calls, 1);
+});
+test("takeover during the last action holds the environment until handback", async (t) => {
+  const { record, jobs, env } = fixture();
+  t.after(() => record.close());
+  const j = jobs.propose("one", "local", proposal);
+  let released = false;
+  env.run = async () => {
+    jobs.pause(j.id);
+    return { verified: true, evidence: "checked" };
+  };
+  env.release = async () => {
+    released = true;
+  };
+  jobs.approve(j.id, j.version);
+  await jobs.tick();
+  assert.equal(jobs.get(j.id).state, "paused");
+  assert.equal(released, false);
+  jobs.resume(j.id);
+  assert.equal(jobs.get(j.id).state, "done");
+  assert.ok(released);
+});
+test("an isolated task cannot submit a hand-crafted host step", async (t) => {
+  const { Board } = await import("./board.js");
+  const record = new FocusRecord(":memory:");
+  const board = new Board(record, () => {});
+  t.after(async () => {
+    await board.close();
+    record.close();
+  });
+  await board.handle({
+    op: "plan",
+    request: "Use an isolated session",
+    direct: { summary: "host", steps: [{ ...a, kind: "host-terminal" }] },
+  });
+  assert.deepEqual(record.corpus().jobs(), []);
+});

@@ -68,6 +68,8 @@ export type Job = Plan & {
   request: string;
   version: number;
   state: State;
+  stopped?: boolean;
+  hold?: boolean;
   due: number;
   source?: string;
   grants: Grant[];
@@ -161,6 +163,7 @@ export class Jobs {
     const j = this.get(id);
     if (!["pending", "scheduled", "executing", "paused"].includes(j.state)) return;
     this.active.get(id)?.abort();
+    j.stopped = true;
     this.update(
       j,
       j.intent ? "unconfirmed" : "cancelled",
@@ -170,20 +173,31 @@ export class Jobs {
   }
   pause(id: string) {
     const j = this.get(id);
+    if (j.grants.includes("host-screen")) return this.cancel(id);
+    j.hold = true;
     if (j.state === "scheduled") this.update(j, "paused");
     else if (j.state === "executing") this.update(j, "executing", "Pause after current action");
   }
   resume(id: string) {
     const j = this.get(id);
-    if (j.state === "paused" && this.valid(j)) this.update(j, "scheduled");
+    if (j.state === "paused" && this.valid(j) && !j.stopped) {
+      j.hold = false;
+      if (j.receipts.length === j.steps.length) {
+        this.update(j, "done");
+        void this.env.release(id);
+      } else this.update(j, "scheduled");
+    }
   }
   private finish(j: Job, p: Proof) {
     if (!j.intent || j.intent !== keyFor(j)) throw Error("Intent mismatch");
-    const pause = !!j.note;
     j.receipts.push({ ...p, evidence: redact(p.evidence).slice(0, 8000), key: j.intent, at: this.clock() });
     delete j.intent;
     const done = j.receipts.length === j.steps.length;
-    this.update(j, !p.verified ? "unconfirmed" : done ? "done" : pause ? "paused" : "scheduled");
+    this.update(
+      j,
+      !p.verified ? "unconfirmed" : j.stopped ? "cancelled" : j.hold ? "paused" : done ? "done" : "scheduled",
+      j.stopped ? "Action confirmed after Stop. Remaining work cancelled." : undefined,
+    );
   }
   async tick() {
     if (this.closed) return;
@@ -201,7 +215,13 @@ export class Jobs {
         const j = this.get(id);
         if (j.state !== "scheduled" || j.due > this.clock()) break;
         const action = j.steps[j.receipts.length];
-        if (!action || !this.valid(j) || scope(j) !== j.approval || !j.grants.includes(grant(action))) {
+        if (
+          j.stopped ||
+          !action ||
+          !this.valid(j) ||
+          scope(j) !== j.approval ||
+          !j.grants.includes(grant(action))
+        ) {
           this.update(j, "failed", "Scope or source changed. Review a new plan.");
           break;
         }

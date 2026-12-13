@@ -40,7 +40,13 @@
   };
   get("prepare").onclick = () => {
     if (get("goal").value.trim())
-      call("plan", { request: get("goal").value, pin: get("attachPin").checked, prior });
+      call("plan", {
+        request: get("goal").value,
+        pin: get("attachPin").checked,
+        host: get("hostGrant").checked,
+        prior,
+      });
+    get("hostGrant").checked = false;
     prior = undefined;
   };
   get("stopPlan").onclick = () => call("stopPlan");
@@ -97,7 +103,7 @@
       });
     }
     const summary = names[k] + " " + target;
-    call("plan", { request: summary, direct: { summary, steps } });
+    call("plan", { request: summary, host: k.startsWith("host-"), direct: { summary, steps } });
   };
   const tile = (id) => {
     current = id;

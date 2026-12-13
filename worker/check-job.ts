@@ -41,6 +41,36 @@ if (!process.argv.includes("--fixture")) {
   });
   try {
     await b.start();
+    const request =
+      "No shipping integration is available. Prepare an offline manifest in cargo.csv with header item,count then a row for pear with quantity 17. No external actions.";
+    await b.handle({ op: "plan", request });
+    const [manifest] = r.corpus().jobs();
+    assert.ok(manifest, status);
+    assert.deepEqual(manifest.grants, ["workspace"]);
+    assert.equal(manifest.steps.length, 1);
+    assert.equal(manifest.steps[0].target, "cargo.csv");
+    await b.handle({ op: "approve", id: manifest.id, version: manifest.version, due: 0 });
+    const [result] = r.corpus().jobs();
+    assert.equal(result.state, "done");
+    assert.equal(
+      readFileSync(result.receipts[0].ref, "utf8").trim().replaceAll("\r", ""),
+      "item,count\npear,17",
+    );
+    console.log("Verified an unfamiliar offline job without its preferred integration");
+    await b.handle({
+      op: "plan",
+      request: "Calculate 137 times 23 using PowerShell in your isolated session and check the number.",
+    });
+    const [calc] = r.corpus().jobs();
+    assert.deepEqual(calc.grants, ["terminal"]);
+    assert.equal(calc.steps.length, 1);
+    assert.match(calc.steps[0].value, /^137\s*\*\s*23$/);
+    assert.equal(calc.steps[0].check, String(137 * 23));
+    await b.handle({ op: "approve", id: calc.id, version: calc.version, due: 0 });
+    const [calculated] = r.corpus().jobs();
+    assert.equal(calculated.state, "done");
+    assert.equal(calculated.receipts[0].evidence.trim(), String(137 * 23));
+    console.log("Verified isolated calculation against independent result");
     await b.handle({ op: "discover", server: "observations" });
     assert.match(status, /1 read tools/);
     await b.handle({

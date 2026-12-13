@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { z } from "zod";
 import { configuration, home } from "./settings.js";
-import { Jobs, plan } from "./jobs.js";
+import { Jobs, kinds, plan } from "./jobs.js";
 import { Effects, artifact } from "./effects.js";
 import { reap } from "./windows.js";
 import { makePlan } from "./brain.js";
@@ -26,6 +26,7 @@ export class Board {
   private takeover?: string;
   private rendering = false;
   private closed = false;
+  private project?: { path: string; project: string };
   private available = new Map<string, { binding: string; tools: unknown[] }>();
   constructor(
     private r: FocusRecord,
@@ -109,18 +110,33 @@ export class Board {
           if (prior?.intent) throw Error("Verify outstanding action first");
           const source = prior?.source ?? pin?.id;
           const context = {
+            project: this.project,
             connected: [...this.available].map(([server, v]) => ({ server, tools: v.tools })),
             source: source ? this.r.corpus().evidence(source)?.text.slice(0, 3000) : undefined,
             prior: prior?.receipts,
             selection: pin?.selection,
           };
           this.send({ planning: true, workStatus: "Preparing a plan…" });
+          const available = kinds.filter(
+            (k) =>
+              (!k.startsWith("host-") || m.host === true) &&
+              (k !== "mcp" || this.available.size > 0) &&
+              (k !== "t3" || !!this.project),
+          );
           const proposal = m.direct
             ? plan.parse(m.direct)
-            : await makePlan(model, redact(request), context, controller.signal);
+            : await makePlan(model, redact(request), context, controller.signal, available);
           controller.signal.throwIfAborted();
           if (this.closed) return;
           for (const s of proposal.steps) {
+            if (!available.includes(s.kind)) throw Error("Tool outside scope");
+            if (
+              s.kind === "t3" &&
+              (!this.project ||
+                s.target !== this.project.path ||
+                JSON.parse(s.value).project !== this.project.project)
+            )
+              throw Error("Project mismatch");
             if (s.kind === "mcp") {
               const info = this.available.get(s.target);
               if (!info) throw Error("Choose a connection first");
@@ -172,6 +188,7 @@ export class Board {
         case "projects": {
           const path = z.string().parse(m.path);
           const t = await this.effects.t3.find(path);
+          this.project = { path: t.cwd, project: t.project };
           this.send({
             repo: t.cwd,
             project: t.project,
