@@ -195,6 +195,10 @@ export async function makePlan(
     t3: "Delegate code. target discovered repository root, value JSON string with project, optional thread, brief, files, optional output file path. check literal text expected in output.",
   };
   const allowed = plan.extend({ steps: z.array(step.extend({ kind: z.enum(available) })).min(1) });
+  const responseSchema =
+    "wakeTool" in context
+      ? allowed.extend({ wake: z.object({ at: z.string(), reason: z.string().max(300) }).nullable() })
+      : allowed;
   const catalog = Object.fromEntries(available.map((k) => [k, tools[k]]));
   const data = await local(
     "chat",
@@ -202,7 +206,7 @@ export async function makePlan(
       model,
       stream: false,
       think: false,
-      format: z.toJSONSchema(allowed),
+      format: z.toJSONSchema(responseSchema),
       options: { temperature: 0, num_ctx: 8192, num_predict: 2600 },
       messages: [
         {
@@ -215,7 +219,7 @@ export async function makePlan(
     },
     signal,
   );
-  const proposal = allowed.parse(JSON.parse(data.message.content));
+  const proposal = responseSchema.parse(JSON.parse(data.message.content));
   // Normalize predictions before approval. Never weaken a check after seeing the result.
   for (const s of proposal.steps) {
     if (!["terminal", "host-terminal"].includes(s.kind) || !s.check) continue;

@@ -55,7 +55,7 @@ export type Planner = (
   context: object,
   signal: AbortSignal,
   available: Member["tools"],
-) => Promise<Plan>;
+) => Promise<Plan & { wake?: { at: string; reason: string } | null }>;
 export class Crew {
   private abort = new AbortController();
   private ticking = false;
@@ -194,7 +194,14 @@ export class Crew {
     const model = m.model ?? configuration().models.orchestrator;
     const experience = this.store.procedures().find((p) => p.id === m.procedure);
     if (experience) o.procedure = experience.id;
+    const heartbeat = m.heartbeat && !m.wake && !o.reason.startsWith("Follow up");
     const context = {
+      ...(heartbeat
+        ? {
+            wakeTool:
+              "Optionally request a follow-up review with ISO timestamp and reason. Otherwise wake is null.",
+          }
+        : {}),
       optionalExperience: experience && {
         description: experience.description,
         steps: experience.steps,
@@ -207,7 +214,7 @@ export class Crew {
       now: new Date(this.clock()).toISOString(),
       records: inputs.map(compact),
     };
-    const p = await this.plan(model, request, context, this.abort.signal, tools);
+    const { wake, ...p } = await this.plan(model, request, context, this.abort.signal, tools);
     this.abort.signal.throwIfAborted();
     if (!this.store.current(o, this.clock()) || this.store.known(o.key)) return;
     if (redact(JSON.stringify(p).replaceAll("[redacted]", "")).includes("[redacted]"))
@@ -215,6 +222,9 @@ export class Crew {
     if (prior && this.jobs.get(prior.id).version !== prior.version) throw Error("Stale correction");
     const job = this.jobs.propose(request, model, p, undefined, undefined, [], o);
     if (prior) this.jobs.cancel(prior.id);
+    const fresh = this.member(m.id, m.version);
+    if (heartbeat && wake && !fresh.wake && Date.parse(wake.at) > this.clock() && wake.reason.trim())
+      this.wake(fresh, Date.parse(wake.at), wake.reason);
     if (o.automatic && m.trust !== "ask" && job.grants.every((g) => g === "workspace"))
       this.jobs.approve(job.id, job.version);
     this.changed();

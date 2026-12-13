@@ -134,6 +134,9 @@ server.on("connection", (ws) => {
         case "follow":
           await followups?.handle(m);
           break;
+        case "crew":
+          await board?.crew.handle(m);
+          break;
         case "work":
           await board?.handle(m);
           break;

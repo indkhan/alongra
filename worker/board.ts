@@ -1,3 +1,4 @@
+import { CrewPanel } from "./crew-panel.js";
 import { join } from "node:path";
 import { existsSync, readFileSync, unlinkSync } from "node:fs";
 import { z } from "zod";
@@ -22,6 +23,7 @@ const input = z.discriminatedUnion("type", [
   z.object({ type: z.enum(["key", "text"]), value: z.string().max(2048) }),
 ]);
 export class Board {
+  readonly crew: CrewPanel;
   private effects: Effects;
   private jobs: Jobs;
   private timer?: NodeJS.Timeout;
@@ -46,6 +48,7 @@ export class Board {
       this.send(m);
     });
     this.jobs = new Jobs(r, this.effects, () => this.publish());
+    this.crew = new CrewPanel(r, this.jobs, root, send);
   }
   publish(maintenance = false) {
     if (this.closed) return;
@@ -93,15 +96,19 @@ export class Board {
     );
     if (this.closed) return;
     await this.jobs.recover();
+    this.crew.publish(true);
+    this.crew.poll();
     this.publish();
     if (!this.closed)
       this.timer = setInterval(() => {
         this.publish(true);
+        this.crew.poll();
         void this.jobs.tick().catch(() => this.send({ notice: "Check the task board." }));
       }, 1000);
   }
   async close() {
     this.closed = true;
+    this.crew.close();
     clearInterval(this.timer);
     this.planning?.abort();
     await this.jobs.close();
@@ -145,9 +152,25 @@ export class Board {
           const request = z.string().trim().min(1).max(4096).parse(m.request);
           const controller = (this.planning = new AbortController());
           const model = configuration().models.orchestrator;
+          if (
+            !m.direct &&
+            !m.host &&
+            !m.offer &&
+            !m.prior &&
+            !m.lessonScope &&
+            !m.pin &&
+            this.r.corpus().crew.members().length
+          ) {
+            this.send({ planning: true, workStatus: "Checking active work…" });
+            if (await this.crew.route(redact(request), controller.signal)) {
+              this.send({ planning: false, workStatus: "" });
+              return;
+            }
+          }
           const pin = m.pin ? this.r.pinned() : undefined;
           if (m.pin && !pin) throw Error();
           const prior = m.prior ? this.jobs.get(String(m.prior)) : undefined;
+          if (prior?.crew) throw Error("Continue through the owner");
           if (prior?.intent) throw Error("Verify outstanding action first");
           const offer = m.offer ? this.r.corpus().attention.get(String(m.offer)) : undefined;
           if (
@@ -260,7 +283,12 @@ export class Board {
           this.send({ planning: false, workStatus: "" });
           break;
         case "approve":
-          this.jobs.approve(id, z.number().int().parse(m.version), z.number().int().parse(m.due));
+          this.jobs.approve(
+            id,
+            z.number().int().parse(m.version),
+            z.number().int().parse(m.due),
+            z.string().optional().parse(m.business),
+          );
           await this.jobs.tick();
           break;
         case "stop":

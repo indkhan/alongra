@@ -51,6 +51,25 @@ function arrival(r: FocusRecord, ts: number, text: string) {
     text,
   });
 }
+test("a planner wake must be opted in and cannot recursively authorize work", async (t) => {
+  let now = start;
+  const clock = () => now,
+    r = new FocusRecord(":memory:", [], clock),
+    jobs = new Jobs(r, env, undefined, clock);
+  t.after(() => r.close());
+  const c = new Crew(r, jobs, undefined, clock, async (...args) => ({
+    ...(await planner(...args)),
+    wake: { at: new Date(now + 60000).toISOString(), reason: "Look again" },
+  }));
+  const m = c.save({ ...base, source: "", heartbeat: true });
+  await c.tick();
+  assert.equal(c.member(m.id).wake?.at, now + 60000);
+  await jobs.tick();
+  now += 60000;
+  await c.tick();
+  assert.equal(c.member(m.id).wake, undefined);
+  assert.equal(jobs.list()[0]?.state, "pending");
+});
 test("a week of changing inputs, daily restarts, jitter, duplicate wakes and quiet receipts", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "week-")),
     path = join(root, "db");

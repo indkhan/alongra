@@ -14,6 +14,7 @@ export const definition = z
     instruction: z.string().trim().min(1).max(3000),
     lessons: z.array(z.string().trim().min(1).max(1000)).max(30).default([]),
     source: z.string().trim().max(120).default(""),
+    heartbeat: z.boolean().default(false),
     trigger: z.string().trim().max(600).default(""),
     schedule: schedule.optional(),
     trust: z.enum(["ask", "auto", "silent"]).default("ask"),
