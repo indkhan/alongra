@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { FocusRecord } from "./record.js";
+import { Crew } from "./crew.js";
+import { Jobs } from "./jobs.js";
+import { Effects } from "./effects.js";
+import { learnProcedure, projectCrew } from "./procedures.js";
+import { Delivery } from "./delivery.js";
+const root = mkdtempSync(join(tmpdir(), "alongra-week-"));
+const pigments = ["ochre", "silver", "jade", "scarlet", "indigo", "pearl", "umber"];
+const start = Date.parse("2032-03-26T08:00:00+01:00");
+try {
+  for (const [i, pigment] of pigments.entries()) {
+    let now = start + i * 86400000 - (i >= 2 ? 3600000 : 0);
+    const clock = () => now,
+      r = new FocusRecord(join(root, "history"), [], clock);
+    const effects = new Effects(root, r.policy, () => {}),
+      jobs = new Jobs(r, effects, undefined, clock),
+      crew = new Crew(r, jobs, undefined, clock);
+    try {
+      const db = r.corpus();
+      if (!i) {
+        db.attention.setting("since", "1");
+        crew.save({
+          name: "Kiln",
+          instruction:
+            "The catalog integration is unavailable. Use the current dispatch record to create pigment.txt with only the lowercase pigment name, no other text.",
+          tools: ["file", "report"],
+          reports: "quiet",
+          trust: "auto",
+          source: "Dispatch",
+          schedule: {
+            time: "08:00",
+            zone: "Europe/Berlin",
+            missed: "latest",
+            days: [1, 2, 3, 4, 5, 6, 7],
+            windowMinutes: 60,
+          },
+        });
+      }
+      r.ingest({
+        t: "revision",
+        ts: now,
+        title: "Daily dispatch",
+        source: "Dispatch",
+        item: "assignment",
+        account: "demo",
+        text: "The selected pigment for this batch is " + pigment + ".",
+        mode: "live",
+        revision: String(i),
+      });
+      if (i === 3) now += 1800000;
+      await jobs.recover();
+      await crew.tick();
+      await jobs.tick();
+      await crew.tick();
+      await jobs.tick();
+      assert.equal(jobs.list().length, i + 1);
+      const j = jobs.list()[0]!;
+      assert.equal(j.state, "done");
+      assert.equal(j.receipts.length, 1);
+      assert.equal(readFileSync(join(root, "work", j.id, "pigment.txt"), "utf8").trim(), pigment);
+      new Delivery(r, clock).heartbeat();
+      assert.equal(db.attention.cards().length, 0);
+      console.log("Verified local day", i + 1, j.crew?.reason, pigment);
+      if (i === 6) {
+        const p = await learnProcedure(r, new AbortController().signal, j.id);
+        assert.ok(p);
+        projectCrew(r, root);
+        assert.match(readFileSync(join(root, "procedures", p.id, "SKILL.md"), "utf8"), /## Learned from/);
+        console.log("Real-model example and skill projection verified");
+      }
+    } finally {
+      crew.close();
+      await jobs.close();
+      await effects.close();
+      r.close();
+    }
+  }
+} finally {
+  rmSync(root, { recursive: true, force: true });
+}
