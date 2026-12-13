@@ -146,6 +146,36 @@ test("bursts survive restarts without losing the first event, replaying history 
   c.save(m, m.id, m.version, "retired");
   assert.equal(c.store.event(m), undefined);
 });
+test("late plans cannot publish after request cancellation, pause or a source revision", async (t) => {
+  for (const change of ["cancel", "pause", "revision"]) {
+    const clock = () => start,
+      r = new FocusRecord(":memory:", [], clock),
+      jobs = new Jobs(r, env, undefined, clock);
+    t.after(() => r.close());
+    const cancel = new AbortController();
+    arrival(r, start, "A");
+    const c = new Crew(r, jobs, undefined, clock, async (...args) => {
+      if (change === "cancel") cancel.abort();
+      if (change === "pause") c.save(m, m.id, m.version, "paused");
+      if (change === "revision")
+        r.ingest({
+          t: "revision",
+          ts: start,
+          title: "New",
+          text: "New",
+          item: "A",
+          source: "Mail",
+          account: "abc",
+          mode: "live",
+          revision: "2",
+        });
+      return planner(...args);
+    });
+    const m = c.save(base);
+    await c.direct(m, "prepare", undefined, cancel.signal).catch(() => undefined);
+    assert.equal(jobs.list().length, 0);
+  }
+});
 test("a week of changing inputs, daily restarts, jitter, duplicate wakes and quiet receipts", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "week-")),
     path = join(root, "db");

@@ -83,7 +83,14 @@ export class CrewPanel {
       owner = members[choice.member - 1];
     }
     if (!owner) return false;
-    await this.engine.direct(owner, direct ? request.slice(owner.name.length + 2) : request);
+    const job = await this.engine.direct(
+      owner,
+      direct ? request.slice(owner.name.length + 2) : request,
+      undefined,
+      signal,
+    );
+    signal.throwIfAborted();
+    if (!job) throw Error("Owner changed");
     this.send({ showCrew: owner.id });
     return true;
   }

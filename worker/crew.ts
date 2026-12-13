@@ -159,7 +159,7 @@ export class Crew {
     this.store.progress(m);
     this.changed();
   }
-  async direct(m: Member, text: string, prior?: Job) {
+  async direct(m: Member, text: string, prior?: Job, signal?: AbortSignal) {
     const request = redact(z.string().trim().min(1).max(4000).parse(text));
     const existing = this.jobs.list().find((j) => j.crew?.id === m.id && active(j) && j.request === request);
     if (existing && !prior) return existing;
@@ -183,13 +183,16 @@ export class Crew {
         },
         request,
         prior,
+        signal,
       );
       return j;
     } finally {
       this.busy.delete(key);
     }
   }
-  private async run(m: Member, o: Ownership, request: string, prior?: Job) {
+  private async run(m: Member, o: Ownership, request: string, prior?: Job, cancel?: AbortSignal) {
+    const signal = cancel ? AbortSignal.any([cancel, this.abort.signal]) : this.abort.signal;
+    signal.throwIfAborted();
     if ((!prior && this.store.known(o.key)) || !this.store.current(o, this.clock())) return;
     if (!o.refs.length && m.source)
       o.refs = this.store.inputs(m.source, 0, 5, m.source === "screen").map((x) => x.id);
@@ -202,10 +205,7 @@ export class Crew {
       const config = configuration().servers[connector];
       if (config && hash(config) === m.binding) {
         try {
-          const reader = await connect(
-            config,
-            AbortSignal.any([this.abort.signal, AbortSignal.timeout(15000)]),
-          );
+          const reader = await connect(config, AbortSignal.any([signal, AbortSignal.timeout(15000)]));
           try {
             connected = reader.tools;
           } finally {
@@ -246,8 +246,8 @@ export class Crew {
       now: new Date(this.clock()).toISOString(),
       records: inputs.map(compact),
     };
-    const { wake, ...p } = await this.plan(model, request, context, this.abort.signal, tools);
-    this.abort.signal.throwIfAborted();
+    const { wake, ...p } = await this.plan(model, request, context, signal, tools);
+    signal.throwIfAborted();
     if (!this.store.current(o, this.clock()) || (!prior && this.store.known(o.key))) return;
     if (redact(JSON.stringify(p).replaceAll("[redacted]", "")).includes("[redacted]"))
       throw Error("Sensitive plan");
