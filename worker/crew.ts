@@ -243,12 +243,16 @@ export class Crew {
       },
       instruction: m.instruction,
       lessons: m.lessons,
-      facts: o.facts,
+      ...(prior ? {} : { facts: o.facts }),
       reason: o.reason,
       now: new Date(this.clock()).toISOString(),
       records: inputs.map(compact),
+      ...(prior ? { previousRequests: o.facts, previousSteps: prior.steps } : {}),
     };
-    const { wake, ...p } = await this.plan(model, request, context, signal, tools);
+    const goal = prior
+      ? "Revise the previous plan. Preserve unchanged details. Owner correction: " + request
+      : request;
+    const { wake, ...p } = await this.plan(model, goal, context, signal, tools);
     signal.throwIfAborted();
     if (!this.store.current(o, this.clock()) || (!prior && this.store.known(o.key))) return;
     if (redact(JSON.stringify(p).replaceAll("[redacted]", "")).includes("[redacted]"))

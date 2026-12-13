@@ -108,6 +108,7 @@
     const root = $("member");
     if (!$("crewEdit").hidden) return;
     const draft = $("directTask")?.dataset.owner === selected ? $("directTask").value : "";
+    const previousTrial = $("trial");
     root.replaceChildren();
     if (!m) {
       root.append(
@@ -188,7 +189,9 @@
         );
       root.append(l);
     }
-    const trial = element("div", "");
+    const trialKey = m.id + "/" + m.version;
+    const trial = previousTrial?.dataset.key === trialKey ? previousTrial : element("div", "");
+    trial.dataset.key = trialKey;
     trial.id = "trial";
     root.append(trial);
     if (m.state === "active") {
@@ -387,7 +390,8 @@
     if (msg.showCrew) {
       if ($("directTask")) $("directTask").value = "";
       open();
-      show(msg.showCrew);
+      show(msg.showCrew, msg.prior);
+      if (msg.followUp && $("directTask")) $("directTask").value = msg.followUp;
     }
     if (msg.draftCrew)
       edit(
@@ -441,6 +445,10 @@
             d.source || "No records",
             d.connector,
             d.tools.join(", "),
+            d.procedure && data.procedures.find((p) => p.id === d.procedure)?.workspaceOnly !== false
+              ? "Private procedure limits this plan to workspace files and reports"
+              : "",
+            d.reports === "quiet" || d.trust === "silent" ? "Quiet reporting" : "Bring updates",
             d.trust === "ask" ? "Wait for approval" : "Only workspace files run automatically",
             d.trigger ? "Event trigger stays off until rehearsal" : "",
             editing ? "Replaces current instructions and stops unfinished plans" : "",

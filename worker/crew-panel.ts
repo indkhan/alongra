@@ -114,7 +114,17 @@ export class CrewPanel {
       signal.throwIfAborted();
       const found = active[choice.existing - 1];
       if (found) {
-        this.send({ showCrew: found.crew!.id });
+        const current = this.jobs.get(found.id);
+        if (current.version !== found.version) throw Error("Active job changed");
+        this.send({
+          showCrew: found.crew!.id,
+          followUp: request,
+          prior: found.state === "pending" ? found.id : undefined,
+          crewStatus:
+            found.state === "pending"
+              ? "Review this update to the pending plan."
+              : "This job is already underway. Review it before starting another plan.",
+        });
         return true;
       }
       owner = members[choice.member - 1];

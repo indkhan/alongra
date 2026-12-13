@@ -43,6 +43,14 @@ module.exports = async function replay(win) {
     if (second === 5) {
       const action = (label) =>
         [...$("member").querySelectorAll("button")].find((b) => b.textContent === label).click();
+      action("Correct");
+      fill("directTask", "Use cobalt instead");
+      action("Update plan");
+      await wait(
+        () => document.querySelector(".job.pending")?.textContent.includes("cobalt"),
+        "Crew correction",
+      );
+      if (document.querySelectorAll(".job.pending").length !== 1) throw Error("Duplicate corrected plan");
       action("Pause");
       await wait(
         () => $("member").textContent.includes("Resume") && !document.querySelector(".job.pending"),
@@ -200,6 +208,6 @@ module.exports = async function replay(win) {
   require("node:fs").writeFileSync("dist/crew.png", (await win.webContents.capturePage()).toPNG());
   await run(5);
   console.log(
-    "Desktop passed: paused, calls off, accounts, dates, lessons, notebook, search, answer, citation, correction, Forget, plan, file, undo, schedule, cancel, reminder, suggestions, accepted draft, Crew schedule preview, @routing, shared plan, pause, retire",
+    "Desktop passed: paused, calls off, accounts, dates, lessons, notebook, search, answer, citation, correction, Forget, plan, file, undo, schedule, cancel, reminder, suggestions, accepted draft, Crew schedule preview, @routing, shared plan, correction, pause, retire",
   );
 };

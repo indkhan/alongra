@@ -131,6 +131,22 @@ try {
         console.log(
           "Rehearsed approval vs tentative message without action, then verified a fresh pending draft",
         );
+        const editor = crew.save({ name: "Studio", instruction: "Write a plain text workshop label." });
+        for (const [file, initial, correction, expected] of [
+          ["stamp.txt", "vermilion", "Use cobalt instead", "cobalt"],
+          ["code.txt", "189", "Change it to 571", "571"],
+        ] as const) {
+          const pending = await crew.direct(editor, `Create a file ${file} containing only ${initial}`);
+          assert.ok(pending);
+          const updated = await crew.direct(editor, correction, pending);
+          assert.equal(updated?.id, pending.id);
+          assert.equal(updated?.steps.find((s) => s.target === file)?.value, expected);
+          assert.throws(() => jobs.approve(pending.id, pending.version));
+          jobs.approve(updated!.id, updated!.version);
+          await jobs.tick();
+          assert.equal(readFileSync(join(root, "work", pending.id, file), "utf8"), expected);
+        }
+        console.log("Verified two in-place corrections, stale approval rejection and final file contents");
       }
     } finally {
       crew.close();
