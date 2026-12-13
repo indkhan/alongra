@@ -120,6 +120,7 @@ export class Jobs {
   }
   propose(request: string, model: string, input: unknown, source?: string) {
     const p = plan.parse(input);
+    for (const step of p.steps) if (step.kind === "file") step.check = "Exact contents";
     const grants = [...new Set(p.steps.map(grant))];
     const j: Job = {
       ...p,
@@ -147,7 +148,8 @@ export class Jobs {
       due < 0
     )
       throw Error("Review again");
-    if (due && j.grants.includes("host-screen")) throw Error("Host screen requires live approval");
+    if (j.grants.includes("host-screen") && (due || j.steps.length !== 1))
+      throw Error("Host screen requires live approval");
     j.due = due;
     j.approval = scope(j);
     return this.update(j, "scheduled");
@@ -208,7 +210,7 @@ export class Jobs {
           const fresh = this.get(id);
           if (fresh.state === "executing" && fresh.intent === j.intent) this.finish(fresh, proof);
         } catch {
-          if (!this.closed && !controller.signal.aborted) {
+          if (!this.closed && !controller.signal.aborted && this.list().some((item) => item.id === id)) {
             const fresh = this.get(id);
             if (fresh.state === "executing")
               this.update(fresh, "unconfirmed", "No verified result. Check before retrying.");

@@ -9,6 +9,7 @@ import { Watching } from "./sensor.js";
 import { home, loadSettings } from "./settings.js";
 import { Session } from "./session.js";
 import { Notebook } from "./notebook.js";
+import { Board } from "./board.js";
 
 const smoke = process.argv.includes("--smoke");
 const policy = smoke ? [] : loadSettings();
@@ -27,6 +28,7 @@ let watching: Watching | undefined;
 let stopping = false;
 let socket: WebSocket | undefined;
 let lastState = "";
+let board: Board | undefined;
 function send(message: object) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
 }
@@ -51,7 +53,8 @@ function stop(code = 0) {
   watching?.pause();
   socket?.terminate();
   server.close();
-  record.close();
+  if (board) void board.close().finally(() => record.close());
+  else record.close();
   process.exitCode = code;
 }
 
@@ -90,6 +93,7 @@ server.on("connection", (ws) => {
   if (socket) return ws.close();
   socket = ws;
   const session = new Session(record, send);
+  if (!smoke) board = new Board(record, send);
   ws.once("close", () => {
     session.close();
     if (!stopping) watching?.pause();
@@ -109,6 +113,12 @@ server.on("connection", (ws) => {
     try {
       const m = JSON.parse(raw.toString());
       switch (m.action) {
+        case "ready":
+          await board?.start();
+          break;
+        case "work":
+          await board?.handle(m);
+          break;
         case "start":
           if (!smoke) watching.start();
           break;
@@ -139,6 +149,7 @@ server.on("connection", (ws) => {
         case "forget":
           if (!smoke && typeof m.id === "string") {
             session.forget(m.id);
+            board?.publish();
             results();
           }
           break;

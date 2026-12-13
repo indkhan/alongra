@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:"
     />
     <title>Alongra</title>
     <link rel="stylesheet" href="style.css" />
@@ -51,6 +51,7 @@
           <span class="label">Now</span><span id="now"></span><span id="detail"></span>
         </div>
         <p id="notice" role="status" hidden></p>
+        <div id="borrow" class="line" hidden>Borrowing your screen <button id="stopBorrow">Stop</button></div>
         <div class="line" id="progress" hidden>
           <span id="feedback" role="status"></span><button id="cancel" hidden>Stop</button>
         </div>
@@ -80,6 +81,7 @@
             >On this device
           </button>
           <button id="notes">Notebook</button>
+          <button id="work">Tasks</button>
           <button id="accounts">Accounts</button>
           <span id="shortcut"></span><button id="escape" title="Return to pill"><kbd>Esc</kbd></button>
         </footer>
@@ -87,6 +89,41 @@
           Watching reads the active window’s title, site and visible text. Pinning can use local OCR if text
           is missing. Images are discarded. Text expires after 14 days. Titles and sites stay until forgotten.
         </p>
+        <section id="board" class="sheet" hidden>
+          <div class="line"><strong>Tasks</strong><button class="dismiss">Done</button></div>
+          <textarea id="goal" rows="2" maxlength="4096" placeholder="What should I get done?"></textarea>
+          <div class="line">
+            <button class="primary" id="prepare">Plan it</button><button id="stopPlan" hidden>Stop</button>
+            <label id="attach" hidden><input type="checkbox" id="attachPin" /> Use pinned text</label>
+          </div>
+          <details id="manual">
+            <summary>Choose a tool</summary>
+            <div class="line">
+              <select id="toolKind" aria-label="Tool">
+                <option value="file">Create a file</option>
+                <option value="site">Check a site</option>
+                <option value="takeover">Open browser tile</option>
+                <option value="login">Fill saved login</option>
+                <option value="terminal">Agent PowerShell</option>
+                <option value="host-terminal">My PowerShell</option>
+                <option value="computer">Agent desktop</option>
+                <option value="host-screen">Borrow screen</option>
+                <option value="t3">T3 Code</option></select
+              ><input id="destination" placeholder="Filename" /><button id="findProject" hidden>Find</button>
+            </div>
+            <select id="thread" hidden aria-label="T3 thread"></select>
+            <textarea id="payload" rows="3" placeholder="Contents"></textarea>
+            <div class="line">
+              <input id="expect" placeholder="Expected text" /><button id="draft">Preview</button>
+            </div>
+          </details>
+          <p id="workStatus" role="status"></p>
+          <div id="tile" hidden>
+            <img id="stream" alt="Live task view" tabindex="0" />
+            <div class="line"><button id="back">Hand back</button><button id="hideTile">Hide</button></div>
+          </div>
+          <div id="tasks"></div>
+        </section>
         <section id="notebook" class="sheet" hidden>
           <div class="line"><strong>Notebook</strong><button class="dismiss">Done</button></div>
           <div id="entries"></div>
@@ -125,6 +162,28 @@
             <button id="sync" class="primary">Read</button><button id="more" hidden>Next batch</button>
           </div>
           <div id="servers"></div>
+          <details id="passwords">
+            <summary>Browser logins</summary>
+            <p>Save one login per HTTPS site in Windows Credential Manager. Saving again replaces it.</p>
+            <div class="line">
+              <input id="loginSite" placeholder="https://site.example" /><input
+                id="loginName"
+                placeholder="Username"
+              />
+            </div>
+            <div class="line">
+              <input id="loginPassword" type="password" placeholder="Password" autocomplete="off" /><input
+                id="loginCode"
+                type="password"
+                placeholder="Optional TOTP seed"
+                autocomplete="off"
+              />
+            </div>
+            <div class="line">
+              <button id="saveLogin">Save login</button><button id="removeLogin">Remove login</button>
+            </div>
+            <p id="loginStatus" role="status"></p>
+          </details>
           <details id="addServer">
             <summary>Add MCP server</summary>
             <p>Use a trusted server. Local commands run as you. Keep credentials out of these fields.</p>
@@ -152,5 +211,6 @@
     </main>
     <script src="view.js"></script>
     <script src="knowledge.js"></script>
+    <script src="work.js"></script>
   </body>
 </html>

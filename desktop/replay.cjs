@@ -53,10 +53,43 @@ module.exports = async function replay(win) {
     fill("query", "Rehearsal");
     await wait(() => !document.querySelector("#results article"), "remove matches");
     if ($("toggleText").textContent !== "Start watching") throw Error("Watching enabled");
+    $("work").click();
+    fill("goal", "Create a file called north.txt containing exactly cobalt");
+    $("prepare").click();
+    await wait(
+      () => document.querySelector(".job.pending") || $("workStatus").textContent.includes("Could not"),
+      "plan",
+    );
+    const pending = document.querySelector(".job.pending");
+    if (
+      !pending ||
+      !pending.textContent.includes("north.txt") ||
+      !pending.textContent.includes("cobalt") ||
+      !pending.textContent.includes("Create ·")
+    )
+      throw Error("Unexpected file plan");
+    pending.querySelector(".primary").click();
+    await wait(() => document.querySelector(".job.done,.job.unconfirmed"), "verified file");
+    const done = document.querySelector(".job.done");
+    if (!done?.textContent.includes("Read back 6 bytes")) throw Error("File did not verify");
+    done.querySelector("button").click();
+    await wait(() => document.querySelector(".job.undone"), "undo");
+    fill("destination", "later.txt");
+    fill("payload", "test");
+    $("draft").click();
+    await wait(() => document.querySelector(".job.pending"), "manual");
+    const scheduled = document.querySelector(".job.pending");
+    scheduled.querySelector("input").value = "2099-12-01T10:00";
+    scheduled.querySelector(".primary").click();
+    await wait(() => document.querySelector(".job.scheduled"), "scheduled");
+    document.querySelector(".job.scheduled .stop").click();
+    await wait(() => document.querySelector(".job.cancelled"), "cancel");
   };
   const run = (second) => win.webContents.executeJavaScript("(" + check.toString() + ")(" + second + ")");
   await run(false);
   await new Promise((resolve) => setTimeout(resolve, 450));
   await run(true);
-  console.log("Desktop passed: paused, accounts, notebook, search, answer, citation, correction, Forget");
+  console.log(
+    "Desktop passed: paused, accounts, notebook, search, answer, citation, correction, Forget, plan, file, undo, schedule, cancel",
+  );
 };

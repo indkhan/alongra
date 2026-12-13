@@ -1,0 +1,304 @@
+(() => {
+  const call = (op, fields = {}) => send("work", { op, ...fields });
+  let jobs = [],
+    current,
+    borrowing,
+    repo,
+    project,
+    prior;
+  const names = {
+    file: "Create",
+    site: "Check",
+    takeover: "Open",
+    login: "Fill saved login",
+    click: "Press",
+    fill: "Fill",
+    terminal: "Run in agent PowerShell",
+    "host-terminal": "Run on your laptop",
+    computer: "Open on agent desktop",
+    "host-screen": "Borrow your screen",
+    t3: "Delegate to T3",
+  };
+  const btn = (name, action, cls = "") => {
+    const b = element("button", name);
+    b.className = cls;
+    b.onclick = action;
+    return b;
+  };
+  function show() {
+    for (const sheet of document.querySelectorAll(".sheet")) sheet.hidden = sheet.id !== "board";
+    disclose("info", "guide", false);
+    get("goal").focus();
+    get("board").scrollIntoView({ block: "start" });
+    call("list");
+  }
+  get("work").onclick = () => {
+    if (!get("goal").value) get("goal").value = get("query").value;
+    show();
+  };
+  get("prepare").onclick = () => {
+    if (get("goal").value.trim())
+      call("plan", { request: get("goal").value, pin: get("attachPin").checked, prior });
+    prior = undefined;
+  };
+  get("stopPlan").onclick = () => call("stopPlan");
+  get("toolKind").onchange = () => {
+    const k = get("toolKind").value;
+    get("destination").placeholder =
+      {
+        file: "Filename",
+        computer: "Executable",
+        t3: "Absolute Git repository path",
+        "host-screen": "PID|app.exe|window title",
+      }[k] || "HTTPS address";
+    get("destination").hidden = k.includes("terminal");
+    get("payload").placeholder =
+      k === "file"
+        ? "Contents"
+        : k === "t3"
+          ? "Coding brief"
+          : k === "host-screen"
+            ? "Exact button label"
+            : k === "computer"
+              ? "Arguments"
+              : "PowerShell script";
+    get("payload").hidden = ["site", "login", "takeover"].includes(k);
+    get("expect").hidden = ["file", "takeover", "t3", "login"].includes(k);
+    get("findProject").hidden = k !== "t3";
+    get("thread").hidden = true;
+  };
+  get("toolKind").onchange();
+  get("destination").oninput = () => {
+    project = undefined;
+    get("thread").hidden = true;
+  };
+  get("findProject").onclick = () => call("projects", { path: get("destination").value });
+  get("draft").onclick = () => {
+    const k = get("toolKind").value,
+      target = get("destination").hidden ? "Task workspace" : get("destination").value.trim();
+    let value = get("payload").hidden ? "" : get("payload").value,
+      check = get("expect").hidden ? "" : get("expect").value;
+    let steps = [{ kind: k, target, value, check }];
+    if (k === "takeover") steps = [{ kind: "site", target, value: "takeover", check: "" }];
+    if (k === "login") steps = [{ kind: "site", target, value: "", check: "" }, ...steps];
+    if (k === "t3") {
+      if (!project || repo !== target) {
+        get("workStatus").textContent = "Find the project first.";
+        return;
+      }
+      steps[0].value = JSON.stringify({
+        project,
+        thread: get("thread").value || undefined,
+        brief: value,
+        files: [],
+      });
+    }
+    const summary = names[k] + " " + target;
+    call("plan", { request: summary, direct: { summary, steps } });
+  };
+  const tile = (id) => {
+    current = id;
+    get("tile").hidden = !id;
+    get("stream").removeAttribute("src");
+    call("view", { id });
+    if (id) get("tile").scrollIntoView({ block: "nearest" });
+  };
+  get("back").onclick = () => {
+    call("resume", { id: current });
+    tile();
+  };
+  get("hideTile").onclick = () => tile();
+  get("stopBorrow").onclick = () => call("stop", { id: borrowing });
+  const image = get("stream");
+  const input = (value) => call("input", { id: current, input: value });
+  image.onclick = (e) => {
+    image.focus();
+    input({ type: "click", x: e.offsetX / image.clientWidth, y: e.offsetY / image.clientHeight });
+  };
+  image.onwheel = (e) => {
+    e.preventDefault();
+    input({ type: "wheel", delta: e.deltaY });
+  };
+  image.onkeydown = (e) => {
+    if (e.key === "Escape") return;
+    e.preventDefault();
+    input({ type: e.key.length === 1 ? "text" : "key", value: e.key });
+  };
+  setInterval(() => {
+    if (current && !document.hidden && !compact && !get("board").hidden && !get("tile").hidden)
+      call("frame", { id: current });
+  }, 180);
+  for (const id of ["saveLogin", "removeLogin"])
+    get(id).onclick = () => {
+      const site = get("loginSite").value,
+        remove = id === "removeLogin";
+      if (remove && !confirm("Remove the saved login for " + site + "?")) return;
+      call("vault", {
+        site,
+        remove,
+        username: get("loginName").value,
+        password: get("loginPassword").value,
+        totp: get("loginCode").value,
+      });
+      get("loginPassword").value = get("loginCode").value = "";
+    };
+  function renderJobs() {
+    const root = get("tasks");
+    const active = jobs.filter((j) =>
+      ["executing", "scheduled", "pending", "paused"].includes(j.state),
+    ).length;
+    get("work").textContent = "Tasks" + (active ? " · " + active : "");
+    const opened = new Set([...root.querySelectorAll("details[open]")].map((d) => d.dataset.id));
+    const dates = new Map([...root.querySelectorAll("input")].map((d) => [d.dataset.id, d.value]));
+    root.replaceChildren();
+    for (const j of jobs) {
+      const id = j.id,
+        article = element("article", ""),
+        line = element("div", ""),
+        actions = element("div", "");
+      article.className = "job " + j.state;
+      line.className = actions.className = "line";
+      const status = element(
+        "small",
+        j.state === "pending" ? "I can get this done" : j.state === "done" ? "Verified" : j.state,
+      );
+      status.className = "label";
+      line.append(status, element("small", j.receipts.length + " / " + j.steps.length + " steps"));
+      article.append(line, element("p", j.summary));
+      const details = element("details", "");
+      details.dataset.id = id;
+      details.open = opened.has(id);
+      details.append(element("summary", j.receipts.length ? "Steps and receipts" : "Exact steps"));
+      j.steps.forEach((s, i) => {
+        const text = names[s.kind] + " · " + s.target;
+        if (j.state === "pending") article.append(element("div", text));
+        details.append(
+          element("b", text),
+          element("pre", [s.value, s.check ? "Check · " + s.check : ""].filter(Boolean).join("\n")),
+        );
+        const proof = j.receipts[i];
+        if (proof)
+          details.append(
+            element(
+              "pre",
+              [new Date(proof.at).toLocaleString(), proof.evidence, proof.ref].filter(Boolean).join("\n"),
+            ),
+          );
+      });
+      details.append(element("small", j.model + " · " + new Date(j.created).toLocaleString()));
+      article.append(details);
+      if (j.note) article.append(element("p", j.note));
+      if (j.state === "pending") {
+        const date = element("input", "");
+        date.type = "datetime-local";
+        date.dataset.id = id;
+        date.value = dates.get(id) || "";
+        date.title = "Leave empty to run now";
+        if (
+          j.grants.includes("host-terminal") ||
+          j.grants.includes("t3") ||
+          j.grants.includes("host-screen") ||
+          j.grants.includes("terminal") ||
+          j.steps.some((s) => ["click", "fill"].includes(s.kind))
+        )
+          details.open = true;
+        actions.append(
+          btn(
+            "Go ahead",
+            () => {
+              if (date.reportValidity())
+                call("approve", {
+                  id,
+                  version: j.version,
+                  due: date.value ? new Date(date.value).getTime() : 0,
+                });
+            },
+            "primary",
+          ),
+        );
+        if (!j.grants.includes("host-screen")) actions.append(date);
+        actions.append(
+          btn("Change", () => {
+            get("goal").value = j.request;
+            get("goal").focus();
+            call("stop", { id });
+          }),
+        );
+      }
+      if (j.state === "scheduled" && j.due)
+        article.append(element("p", "Scheduled for " + new Date(j.due).toLocaleString()));
+      if (["executing", "scheduled"].includes(j.state))
+        actions.append(btn("Pause", () => call("pause", { id })));
+      if (j.state === "paused") actions.append(btn("Resume", () => call("resume", { id })));
+      if (
+        ["executing", "paused"].includes(j.state) &&
+        j.grants.some((g) => ["computer", "browser"].includes(g))
+      )
+        actions.append(
+          btn("Watch", () => tile(id)),
+          btn("Take over", () => {
+            call("pause", { id });
+            tile(id);
+          }),
+        );
+      if (["pending", "scheduled", "executing", "paused"].includes(j.state))
+        actions.append(btn(j.state === "pending" ? "Not now" : "Stop", () => call("stop", { id }), "stop"));
+      if (j.state === "done" && j.receipts.every((p) => p.undo))
+        actions.append(btn("Undo", () => call("undo", { id })));
+      if (j.state === "unconfirmed") actions.append(btn("Check again", () => call("review", { id })));
+      if (j.receipts.length && !j.intent)
+        actions.append(
+          btn("Continue", () => {
+            prior = id;
+            get("goal").value = j.request;
+            get("goal").focus();
+          }),
+        );
+      if (j.state === "executing") {
+        const pre = element("pre", "");
+        pre.id = "log-" + id;
+        article.append(pre);
+      }
+      article.append(actions);
+      root.append(article);
+    }
+  }
+  window.alongra.listen((m) => {
+    if (m.state) {
+      get("attach").hidden = !m.state.pinned;
+      if (!m.state.pinned) get("attachPin").checked = false;
+    }
+    if (m.jobs) {
+      jobs = m.jobs;
+      renderJobs();
+    }
+    if ("planning" in m) {
+      get("prepare").disabled = m.planning;
+      get("stopPlan").hidden = !m.planning;
+    }
+    if ("workStatus" in m) {
+      get("workStatus").textContent = m.workStatus;
+      get("loginStatus").textContent = m.workStatus;
+    }
+    if ("borrowing" in m) {
+      borrowing = m.borrowing;
+      get("borrow").hidden = !borrowing;
+    }
+    if (m.terminal && get("log-" + m.id)) get("log-" + m.id).textContent = m.terminal;
+    if (m.takeover) {
+      show();
+      tile(m.takeover);
+    }
+    if (m.frameData && current === m.id) image.src = "data:image/jpeg;base64," + m.frameData;
+    if (m.threads) {
+      repo = m.repo;
+      project = m.project;
+      get("destination").value = repo;
+      get("thread").hidden = false;
+      get("thread").replaceChildren(
+        new Option("New thread", ""),
+        ...m.threads.map((d) => new Option(d.title, d.id)),
+      );
+    }
+  });
+})();

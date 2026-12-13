@@ -502,3 +502,78 @@ article p {
 #addServer[open] summary::before {
   content: "−";
 }
+#board textarea {
+  min-height: 60px;
+}
+#tasks .job {
+  margin: 10px 0;
+  padding: 13px;
+  border: 1px solid var(--edge);
+  background: #242428;
+}
+#tasks .pending {
+  border-color: #9c572c;
+  background: linear-gradient(130deg, #35291f, #252528 80%);
+}
+.job .label,
+#board summary,
+.job button:not(.primary) {
+  color: var(--peach);
+}
+#tasks .done .label {
+  color: #86efac;
+}
+.job .line {
+  flex-wrap: wrap;
+}
+.job .line small + small {
+  margin-left: auto;
+  color: var(--muted);
+}
+#tasks .job p {
+  color: #fafafa;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.job div,
+.job pre,
+#board summary {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+#board summary,
+#passwords summary {
+  margin: 10px 0;
+}
+#board pre {
+  max-height: 210px;
+  overflow: auto;
+  white-space: pre-wrap;
+  scrollbar-width: thin;
+}
+#tasks .stop,
+#stopBorrow {
+  color: #fca5a5;
+}
+#stream {
+  width: 100%;
+  border-radius: 8px;
+  outline-color: var(--peach);
+}
+#workStatus,
+#loginStatus {
+  color: var(--peach);
+}
+#borrow {
+  color: #fdba74;
+  position: sticky;
+  top: 0;
+  background: #1c1c1f;
+  z-index: 3;
+}
+#board #attachPin {
+  accent-color: var(--orange);
+}
+#board .primary {
+  white-space: nowrap;
+}

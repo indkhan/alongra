@@ -66,7 +66,7 @@ export class Effects implements Executor {
     const path = artifact(this.root, j.id, s.target);
     if (create) writeFileSync(path, s.value, { flag: "wx", flush: true });
     const content = readFileSync(path, "utf8");
-    const verified = content === s.value && content.includes(s.check);
+    const verified = content === s.value;
     return {
       verified,
       evidence: verified
