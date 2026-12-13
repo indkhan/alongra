@@ -23,7 +23,7 @@ if (!process.argv.includes("--fixture")) {
     );
     const c = spawnSync(process.execPath, ["dist/worker/check-job.js", "--fixture"], {
       windowsHide: true,
-      env: { ...process.env, HOME: root, USERPROFILE: root },
+      env: { ...process.env, HOME: root, USERPROFILE: root, ALONGRA_RUNTIME_FIXTURE: root },
       stdio: "inherit",
     });
     assert.equal(c.status, 0);
@@ -34,6 +34,11 @@ if (!process.argv.includes("--fixture")) {
   const { FocusRecord } = await import("./record.js");
   const { Board } = await import("./board.js");
   const { home } = await import("./settings.js");
+  const fixtureRoot = process.env.ALONGRA_RUNTIME_FIXTURE;
+  assert.ok(
+    fixtureRoot?.startsWith(join(tmpdir(), "alongra-runtime-")) && home === join(fixtureRoot, ".alongra"),
+    "Disposable runtime profile required",
+  );
   const r = new FocusRecord(join(home, "test.sqlite"));
   let status = "";
   const b = new Board(r, (m) => {
@@ -102,6 +107,62 @@ if (!process.argv.includes("--fixture")) {
     assert.match(readFileSync(done.receipts[1].ref, "utf8"), /teal/);
     assert.equal(done.receipts.length, 2);
     console.log("Verified MCP discovery, approved read, local composition and saved document");
+    const { Crew } = await import("./crew.js");
+    const { Jobs } = await import("./jobs.js");
+    const { Effects } = await import("./effects.js");
+    const effects = new Effects(home, r.policy, () => {});
+    const jobs = new Jobs(r, effects);
+    let discovered = false;
+    const c = new Crew(r, jobs, undefined, Date.now, async (_, request, context, signal, available) => {
+      const conn = (context as { connected: { tools: { name: string }[] } }).connected;
+      assert.deepEqual(
+        conn.tools.map((t) => t.name),
+        ["inspect"],
+      );
+      assert.ok(available.includes("mcp"));
+      discovered = true;
+      return {
+        summary: "Inspect",
+        steps: [
+          {
+            kind: "mcp",
+            target: "observations",
+            value: JSON.stringify({ tool: "inspect", args: { topic: "alpine" } }),
+            check: "alpine",
+          },
+        ],
+      };
+    });
+    try {
+      const m = c.save({
+        name: "Survey",
+        instruction:
+          "Use observations if available. If unavailable, create offline.txt containing only unavailable.",
+        connector: "observations",
+        tools: ["file", "mcp"],
+      });
+      const j = await c.direct(m, "Read alpine");
+      assert.ok(j && discovered);
+      assert.equal(j.state, "pending");
+      jobs.approve(j.id, j.version);
+      await jobs.tick();
+      assert.equal(jobs.get(j.id).state, "done");
+      writeFileSync(join(home, "settings.toml"), "");
+      const fallback = await b.crew.engine.direct(m, m.instruction);
+      assert.ok(fallback);
+      assert.deepEqual(fallback.grants, ["workspace"]);
+      jobs.approve(fallback.id, fallback.version);
+      await jobs.tick();
+      assert.equal(
+        readFileSync(join(home, "work", fallback.id, "offline.txt"), "utf8").trim(),
+        "unavailable",
+      );
+      console.log("Crew verified discovery, scoped read and replanning after connector removal");
+    } finally {
+      c.close();
+      await jobs.close();
+      await effects.close();
+    }
   } finally {
     await b.close();
     r.close();

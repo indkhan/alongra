@@ -6,6 +6,7 @@ import { advance, preview } from "./schedule.js";
 import type { FocusRecord } from "./record.js";
 import { Jobs, type Job, type Plan } from "./jobs.js";
 import { hash, type Evidence } from "./store.js";
+import { connect, type ReadTool } from "./mcp.js";
 import { configuration } from "./settings.js";
 import { redact } from "./privacy.js";
 
@@ -108,6 +109,11 @@ export class Crew {
       state,
       since: now,
       armed: arm,
+      binding: d.connector
+        ? old?.connector === d.connector
+          ? old?.binding
+          : hash(configuration().servers[d.connector])
+        : undefined,
       next: state === "active" && d.schedule ? preview(d.schedule, now) : undefined,
     };
     this.store.save(m);
@@ -190,7 +196,29 @@ export class Crew {
     const inputs = o.refs.map((id) => this.db.evidence(id)!);
     if (m.source && !inputs.length) throw Error("Source unavailable");
     const restricted = inputs.some((d) => d.localOnly || d.expires || d.source === "screen");
-    const tools = m.tools.filter((k) => !restricted || k === "file" || k === "report");
+    let connected: ReadTool[] = [];
+    const connector = m.connector;
+    if (!restricted && connector && m.tools.includes("mcp")) {
+      const config = configuration().servers[connector];
+      if (config && hash(config) === m.binding) {
+        try {
+          const reader = await connect(
+            config,
+            AbortSignal.any([this.abort.signal, AbortSignal.timeout(15000)]),
+          );
+          try {
+            connected = reader.tools;
+          } finally {
+            reader.close();
+          }
+        } catch {
+          this.abort.signal.throwIfAborted();
+        }
+      }
+    }
+    const tools = m.tools.filter((k) =>
+      k === "mcp" ? connected.length > 0 : !restricted || k === "file" || k === "report",
+    );
     if (!tools.length) throw Error("No eligible tools");
     const model = m.model ?? configuration().models.orchestrator;
     const experience = this.store.procedures().find((p) => p.id === m.procedure);
@@ -203,6 +231,9 @@ export class Crew {
               "Optionally request a follow-up review with ISO timestamp and reason. Otherwise wake is null.",
           }
         : {}),
+      connected: connector
+        ? { server: connector, available: !!connected.length, tools: connected }
+        : undefined,
       optionalExperience: experience && {
         description: experience.description,
         steps: experience.steps,
@@ -220,6 +251,17 @@ export class Crew {
     if (!this.store.current(o, this.clock()) || (!prior && this.store.known(o.key))) return;
     if (redact(JSON.stringify(p).replaceAll("[redacted]", "")).includes("[redacted]"))
       throw Error("Sensitive plan");
+    for (const step of p.steps) {
+      if (!tools.includes(step.kind as Member["tools"][number])) throw Error("Unavailable tool");
+      if (step.kind === "mcp") {
+        const spec = z
+          .object({ tool: z.string(), args: z.record(z.string(), z.unknown()) })
+          .parse(JSON.parse(step.value));
+        if (step.target !== connector || !connected.some((t) => t.name === spec.tool))
+          throw Error("Unavailable connection");
+        step.value = JSON.stringify({ ...spec, binding: m.binding });
+      }
+    }
     if (prior && this.jobs.get(prior.id).version !== prior.version) throw Error("Stale correction");
     const job = this.jobs.propose(request, model, p, undefined, undefined, [], o, prior);
 

@@ -138,6 +138,11 @@ export class Jobs {
       if (
         !m ||
         !db.crew.current(o, this.clock()) ||
+        j.steps.some(
+          (s) =>
+            s.kind === "mcp" &&
+            (!m.connector || s.target !== m.connector || JSON.parse(s.value).binding !== m.binding),
+        ) ||
         (o.procedure && !db.crew.procedures().some((p) => p.id === o.procedure)) ||
         j.steps.some((s) => !m.tools.some((t) => t === s.kind))
       )

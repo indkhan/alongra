@@ -247,6 +247,10 @@
     $("member").replaceChildren();
     $("crewEdit").hidden = false;
     const s = m?.schedule;
+    options("crewConnector", [
+      ["No read connector", ""],
+      ...(data.connectors ?? []).map((name) => [name, name]),
+    ]);
     options("crewSource", [
       ["No records", ""],
       ...[...new Set([...data.sources, m?.source].filter(Boolean))].map((x) => [x, x]),
@@ -257,6 +261,7 @@
       mission: m?.instruction ?? skill?.description,
       reporting: m?.reports ?? "bring",
       crewSource: m?.source,
+      crewConnector: m?.connector,
       cadence: !s ? "manual" : s.days.length === 1 ? "weekly" : s.days.length === 5 ? "weekday" : "daily",
       weekday: s?.days[0] ?? 1,
       atTime: s?.time ?? "09:00",
@@ -318,6 +323,7 @@
         schedule,
         trigger: val("eventRule"),
         source: val("crewSource"),
+        connector: val("crewConnector") || undefined,
         trust: val("trust"),
         reports: val("reporting"),
         condition: val("exception"),
@@ -325,7 +331,9 @@
         model: val("crewModel") || undefined,
         lessons: val("crewLessons").split("\n").filter(Boolean),
         heartbeat: $("heartbeat").checked,
-        tools: [...$("crewTools").querySelectorAll(":checked")].map((x) => x.value),
+        tools: [...$("crewTools").querySelectorAll(":checked")]
+          .map((x) => x.value)
+          .concat(val("crewConnector") ? ["mcp"] : []),
       },
     });
   };
@@ -378,6 +386,7 @@
           "p",
           [
             d.source || "No records",
+            d.connector,
             d.tools.join(", "),
             d.trust === "ask" ? "Wait for approval" : "Only workspace files run automatically",
             d.trigger ? "Event trigger stays off until rehearsal" : "",

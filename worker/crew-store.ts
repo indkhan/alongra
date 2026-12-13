@@ -14,6 +14,7 @@ export const definition = z
     instruction: z.string().trim().min(1).max(3000),
     lessons: z.array(z.string().trim().min(1).max(1000)).max(30).default([]),
     source: z.string().trim().max(120).default(""),
+    connector: z.string().max(64).optional(),
     heartbeat: z.boolean().default(false),
     trigger: z.string().trim().max(600).default(""),
     schedule: schedule.optional(),
@@ -21,7 +22,7 @@ export const definition = z
     reports: z.enum(["bring", "quiet"]).default("bring"),
     condition: z.string().trim().max(180).default(""),
     tools: z
-      .array(z.enum(["file", "report", "terminal", "computer", "site", "click", "fill"]))
+      .array(z.enum(["file", "report", "terminal", "computer", "site", "click", "fill", "mcp"]))
       .min(1)
       .default(["file", "report"]),
     model: z
@@ -38,6 +39,7 @@ export type Member = Definition & {
   state: "active" | "paused" | "retired";
   since: number;
   armed: boolean;
+  binding?: string;
   next?: Slot;
   wake?: { at: number; reason: string };
 };

@@ -5,6 +5,7 @@ import { Crew, decide } from "./crew.js";
 import { definition } from "./crew-store.js";
 import { learnProcedure, projectCrew } from "./procedures.js";
 import { preview } from "./schedule.js";
+import { configuration } from "./settings.js";
 import { redact } from "./privacy.js";
 
 export class CrewPanel {
@@ -41,7 +42,9 @@ export class CrewPanel {
     if (!force && state === this.last) return;
     projectCrew(this.r, this.root);
     this.last = state;
-    this.send({ crew: { members, procedures, sources: s.sources() } });
+    this.send({
+      crew: { members, procedures, sources: s.sources(), connectors: Object.keys(configuration().servers) },
+    });
   }
   async route(request: string, signal: AbortSignal) {
     const members = this.engine.store.members().filter((m) => m.state === "active");
