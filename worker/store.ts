@@ -201,6 +201,15 @@ export class History {
     body: object | undefined,
     expires?: number,
   ) {
+    // Older Calendar imports already have this immutable etag. Fill only missing interval metadata.
+    if ("when" in meta && meta.when && "source" in meta && meta.source === "Calendar") {
+      this.db
+        .prepare(
+          `UPDATE records SET meta=json_set(meta,'$.when',json(?))
+        WHERE id=? AND item=? AND meta->>'source'='Calendar' AND meta->>'when' IS NULL`,
+        )
+        .run(JSON.stringify(meta.when), id, item);
+    }
     const encoded = body && JSON.stringify(body);
     if (expires !== undefined) this.nextExpiry = Math.min(this.nextExpiry, expires);
     this.db

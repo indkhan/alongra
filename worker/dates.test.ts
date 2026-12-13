@@ -80,7 +80,16 @@ test("date checks include only current commitments, cite on first answer and res
     when: { start, end },
     revision: "1",
   };
+  save(r, { ...event, when: undefined });
   save(r, event);
+  assert.equal(db.latest().length, 1);
+  const offline = await answer(r, "May 12 2031 at 10:30am", {
+    model: "offline",
+    async complete() {
+      throw Error("unavailable");
+    },
+  });
+  assert.match(offline.text, /Regatta/);
   const now = new Date(2031, 4, 11);
   assert.equal(agenda(db, +now).length, 1);
   assert.equal(clashes(db, "tomorrow at 11am", now).length, 0);

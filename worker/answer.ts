@@ -103,7 +103,12 @@ export async function answer(
   include(first.hits.slice(0, 5));
   const direct = clashes(db, question);
   const rows = commitments(db);
-  const topics = new Set([...direct, ...first.hits.slice(0, 5)].map((d) => d.id));
+  const topics = new Set(
+    [
+      ...direct,
+      ...first.hits.slice(0, 5).filter((d) => terms(question).some((t) => d.title.toLowerCase().includes(t))),
+    ].map((d) => d.id),
+  );
   const names = new Set(rows.filter((x) => topics.has(x.id)).map((x) => x.title.trim().toLowerCase()));
   const conflicts = rows.filter((d) => names.has(d.title.trim().toLowerCase()) && disputed(rows, d));
   const matches = [...new Map([...conflicts, ...direct].map((d) => [d.id, d])).values()].slice(0, 6);
@@ -140,8 +145,12 @@ export async function answer(
     validate();
     return result;
   };
-  let completion = await complete();
-  if (completion.search?.trim() && !completion.sources.length) {
+  let completion = await complete().catch((error) => {
+    validate();
+    if (!matches.length) throw error;
+    return { answer: "", sources: [], search: undefined };
+  });
+  if (!matches.length && completion.search?.trim() && !completion.sources.length) {
     const second = await recall(r, completion.search.slice(0, 300), embedder, signal);
     const count = docs.length;
     include(second.hits.slice(0, 4));
