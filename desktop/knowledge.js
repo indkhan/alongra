@@ -25,7 +25,7 @@
     head.append(
       label,
       element("span", d.title || d.app),
-      element("small", new Date(d.ts).toLocaleDateString()),
+      element("small", new Date(d.when?.start ?? d.ts).toLocaleDateString()),
       view,
     );
     detail.append(head, element("p", d.excerpt), element("small", new Date(d.ts).toLocaleString()));
@@ -36,6 +36,15 @@
         editing = d.id;
         get("scope").value = d.scope;
         get("page").value = d.page;
+        get("page").onchange();
+        if (d.when)
+          for (const [field, t] of [
+            ["starts", d.when.start],
+            ["ends", d.when.end],
+          ])
+            get(field).value = new Date(t - new Date(t).getTimezoneOffset() * 60000)
+              .toISOString()
+              .slice(0, 16);
         get("note").value = d.excerpt;
         get("save").textContent = "Save correction";
         get("discard").hidden = false;
@@ -57,6 +66,7 @@
   }
   function discard() {
     editing = undefined;
+    get("starts").value = get("ends").value = "";
     get("note").value = get("scope").value = "";
     get("save").textContent = "Remember";
     get("discard").hidden = true;
@@ -73,11 +83,20 @@
   get("notes").onclick = () => sheet("notebook");
   get("accounts").onclick = () => sheet("connections");
   get("discard").onclick = discard;
+  get("page").onchange = () => {
+    get("times").hidden = get("page").value !== "dates";
+    get("scope").placeholder = get("page").value === "lessons" ? "Exact project or topic" : "Scope or topic";
+  };
   get("save").onclick = () => {
     const scope = get("scope").value.trim(),
       text = get("note").value.trim();
     if (!scope || !text) return feedback("Enter a topic and a note.");
-    send("remember", { note: { page: get("page").value, scope, text, replaces: editing } });
+    const when =
+      get("page").value === "dates"
+        ? { start: Date.parse(get("starts").value), end: Date.parse(get("ends").value) }
+        : undefined;
+    if (when && !(when.end > when.start)) return feedback("Choose a start and a later end.");
+    send("remember", { note: { when, page: get("page").value, scope, text, replaces: editing } });
   };
   get("cancel").onclick = () => send("cancel");
   get("service").onchange = get("filter").oninput = () => {

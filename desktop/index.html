@@ -190,8 +190,17 @@
               <option value="now">This week</option>
               <option value="journal">Journal</option>
               <option value="people">People</option>
-              <option value="projects">Projects</option></select
+              <option value="projects">Projects</option>
+              <option value="dates">Fixed dates</option>
+              <option value="lessons">Standing lesson</option></select
             ><input id="scope" placeholder="Scope or topic" maxlength="120" />
+          </div>
+          <div id="times" class="line" hidden>
+            <input aria-label="Starts" id="starts" type="datetime-local" /><input
+              aria-label="Ends"
+              id="ends"
+              type="datetime-local"
+            />
           </div>
           <textarea id="note" rows="2" placeholder="What should I remember?" maxlength="4000"></textarea>
           <div class="line">

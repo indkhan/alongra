@@ -1,4 +1,4 @@
-﻿import { DatabaseSync } from "node:sqlite";
+import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import { AttentionStore } from "./attention-store.js";
 import { blocked, localOnly, type Policy } from "./privacy.js";
@@ -26,6 +26,7 @@ export type Evidence = {
   untrusted: boolean;
   scope?: string;
   pageName?: string;
+  when?: { start: number; end: number; where?: string };
   dependencies?: string[];
 };
 
@@ -70,6 +71,8 @@ export class History {
       CREATE TABLE IF NOT EXISTS notebook_state(id INTEGER PRIMARY KEY, purge INTEGER NOT NULL);
       INSERT OR IGNORE INTO notebook_state VALUES(1,0);
       CREATE INDEX IF NOT EXISTS derived ON records(json_extract(meta,'$.source')) WHERE meta->>'source'='learned';
+      CREATE TRIGGER IF NOT EXISTS purge_dates AFTER DELETE ON records WHEN old.meta->>'when' IS NOT NULL
+      BEGIN UPDATE notebook_state SET purge=1; END;
       CREATE TRIGGER IF NOT EXISTS purge_summary AFTER DELETE ON records WHEN old.meta->>'source'='learned'
       BEGIN UPDATE notebook_state SET purge=1; END;
       CREATE TRIGGER IF NOT EXISTS supersede_summary AFTER INSERT ON records WHEN new.meta->>'source'<>'learned'
@@ -313,6 +316,17 @@ export class History {
       text: row.text ?? "",
       untrusted: meta.source !== "owner",
     };
+  }
+
+  scheduled() {
+    return this.db
+      .prepare(
+        `SELECT id FROM records r WHERE meta->>'when' IS NOT NULL AND id NOT IN excluded
+      AND rowid=(SELECT rowid FROM records WHERE item=r.item ORDER BY ts DESC,rowid DESC LIMIT 1)
+      ORDER BY meta->'when'->>'start'`,
+      )
+      .all()
+      .map((row) => this.evidence(String(row.id))!);
   }
 
   latest(source?: string) {

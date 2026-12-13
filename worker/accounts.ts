@@ -28,7 +28,25 @@ function plain(part: unknown): string {
   }
   return (list.safeParse(p.parts).data ?? []).map(plain).filter(Boolean).join("\n");
 }
+function eventTime(v: unknown) {
+  const o = obj.safeParse(v).data;
+  const raw = str(o?.date_time) || str(o?.dateTime) || str(o?.date) || str(v);
+  return Date.parse(/^\d{4}-\d\d-\d\d$/.test(raw) ? raw + "T00:00" : raw);
+}
+export function eventInterval(e: Record<string, unknown>) {
+  if (
+    e.status === "cancelled" ||
+    (list.safeParse(e.attendees).data ?? []).some(
+      (a) => a.self === true && (a.response_status ?? a.responseStatus) === "declined",
+    )
+  )
+    return;
+  const start = eventTime(e.start),
+    end = eventTime(e.end);
+  if (start >= 0 && end > start) return { start, end, where: str(e.location) };
+}
 export interface Import {
+  when?: { start: number; end: number; where?: string };
   source: string;
   account: string;
   item: string;
@@ -139,6 +157,7 @@ export async function sync(
         item: str(e.id),
         ts: stamp(e.updated) || stamp(e.created),
         revision: str(e.etag),
+        when: eventInterval(e),
         url: str(e.web_link) || undefined,
         title: str(e.summary) || "(Untitled event)",
         text: text(e.status, e.start, e.end, e.location, e.description, e.organizer, e.attendees),

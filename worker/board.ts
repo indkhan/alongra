@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { existsSync, readFileSync, unlinkSync } from "node:fs";
 import { z } from "zod";
 import { configuration, home } from "./settings.js";
+import { clashes } from "./dates.js";
 import { Jobs, kinds, plan } from "./jobs.js";
 import { Effects, artifact } from "./effects.js";
 import { reap } from "./windows.js";
@@ -205,6 +206,10 @@ export class Board {
             if (!fresh || fresh.updated !== offer.updated || !new Delivery(this.r).valid(fresh))
               throw Error();
           }
+          if (clashes(this.r.corpus(), request).length)
+            proposal.summary = (
+              "Possible calendar clash. Check your dates before approving. " + proposal.summary
+            ).slice(0, 300);
           this.jobs.propose(
             request,
             m.direct && !proposal.steps.some((s) => s.kind === "report") ? "Owner" : model,

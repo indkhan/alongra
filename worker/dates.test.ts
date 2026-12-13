@@ -1,0 +1,48 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { FocusRecord } from "./record.js";
+import { save, eventInterval } from "./accounts.js";
+import { agenda, clashes } from "./dates.js";
+import { answer } from "./answer.js";
+test("Calendar intervals respect local midnight, declines and ISO offsets", () => {
+  const e = { start: { date: "2031-03-30" }, end: { date: "2031-03-31" } };
+  assert.equal(eventInterval(e)?.end, +new Date(2031, 2, 31));
+  assert.equal(eventInterval({ ...e, attendees: [{ self: true, response_status: "declined" }] }), undefined);
+  assert.equal(
+    eventInterval({ start: { dateTime: "2031-03-30T12:00:00Z" }, end: "2031-03-30T14:00:00+01:00" })?.start,
+    Date.UTC(2031, 2, 30, 12),
+  );
+});
+test("date checks include only current commitments, cite on first answer and respect adjacent meetings", async () => {
+  const r = new FocusRecord(":memory:"),
+    db = r.corpus();
+  const start = +new Date(2031, 4, 12, 10),
+    end = start + 3600000;
+  const event = {
+    source: "Calendar",
+    account: "self",
+    item: "a",
+    title: "Regatta",
+    text: "club",
+    when: { start, end },
+    revision: "1",
+  };
+  save(r, event);
+  const now = new Date(2031, 4, 11);
+  assert.equal(agenda(db, +now).length, 1);
+  assert.equal(clashes(db, "tomorrow at 11am", now).length, 0);
+  assert.equal(clashes(db, "tomorrow at 10:30am", now).length, 1);
+  const result = await answer(r, "May 12 2031 at 10:30am", {
+    model: "fixture",
+    async complete() {
+      return { answer: "", sources: [] };
+    },
+  });
+  assert.match(result.text, /Regatta/);
+  assert.equal(result.sources.length, 1);
+  save(r, { ...event, revision: "2", when: { start: end, end: end + 60000 } });
+  assert.equal(clashes(db, "tomorrow at 10:30am", now).length, 0);
+  save(r, { ...event, revision: "3", when: undefined });
+  assert.deepEqual(agenda(db, +now), []);
+  r.close();
+});

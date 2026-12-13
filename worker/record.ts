@@ -89,6 +89,7 @@ export class FocusRecord {
         thread: e.thread && redact(e.thread),
         mode: e.mode,
         range: e.range,
+        when: e.when && { ...e.when, where: e.when.where && redact(e.when.where) },
         app: redact(surface.app),
         title: redact(e.title),
         url: origin(e.url),

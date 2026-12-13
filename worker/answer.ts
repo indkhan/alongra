@@ -1,3 +1,4 @@
+import { clashes, describe } from "./dates.js";
 import type { Brain } from "./brain.js";
 import type { FocusRecord } from "./record.js";
 import { recall, terms, type Embedder } from "./recall.js";
@@ -93,6 +94,8 @@ export async function answer(
   };
   include(pinned ? [pinned] : []);
   include(first.hits.slice(0, 5));
+  const matches = clashes(db, question).slice(0, 6);
+  include(matches);
   include(notes);
   include(recent.slice(0, 2));
   if (!docs.length)
@@ -113,6 +116,7 @@ export async function answer(
         title: d.title.slice(0, 140),
         when: new Date(d.ts).toISOString(),
         scope: d.scope,
+        scheduled: d.when && describe(d),
         pinned: d.id === pin?.id,
         selection: d.id === pin?.id ? pin.selection?.slice(0, 900) : undefined,
         text: excerpt(d, question).slice(0, 900),
@@ -133,7 +137,8 @@ export async function answer(
   }
   validate();
   const cited = [...new Set(completion.sources)].map((i) => docs[i - 1]);
-  if (!cited.length || cited.some((d) => !d)) {
+  const verified = cited.length > 0 && cited.every(Boolean);
+  if (!verified && !matches.length) {
     return {
       text: "I couldn’t verify an answer from these records.",
       model: brain.model,
@@ -142,7 +147,12 @@ export async function answer(
     };
   }
   return {
-    text: redact(completion.answer),
+    text: [
+      matches.length ? "Already scheduled\n" + matches.map(describe).join("\n") : "",
+      verified ? redact(completion.answer) : "",
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
     expires: docs.reduce<number | undefined>(
       (earliest, d) => (d.expires == null ? earliest : Math.min(earliest ?? Infinity, d.expires)),
       undefined,
@@ -150,6 +160,6 @@ export async function answer(
     dependencies: docs.every((d) => !d.expires && d.source !== "screen") ? docs.map((d) => d.id) : undefined,
     model: brain.model,
     semantic: first.semantic,
-    sources: cited.map((d) => cite(d!, question)),
+    sources: [...new Set([...matches, ...(verified ? cited : [])])].map((d) => cite(d!, question)),
   };
 }

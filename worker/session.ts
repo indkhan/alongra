@@ -46,6 +46,7 @@ export class Session {
           ...cite(d, ""),
           page: d.pageName,
           scope: d.scope,
+          when: d.when,
           excerpt: d.text,
           learned: d.dependencies?.map((key) => cite(db.evidence(key)!, "")),
         };

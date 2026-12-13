@@ -1,6 +1,9 @@
 import { z } from "zod";
 
 const timestamp = z.number().int().nonnegative();
+export const interval = z
+  .object({ start: timestamp, end: timestamp, where: z.string().optional() })
+  .refine((v) => v.start < v.end && v.end <= 8640000000000000);
 const key = z.string().min(1).max(2048);
 const body = z.string().max(131072);
 const content = {
@@ -55,6 +58,7 @@ export const sensorEvent = z.discriminatedUnion("t", [
     mode: z.enum(["live", "history", "reconnect"]),
     localOnly: z.boolean().optional(),
     expiresAt: timestamp.optional(),
+    when: interval.optional(),
     range: z.tuple([timestamp, timestamp]).optional(),
   }),
 ]);

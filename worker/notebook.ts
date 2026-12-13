@@ -4,14 +4,17 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { FocusRecord } from "./record.js";
+import { interval } from "./events.js";
+import { agenda } from "./dates.js";
 import { hash } from "./store.js";
 import { redact } from "./privacy.js";
 import type { Answer } from "./answer.js";
 
 export const note = z.object({
-  page: z.enum(["me", "rules", "now", "journal", "people", "projects"]),
+  page: z.enum(["me", "rules", "now", "journal", "people", "projects", "dates", "lessons"]),
   scope: z.string().trim().min(1).max(120),
   text: z.string().trim().min(1).max(4000),
+  when: interval.optional(),
   replaces: z.string().optional(),
 });
 const marker = ".alongra-managed";
@@ -30,6 +33,7 @@ export class Notebook {
   }
   remember(input: unknown) {
     const n = note.parse(input);
+    if ((n.page === "dates") !== !!n.when) throw Error("Choose a start and end");
     const db = this.record.corpus();
     const previous = n.replaces ? db.evidence(n.replaces) : undefined;
     if (n.replaces && (!previous || previous.source !== "owner" || !db.latest("owner").includes(n.replaces)))
@@ -48,6 +52,7 @@ export class Notebook {
           app: "Notebook",
           source: "owner",
           pageName: n.page,
+          when: n.when && { start: n.when.start, end: n.when.end },
           scope,
           title: scope,
           revision: id,
@@ -122,7 +127,7 @@ export class Notebook {
     const repo = join(this.path, ".git");
     if (existsSync(repo) && (!lstatSync(repo).isDirectory() || lstatSync(repo).isSymbolicLink()))
       throw Error("Unexpected notebook repository");
-    const pages = ["me", "rules", "now", "journal", "people", "projects"];
+    const pages = ["me", "rules", "now", "journal", "people", "projects", "dates", "lessons", "dreams"];
     const current = new Set(db.latest("owner"));
     const rows = db.ownerRows().filter((d) => current.has(d.id));
     rows.push(...db.latest("learned").map((id) => db.evidence(id)!));
@@ -141,11 +146,13 @@ export class Notebook {
                   "- " +
                   d.scope?.replaceAll("\n", " ") +
                   " · " +
+                  (d.when ? new Date(d.when.start).toLocaleString() + " · " : "") +
                   d.text.replaceAll("\n", " ") +
                   (d.dependencies
                     ? d.dependencies.map((id) => " [src:" + id + "]").join("")
                     : " [you:" + d.id + "]"),
               );
+      if (page === "now") body.push(...agenda(db, Date.now()));
       const path = join(this.path, page + ".md");
       if (existsSync(path) && !lstatSync(path).isFile()) throw Error("Unexpected notebook file");
       const content = "# " + page + "\n\n" + body.join("\n") + "\n";
