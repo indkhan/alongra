@@ -1,3 +1,4 @@
+import type { Ownership } from "./crew-store.js";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { FocusRecord } from "./record.js";
@@ -73,6 +74,8 @@ export type Job = Plan & {
   due: number;
   source?: string;
   offerId?: string;
+  crew?: Ownership;
+  business?: string;
   lessons?: string[];
   grants: Grant[];
   approval?: string;
@@ -97,6 +100,7 @@ export const scope = (j: Job) =>
     j.steps,
     j.grants,
     j.due,
+    ...(j.crew ? [j.crew, j.business] : []),
     ...(j.lessons ?? []),
     ...(j.offerId ? [j.offerId] : []),
   );
@@ -127,6 +131,23 @@ export class Jobs {
     return j;
   }
   private valid(j: Job) {
+    if (j.crew) {
+      const db = this.record.corpus(),
+        o = j.crew,
+        m = db.crew.get(o.id);
+      if (!m || !db.crew.current(o, this.clock()) || j.steps.some((s) => !m.tools.some((t) => t === s.kind)))
+        return false;
+      for (const id of o.refs) {
+        const d = db.evidence(id);
+        if (
+          !d ||
+          d.source !== m.source ||
+          !db.attention.current(id) ||
+          ((d.localOnly || d.expires || d.source === "screen") && j.grants.some((g) => g !== "workspace"))
+        )
+          return false;
+      }
+    }
     if (
       j.lessons?.length &&
       (!j.grants.every((g) => g === "workspace") ||
@@ -161,6 +182,7 @@ export class Jobs {
     source?: string,
     offerId?: string,
     lessons?: string[],
+    crew?: Ownership,
   ) {
     const p = plan.parse(input);
     for (const step of p.steps) if (step.kind === "file") step.check = "Exact contents";
@@ -173,6 +195,7 @@ export class Jobs {
       source,
       offerId,
       lessons,
+      crew,
       grants,
       version: 0,
       created: this.clock(),
@@ -183,7 +206,7 @@ export class Jobs {
     if (!this.valid(j)) throw Error("Source restricted or changed");
     return this.update(j, "pending");
   }
-  approve(id: string, version: number, due = 0) {
+  approve(id: string, version: number, due = 0, business?: string) {
     const j = this.get(id);
     if (
       j.version !== version ||
@@ -195,6 +218,11 @@ export class Jobs {
       throw Error("Review again");
     if (j.grants.includes("host-screen") && (due || j.steps.length !== 1))
       throw Error("Host screen requires live approval");
+    if (j.crew && j.steps.some((s) => s.kind === "click")) {
+      if (!business?.trim() || business.length > 300)
+        throw Error("Destination and business identity required");
+      j.business = hash(business.trim().toLowerCase().replace(/\s+/gu, " "));
+    }
     j.due = due;
     j.approval = scope(j);
     return this.update(j, "scheduled");
@@ -248,6 +276,11 @@ export class Jobs {
     this.active.get(id)?.abort();
     void this.env.release(id);
   }
+  enforce() {
+    for (const j of this.list())
+      if (j.crew && ["pending", "scheduled", "executing", "paused"].includes(j.state) && !this.valid(j))
+        this.cancel(j.id);
+  }
   async tick() {
     if (this.closed) return;
     await Promise.all(
@@ -274,6 +307,14 @@ export class Jobs {
           !j.grants.includes(grant(action))
         ) {
           this.update(j, "failed", "Scope or source changed. Review a new plan.");
+          break;
+        }
+        if (
+          j.crew &&
+          action.kind === "click" &&
+          (!j.business || !this.record.corpus().crew.reserve(hash("business", j.business), j.id, keyFor(j)))
+        ) {
+          this.update(j, "failed", "This action was already claimed. Check the original receipt.");
           break;
         }
         j.intent = keyFor(j);

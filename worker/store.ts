@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
+import { CrewStore } from "./crew-store.js";
 import { AttentionStore } from "./attention-store.js";
 import { blocked, localOnly, type Policy } from "./privacy.js";
 
@@ -32,6 +33,7 @@ export type Evidence = {
 
 export class History {
   readonly attention: AttentionStore;
+  readonly crew: CrewStore;
   private db: DatabaseSync;
   private nextExpiry = 0;
   constructor(path: string) {
@@ -113,6 +115,7 @@ export class History {
       END;
     `);
     this.attention = new AttentionStore(this.db);
+    this.crew = new CrewStore(this.db);
     // Upgrade the original demo's already-redacted focus rows exactly once.
     if (this.db.prepare("SELECT 1 FROM sqlite_master WHERE name='events'").get()) {
       this.db.exec(`BEGIN IMMEDIATE;
@@ -148,6 +151,7 @@ export class History {
       );
       this.db.exec("DELETE FROM jobs WHERE data->>'source' IN excluded");
       this.attention.exclude();
+      this.crew.exclude();
       this.db.exec("COMMIT");
     } catch (error) {
       this.db.exec("ROLLBACK");
