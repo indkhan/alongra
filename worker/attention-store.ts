@@ -123,7 +123,8 @@ export class AttentionStore {
       .prepare(
         `SELECT t.id,r.ingested,t.attempts FROM triage t JOIN records r USING(id)
  WHERE stage='queued' AND ready<=? AND t.id NOT IN excluded
- ORDER BY (r.meta->>'source'='screen'),ready LIMIT 1`,
+ ORDER BY CASE WHEN r.meta->>'mode' IN ('history','reconnect') THEN 2
+               WHEN r.meta->>'source'='screen' THEN 1 ELSE 0 END,ready,t.rowid LIMIT 1`,
       )
       .get(now) as { id: string; ingested: number; attempts: number } | undefined;
   }
