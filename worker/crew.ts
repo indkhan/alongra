@@ -349,12 +349,23 @@ export class Crew {
       }
     }
     if (m.armed && m.trigger) {
-      const id = this.store.event(m);
+      const id = this.store.event(m, this.clock());
       if (!id) return;
       const key = hash(m.id, "arrival", id);
       if (this.store.known(key) || !this.db.attention.current(id)) return this.store.handled(m, id);
       const d = this.db.evidence(id)!;
-      const result = await this.classify(m, d, this.abort.signal);
+      let result;
+      try {
+        result = await this.classify(m, d, this.abort.signal);
+      } catch {
+        this.abort.signal.throwIfAborted();
+        this.member(m.id, m.version);
+        if (!this.db.attention.current(id)) return this.store.handled(m, id);
+        this.store.defer(m, id, this.clock());
+        this.store.log(m, hash(key, "deferred"), now, "Trigger check delayed · retrying");
+        this.changed();
+        return;
+      }
       this.abort.signal.throwIfAborted();
       this.member(m.id, m.version);
       if (!this.db.attention.current(d.id)) return this.store.handled(m, id);

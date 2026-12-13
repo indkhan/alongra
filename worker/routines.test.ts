@@ -146,6 +146,36 @@ test("approval notices and quiet exceptions honour receipt evidence, viewed stat
     assert.equal(d.s.cards().filter((x) => d.valid(x)).length, 0);
   }
 });
+test("a failed trigger check backs off without blocking fresh work or repeating effects", async (t) => {
+  let now = start,
+    tries = 0;
+  const clock = () => now,
+    r = new FocusRecord(":memory:", [], clock),
+    jobs = new Jobs(r, env, undefined, clock);
+  t.after(() => r.close());
+  const c = new Crew(r, jobs, undefined, clock, planner, async (_, x) => {
+    if (x.text === "delayed" && !tries++) throw Error("offline");
+    return { act: x.text !== "B", reason: "test" };
+  });
+  let m = c.save({ ...base, schedule: undefined, trigger: "Identify" });
+  arrival(r, now, "A");
+  arrival(r, now, "B");
+  await c.rehearse(m);
+  m = c.save(m, m.id, m.version, "active", true);
+  arrival(r, now, "delayed");
+  arrival(r, now, "fresh");
+  await c.tick();
+  await c.tick();
+  await c.tick();
+  assert.equal(tries, 1);
+  assert.equal(jobs.list().length, 1);
+  now += 30000;
+  await c.tick();
+  await c.tick();
+  assert.equal(tries, 2);
+  assert.equal(jobs.list().length, 2);
+  assert.equal(c.store.event(m, now), undefined);
+});
 test("bursts survive restarts without losing the first event, replaying history or outrunning retirement", async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "burst-")),
     path = join(dir, "db");

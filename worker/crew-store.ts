@@ -73,6 +73,8 @@ export class CrewStore {
  CREATE TABLE IF NOT EXISTS crew_runs(key TEXT PRIMARY KEY,owner TEXT,at INTEGER,state TEXT,job TEXT);
  CREATE INDEX IF NOT EXISTS runs_by_owner ON crew_runs(owner,at);
  CREATE TABLE IF NOT EXISTS crew_queue(owner TEXT,version INTEGER,source TEXT REFERENCES records(id) ON DELETE CASCADE,PRIMARY KEY(owner,source));
+ CREATE TABLE IF NOT EXISTS crew_retry(owner TEXT,source TEXT,retry_at INTEGER,attempts INTEGER,PRIMARY KEY(owner,source),
+ FOREIGN KEY(owner,source) REFERENCES crew_queue(owner,source) ON DELETE CASCADE);
  CREATE TRIGGER IF NOT EXISTS queue_for_crew AFTER INSERT ON records
  WHEN new.body IS NOT NULL AND (new.meta->>'mode'='live' OR new.meta->>'source'='screen') BEGIN
  INSERT OR IGNORE INTO crew_queue SELECT id,version,new.id FROM crew WHERE data->>'state'='active' AND data->>'armed'=1 AND data->>'source'=new.meta->>'source';
@@ -205,11 +207,19 @@ export class CrewStore {
       !!result.changes || this.db.prepare("SELECT job FROM crew_effects WHERE key=?").get(key)?.job === job
     );
   }
-  event(m: Member) {
+  defer(m: Member, id: string, now: number) {
+    this.db
+      .prepare(
+        `INSERT INTO crew_retry VALUES(?,?,?,1)
+      ON CONFLICT(owner,source) DO UPDATE SET attempts=attempts+1,retry_at=?+min(3600000,30000*(1 << min(attempts,7)))`,
+      )
+      .run(m.id, id, now + 30000, now);
+  }
+  event(m: Member, now = Date.now()) {
     const stmt = this.db.prepare(
-      "SELECT source FROM crew_queue WHERE owner=? AND version=? ORDER BY rowid LIMIT 1",
+      "SELECT source FROM crew_queue q LEFT JOIN crew_retry USING(owner,source) WHERE owner=? AND version=? AND (retry_at IS NULL OR retry_at<=?) ORDER BY q.rowid LIMIT 1",
     );
-    return stmt.get(m.id, m.version)?.source as string | undefined;
+    return stmt.get(m.id, m.version, now)?.source as string | undefined;
   }
   handled(m: Member, id: string) {
     this.db
