@@ -1,5 +1,6 @@
 mod ocr;
 mod text;
+mod attention;
 use serde_json::{Value, json};
 use std::io::{self, BufRead};
 use windows::{
@@ -100,6 +101,7 @@ fn handle(uia: &IUIAutomation, req: &Value) -> Option<Value> {
             };
         return Some(
             json!({"window":window,"frame":frame,"idle":idle,"caret":caret,"presenting":state==Some(QUNS_PRESENTATION_MODE),
+            "micActive":attention::capturing().ok(),
             "quiet":state==Some(QUNS_QUIET_TIME)}),
         );
     }

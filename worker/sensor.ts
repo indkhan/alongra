@@ -20,6 +20,7 @@ const probe = z.object({
   }),
   idle: z.number(),
   quiet: z.boolean(),
+  micActive: z.boolean().nullish(),
   presenting: z.boolean(),
   caret: z.boolean().optional(),
   frame: z
@@ -226,9 +227,13 @@ export class Watching {
             ts: Date.now(),
             typingBurst: now < this.burstUntil,
             fullscreen: p.window.fullscreen,
-            inCall: false,
+            inCall:
+              p.micActive === true &&
+              /teams|zoom|webex|discord|whatsapp|meet\.google\.com/i.test(
+                p.window.app + " " + p.window.title,
+              ),
             presenting: p.presenting,
-            quiet: p.quiet,
+            quiet: p.quiet || p.micActive === true || p.micActive === null,
           });
         }
       }

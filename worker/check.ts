@@ -14,6 +14,7 @@ try {
   const started = Date.now();
   const p = await inspect(reader, record);
   if (!p) throw Error("No eligible foreground window");
+  if (typeof p.micActive !== "boolean") throw Error("Cannot determine Windows capture session state");
   if (process.argv[2] && p.window.pid !== Number(process.argv[2])) throw Error("Test window lost focus");
   let pin;
   if (process.argv[4]) {
