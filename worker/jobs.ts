@@ -101,7 +101,7 @@ export class Jobs {
     return this.record.corpus().jobs();
   }
   get(id: string) {
-    const j = this.list().find((j) => j.id === id);
+    const j: Job | undefined = this.record.corpus().job(id);
     if (!j) throw Error("Unknown job");
     return j;
   }
@@ -180,6 +180,11 @@ export class Jobs {
   }
   resume(id: string) {
     const j = this.get(id);
+    if (j.state === "executing" && j.hold && !j.stopped) {
+      j.hold = false;
+      this.update(j, "executing");
+      return;
+    }
     if (j.state === "paused" && this.valid(j) && !j.stopped) {
       j.hold = false;
       if (j.receipts.length === j.steps.length) {
@@ -199,12 +204,18 @@ export class Jobs {
       j.stopped ? "Action confirmed after Stop. Remaining work cancelled." : undefined,
     );
   }
+  discard(id: string) {
+    this.active.get(id)?.abort();
+    void this.env.release(id);
+  }
   async tick() {
     if (this.closed) return;
     await Promise.all(
-      this.list()
-        .filter((j) => j.state === "scheduled" && j.due <= this.clock() && !this.active.has(j.id))
-        .map((j) => this.drive(j.id)),
+      this.record
+        .corpus()
+        .dueJobs(this.clock())
+        .filter((id) => !this.active.has(id))
+        .map((id) => this.drive(id)),
     );
   }
   private async drive(id: string) {

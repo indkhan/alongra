@@ -3,8 +3,44 @@ import assert from "node:assert/strict";
 import { Jobs, delegate, type Executor, type Job } from "./jobs.js";
 import { FocusRecord } from "./record.js";
 import { save } from "./accounts.js";
+import { mkdtempSync, rmSync, existsSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 const a = { kind: "file", target: "test.txt", value: "red", check: "red" };
 const proposal = { summary: "Create a file", steps: [a] };
+test("Forget cleans unchanged workspace copies across restarts and preserves user edits", async (t) => {
+  const { Board } = await import("./board.js");
+  const { Effects } = await import("./effects.js");
+  const root = mkdtempSync(join(tmpdir(), "alongra-forget-"));
+  const db = join(root, "tasks.sqlite");
+  const record = new FocusRecord(db);
+  const env = new Effects(root, record.policy, () => {});
+  const jobs = new Jobs(record, env);
+  save(record, { source: "Inbox", item: "a", account: "b", title: "Trip", text: "hello" });
+  const source = record.corpus().latest()[0]!;
+  const j = jobs.propose("two", "local", { ...proposal, steps: [a, { ...a, target: "two.txt" }] }, source);
+  jobs.approve(j.id, j.version);
+  await jobs.tick();
+  const paths = jobs.get(j.id).receipts.map((p) => p.ref!);
+  assert.equal(paths.length, 2);
+  writeFileSync(paths[1]!, "edited");
+  record.forget(source);
+  await env.close();
+  record.close();
+  const reopened = new FocusRecord(db);
+  const board = new Board(reopened, () => {}, root);
+  t.after(async () => {
+    await board.close();
+    reopened.close();
+    rmSync(root, { recursive: true, force: true });
+  });
+  board.publish();
+  assert.deepEqual(
+    paths.map((p) => existsSync(p)),
+    [false, true],
+  );
+  assert.deepEqual(reopened.corpus().forgottenJobs(), []);
+});
 function fixture() {
   const record = new FocusRecord(":memory:");
   let calls = 0;

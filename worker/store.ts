@@ -46,6 +46,14 @@ export class History {
       CREATE TABLE IF NOT EXISTS suppressed(item TEXT PRIMARY KEY);
       CREATE TEMP TABLE excluded(id TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, version INTEGER NOT NULL, data TEXT NOT NULL);
+      CREATE INDEX IF NOT EXISTS scheduled_jobs ON jobs((data->>'due')) WHERE data->>'state'='scheduled';
+      CREATE TABLE IF NOT EXISTS forgotten_jobs(id TEXT PRIMARY KEY, files TEXT NOT NULL);
+      CREATE TRIGGER IF NOT EXISTS queue_job_cleanup AFTER DELETE ON jobs BEGIN
+        INSERT OR REPLACE INTO forgotten_jobs SELECT old.id,
+          json_group_array(json_object('name',json_extract(old.data,'$.steps['||p.key||'].target'),
+                                       'digest',p.value->>'undo'))
+          FROM json_each(old.data,'$.receipts') p WHERE p.value->>'undo' IS NOT NULL;
+      END;
       CREATE TRIGGER IF NOT EXISTS forget_jobs AFTER DELETE ON records BEGIN
         DELETE FROM jobs WHERE data->>'source'=old.id;
       END;
@@ -124,6 +132,28 @@ export class History {
       this.db.exec("ROLLBACK");
       throw error;
     }
+  }
+  forgottenJobs() {
+    return this.db
+      .prepare("SELECT id,files FROM forgotten_jobs")
+      .all()
+      .map((row) => ({
+        id: String(row.id),
+        files: JSON.parse(String(row.files)) as { name: string; digest: string }[],
+      }));
+  }
+  cleaned(id: string) {
+    this.db.prepare("DELETE FROM forgotten_jobs WHERE id=?").run(id);
+  }
+  dueJobs(now: number) {
+    return this.db
+      .prepare("SELECT id FROM jobs WHERE data->>'state'='scheduled' AND data->>'due'<=?")
+      .all(now)
+      .map((row) => String(row.id));
+  }
+  job(id: string) {
+    const row = this.db.prepare("SELECT data FROM jobs WHERE id=?").get(id);
+    return row && JSON.parse(String(row.data));
   }
   jobs() {
     return this.db

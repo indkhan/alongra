@@ -79,7 +79,10 @@ server.on("listening", () => {
   });
   watching = new Watching(record, ui.pid!, update);
   ui.on("error", () => stop(1));
-  ui.on("exit", (code) => stop(code ?? 1));
+  ui.on("exit", (code) => {
+    if (stopping && code !== 0) process.exitCode = code ?? 1;
+    else stop(code ?? 1);
+  });
   process.once("SIGINT", () => {
     ui.kill();
     stop();
@@ -96,7 +99,7 @@ server.on("connection", (ws) => {
   if (!smoke) board = new Board(record, send);
   ws.once("close", () => {
     session.close();
-    if (!stopping) watching?.pause();
+    if (!stopping) stop();
     socket = undefined;
     lastState = "";
   });

@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { existsSync, readFileSync, unlinkSync } from "node:fs";
 import { z } from "zod";
 import { configuration, home } from "./settings.js";
 import { Jobs, kinds, plan } from "./jobs.js";
@@ -26,6 +27,7 @@ export class Board {
   private takeover?: string;
   private rendering = false;
   private closed = false;
+  private started = false;
   private project?: { path: string; project: string };
   private available = new Map<string, { binding: string; tools: unknown[] }>();
   constructor(
@@ -42,10 +44,30 @@ export class Board {
     });
     this.jobs = new Jobs(r, this.effects, () => this.publish());
   }
-  publish() {
-    if (!this.closed) this.send({ jobs: this.jobs.list() });
+  publish(maintenance = false) {
+    if (this.closed) return;
+    const db = this.r.corpus();
+    const forgotten = db.forgottenJobs();
+    if (maintenance && !forgotten.length) return;
+    for (const { id, files } of forgotten) {
+      this.jobs.discard(id);
+      try {
+        for (const file of files) {
+          const path = artifact(this.root, id, file.name);
+          if (!existsSync(path)) continue;
+          if (hash(readFileSync(path, "utf8")) === file.digest) unlinkSync(path);
+          else this.send({ notice: "Kept a file you edited after Alongra created it." });
+        }
+        db.cleaned(id);
+      } catch {
+        this.send({ notice: "Cleanup of a forgotten task is still pending." });
+      }
+    }
+    this.send({ jobs: this.jobs.list() });
   }
   async start() {
+    if (this.closed || this.started) return;
+    this.started = true;
     this.send({ workServers: Object.keys(configuration().servers) });
     await reap(join(this.root, "leases")).catch(() =>
       this.send({ notice: "An old agent session still needs cleanup." }),
@@ -54,10 +76,10 @@ export class Board {
     await this.jobs.recover();
     this.publish();
     if (!this.closed)
-      this.timer = setInterval(
-        () => void this.jobs.tick().catch(() => this.send({ notice: "Check the task board." })),
-        1000,
-      );
+      this.timer = setInterval(() => {
+        this.publish(true);
+        void this.jobs.tick().catch(() => this.send({ notice: "Check the task board." }));
+      }, 1000);
   }
   async close() {
     this.closed = true;
