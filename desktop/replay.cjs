@@ -13,6 +13,46 @@ module.exports = async function replay(win) {
       $(id).value = value;
       $(id).dispatchEvent(new Event("input", { bubbles: true }));
     };
+    if (second === 4) {
+      $("crewOpen").click();
+      $("newMember").click();
+      fill("memberName", "Studio");
+      fill("mission", "Write a plain text workshop label.");
+      $("cadence").value = "weekday";
+      $("cadence").onchange();
+      $("reporting").value = "quiet";
+      $("reviewCrew").click();
+      await wait(() => !$("crewPreview").hidden, "timing preview");
+      if (!$("crewPreview").textContent.includes("Catch up")) throw Error("missing policy");
+      $("reviewCrew").click();
+      await wait(() => $("directTask"), "save member");
+      fill("query", "@Studio Create a file stamp.txt containing only vermilion");
+      $("search").requestSubmit();
+      await wait(() => $("directTask")?.value.includes("vermilion"), "direct routing");
+      [...$("member").querySelectorAll("button")].find((b) => b.textContent === "Plan it").click();
+      await wait(
+        () =>
+          document.querySelector(".job.pending")?.textContent.includes("stamp.txt") ||
+          $("crewStatus").textContent.includes("Could not"),
+        "direct plan",
+      );
+      if (!document.querySelector(".job.pending")?.textContent.includes("stamp.txt"))
+        throw Error("crew plan failed");
+      return;
+    }
+    if (second === 5) {
+      const action = (label) =>
+        [...$("member").querySelectorAll("button")].find((b) => b.textContent === label).click();
+      action("Pause");
+      await wait(
+        () => $("member").textContent.includes("Resume") && !document.querySelector(".job.pending"),
+        "pause",
+      );
+      window.confirm = () => true;
+      action("Retire");
+      await wait(() => $("members").textContent.includes("retired"), "retire");
+      return;
+    }
     if (second === 3) {
       document.querySelector(".followCard.watch button").click();
       await wait(() => !document.querySelector(".followCard.watch"), "cancel reminder");
@@ -155,7 +195,11 @@ module.exports = async function replay(win) {
   await new Promise((resolve) => setTimeout(resolve, 600));
   require("node:fs").writeFileSync("dist/followups.png", (await win.webContents.capturePage()).toPNG());
   await run(3);
+  await run(4);
+  await new Promise((resolve) => setTimeout(resolve, 550));
+  require("node:fs").writeFileSync("dist/crew.png", (await win.webContents.capturePage()).toPNG());
+  await run(5);
   console.log(
-    "Desktop passed: paused, calls off, accounts, dates, lessons, notebook, search, answer, citation, correction, Forget, plan, file, undo, schedule, cancel, reminder, suggestions, accepted draft",
+    "Desktop passed: paused, calls off, accounts, dates, lessons, notebook, search, answer, citation, correction, Forget, plan, file, undo, schedule, cancel, reminder, suggestions, accepted draft, Crew schedule preview, @routing, shared plan, pause, retire",
   );
 };

@@ -293,6 +293,61 @@ kbd {
   border: none;
   color: inherit;
 }
+#members,
+#crewTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+#members button {
+  background: #28282e;
+  border: 1px solid var(--edge);
+  padding: 9px 11px;
+  gap: 8px;
+}
+#members .chosen {
+  border-color: var(--orange);
+}
+#members b {
+  background: #483327;
+  color: var(--peach);
+  border-radius: 50%;
+  width: 23px;
+  line-height: 23px;
+}
+#crew .full,
+#crew textarea {
+  width: 100%;
+  margin: 5px 0;
+}
+#crew .line,
+footer {
+  flex-wrap: wrap;
+}
+#crew .line button {
+  white-space: normal;
+  text-align: left;
+}
+#crew details {
+  margin: 12px 0;
+}
+#crewPreview,
+#trial:not(:empty) {
+  border-radius: 12px;
+  background: #302822;
+  padding: 14px;
+  margin: 10px 0;
+}
+#crew small {
+  color: #c3c3cc;
+}
+#crew button:not(.primary) {
+  color: var(--peach);
+}
+#windowMinutes {
+  width: 72px;
+}
 footer {
   margin-top: 9px;
   font-size: 11px;

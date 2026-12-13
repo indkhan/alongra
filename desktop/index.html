@@ -83,7 +83,7 @@
           </button>
           <button id="notes">Notebook</button>
           <button id="follow">Follow-ups</button>
-          <button id="work">Tasks</button>
+          <button id="work">Tasks</button><button id="crewOpen">Crew</button>
           <button id="accounts">Accounts</button>
           <span id="shortcut"></span><button id="escape" title="Return to pill"><kbd>Esc</kbd></button>
         </footer>
@@ -91,6 +91,106 @@
           Watching reads the active window’s title, site and visible text. Pinning can use local OCR if text
           is missing. Images are discarded. Text expires after 14 days. Titles and sites stay until forgotten.
         </p>
+        <section class="sheet" id="crew" hidden>
+          <div class="line">
+            <strong>Crew</strong><button id="newMember">+ New member</button
+            ><button class="dismiss">Done</button>
+          </div>
+          <div id="members"></div>
+          <p role="status" id="crewStatus" hidden></p>
+          <div id="member"></div>
+          <form id="crewEdit" hidden>
+            <div class="line">
+              <input
+                id="memberName"
+                required
+                maxlength="56"
+                aria-label="Crew name"
+                placeholder="Name"
+              /><select id="reporting" aria-label="Updates">
+                <option value="bring">Bring updates</option>
+                <option value="quiet">Keep quiet</option>
+              </select>
+            </div>
+            <textarea
+              id="mission"
+              required
+              rows="3"
+              maxlength="3000"
+              placeholder="What should I take care of? What counts as done?"
+            ></textarea>
+            <div class="line">
+              <select id="crewSource" aria-label="Read from"></select
+              ><select id="cadence" aria-label="Schedule">
+                <option value="manual">On request</option>
+                <option value="daily">Every day</option>
+                <option value="weekday">Weekdays</option>
+                <option value="weekly">Weekly</option>
+              </select>
+            </div>
+            <div id="timing" hidden>
+              <div class="line">
+                <select id="weekday" aria-label="Day">
+                  <option value="1">Monday</option>
+                  <option value="2">Tuesday</option>
+                  <option value="3">Wednesday</option>
+                  <option value="4">Thursday</option>
+                  <option value="5">Friday</option>
+                  <option value="6">Saturday</option>
+                  <option value="7">Sunday</option>
+                </select>
+                <input type="time" id="atTime" value="09:00" aria-label="Local time" /><input
+                  id="zone"
+                  aria-label="Time zone"
+                />
+              </div>
+              <div class="line">
+                <select id="missed" aria-label="Missed runs">
+                  <option value="latest">Catch up once</option>
+                  <option value="skip">Skip missed runs</option></select
+                ><label
+                  >Valid for
+                  <input id="windowMinutes" type="number" min="1" max="1440" value="180" /> min</label
+                >
+              </div>
+            </div>
+            <input
+              class="full"
+              id="eventRule"
+              maxlength="600"
+              placeholder="Optional event trigger · rehearsal required"
+            />
+            <div class="line">
+              <select id="trust" aria-label="Trust">
+                <option value="ask">Ask before running</option>
+                <option value="auto">Auto · local files only</option>
+                <option value="silent">Auto · local files, silent</option></select
+              ><label><input id="heartbeat" type="checkbox" /> Allow follow-up checks</label>
+            </div>
+            <details id="crewOptions">
+              <summary>Tools, procedures and standing lessons</summary>
+              <div id="crewTools"></div>
+              <select class="full" id="skill" aria-label="Optional procedure"></select>
+              <textarea id="crewLessons" rows="2" placeholder="One standing lesson per line"></textarea>
+              <input class="full" id="crewModel" placeholder="Local model override (optional)" />
+              <input
+                class="full"
+                id="exception"
+                maxlength="180"
+                placeholder="Quiet exception · exact receipt text"
+              />
+            </details>
+            <div id="crewPreview" hidden></div>
+            <div class="line">
+              <button class="primary" id="reviewCrew" type="submit">Review</button
+              ><button type="button" id="cancelCrew">Cancel</button>
+            </div>
+          </form>
+          <details id="procedures">
+            <summary>Learned procedures</summary>
+            <div id="skills"></div>
+          </details>
+        </section>
         <section id="attention" class="sheet" hidden>
           <div class="line">
             <strong>Follow-ups</strong><button id="newWatch">+ Reminder</button
@@ -293,6 +393,7 @@
     </main>
     <script src="view.js"></script>
     <script src="knowledge.js"></script>
+    <script src="crew.js"></script>
     <script src="work.js"></script>
     <script src="follow.js"></script>
   </body>

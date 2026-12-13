@@ -178,6 +178,7 @@
         article = element("article", ""),
         line = element("div", ""),
         actions = element("div", "");
+      article.id = "job-" + j.id;
       article.className = "job " + j.state;
       line.className = actions.className = "line";
       const status = element(
@@ -192,6 +193,7 @@
           j.receipts.length + " / " + j.steps.length + (j.steps.length === 1 ? " step" : " steps"),
         ),
       );
+      if (j.crew) line.append(btn(window.crewName(j.crew.id) || "Crew", () => window.crewPage(j.crew.id)));
       article.append(line, element("p", j.summary));
       if (j.overlaps?.length) {
         const warning = element(
@@ -250,13 +252,20 @@
           j.steps.some((s) => ["click", "fill"].includes(s.kind))
         )
           details.open = true;
+        const business = element("input", "");
+        if (j.crew && j.steps.some((s) => s.kind === "click")) {
+          business.placeholder = "Destination and unique item ID";
+          business.required = true;
+          article.append(business);
+        }
         const run = btn(
           date.hidden ? "Go ahead" : "Schedule task",
           () => {
-            if (date.reportValidity())
+            if (date.reportValidity() && business.reportValidity())
               call("approve", {
                 id,
                 version: j.version,
+                business: business.value,
                 due: date.value ? new Date(date.value).getTime() : 0,
               });
           },
@@ -276,6 +285,7 @@
         }
         actions.append(
           btn("Change", () => {
+            if (j.crew) return window.crewPage(j.crew.id, id);
             get("goal").value = j.request;
             get("goal").focus();
             call("stop", { id });
@@ -303,7 +313,8 @@
       if (j.state === "done" && j.receipts.every((p) => p.undo))
         actions.append(btn("Undo", () => call("undo", { id })));
       if (j.state === "unconfirmed") actions.append(btn("Check again", () => call("review", { id })));
-      if (j.receipts.length && !j.intent)
+      if (j.state === "done") actions.append(btn("Handle this next time", () => window.crewExample(id)));
+      if (j.receipts.length && !j.intent && !j.crew)
         actions.append(
           btn("Continue", () => {
             prior = id;
