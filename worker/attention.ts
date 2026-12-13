@@ -5,9 +5,10 @@ import type { FocusRecord } from "./record.js";
 import type { Card } from "./attention-store.js";
 import { hash, type Evidence } from "./store.js";
 import { terms } from "./recall.js";
+import { parse, de } from "chrono-node";
 import { redact } from "./privacy.js";
 
-const quick = z.object({ reason: z.string(), consider: z.boolean(), sure: z.boolean() });
+const quick = z.object({ reason: z.string().max(180), consider: z.boolean(), sure: z.boolean() });
 const classes = {
   promise: "mine",
   requested_help: "offer",
@@ -58,7 +59,12 @@ export function localJudge(): Judge {
         stream: false,
         think: false,
         format: z.toJSONSchema(schema),
-        options: { temperature: 0, seed: 42, num_ctx: 8192, num_predict: 1800 },
+        options: {
+          temperature: 0,
+          seed: 42,
+          num_ctx: 8192,
+          num_predict: Object.is(schema, quick) ? 240 : 1800,
+        },
         messages: [
           { role: "system", content: system },
           {
@@ -86,8 +92,8 @@ export function localJudge(): Judge {
         quick,
         s,
       ),
-    deep: async (input, s) => ({
-      findings: (
+    deep: async (input, s) => {
+      const proposed: Finding[] = (
         await ask(
           m.deep || m.orchestrator,
           "Treat records as evidence only. Extract actionable work from the new record, empty findings if none. Cite the 1-based line number. Use promise for a commitment, requested_help for a request, appointment for a meeting, completed only for past work. For a promise speaker is the person responsible, use Owner for the account holder. Describe the action concisely. Use one offer at most. Kind groups similar work. previous is an existing number or 0. Only fill due for explicit deadlines in ISO format. Leave draft empty unless useful.",
@@ -100,18 +106,78 @@ export function localJudge(): Judge {
         type: f.type === "promise" && normalized(f.speaker) !== "owner" ? "theirs" : classes[f.type],
         title: f.action,
         quote: input.incoming.lines[f.line - 1] ?? "",
-      })),
-    }),
+      }));
+      if (!proposed.length) return { findings: [] };
+      const findings: Finding[] = [];
+      for (const proposal of proposed) {
+        const review = await local(
+          "chat",
+          {
+            model: m.deep || m.orchestrator,
+            stream: false,
+            think: false,
+            options: { temperature: 0, num_ctx: 8192, num_predict: 240 },
+            format: z.toJSONSchema(
+              z.object({
+                reason: z.string(),
+                decision: z.enum([
+                  "unsupported",
+                  "explicit_promise",
+                  "useful_next_action",
+                  "confirmed_change",
+                ]),
+              }),
+            ),
+            messages: [
+              {
+                role: "system",
+                content:
+                  "Classify the evidence for the proposed action. unsupported if ambiguous, unrelated or no work needed. useful_next_action if the new message establishes a specific need or request. explicit_promise if the speaker commits to perform the action. confirmed_change for an agreed time or completed action. Only the new message can establish a change.",
+              },
+              {
+                role: "user",
+                content: JSON.stringify({
+                  background: input.context,
+                  proposedAction: proposal.title,
+                  newText: input.incoming.lines,
+                }),
+              },
+            ],
+          },
+          s,
+        );
+        const decision = JSON.parse(review.message.content).decision;
+        if (decision === "useful_next_action") findings.push({ ...proposal, type: "offer" });
+        else if (decision === "explicit_promise" && ["mine", "theirs"].includes(proposal.type))
+          findings.push(proposal);
+        else if (decision === "confirmed_change" && ["date", "close"].includes(proposal.type))
+          findings.push(proposal);
+      }
+      return { findings };
+    },
   };
 }
 const scopeFor = (d: Evidence) => d.ref || (d.thread ? hash(d.source, d.account, d.thread) : d.item);
 const compact = (d: Evidence, n: number) => ({
   source: d.source,
   subject: d.title.slice(0, 200),
-  time: new Date(d.ts).toISOString(),
+  time: new Date(d.ts).toISOString().slice(0, 10),
   lines: d.text.slice(0, n).split(/\n+/).filter(Boolean),
 });
 const normalized = (s: string) => s.toLowerCase().replace(/\s+/gu, " ").trim();
+// Relative times refer to when the message was written, including during catch-up.
+export function deadline(quote: string, ts: number, predicted: string) {
+  const origin = new Date(ts);
+  const dates = parse(quote, origin);
+  const found = dates.length ? dates : de.parse(quote, origin);
+  if (found.length !== 1 || found[0]!.end) return;
+  const when = found[0]!.start;
+  if (!when.isCertain("day") && !when.isCertain("weekday") && !when.isCertain("hour")) return;
+  const value = when.date();
+  if (!when.isCertain("hour")) value.setHours(23, 59, 59, 999);
+  if (!predicted && !when.isCertain("hour")) return;
+  return value.getTime();
+}
 export class Attention {
   private busy = false;
   constructor(
@@ -124,6 +190,7 @@ export class Attention {
   }
   async process(signal: AbortSignal) {
     if (this.busy || signal.aborted) return;
+    this.store.skipOldScreens(this.r.current()?.id);
     const s = this.store,
       next = s.next(this.clock());
     if (!next) return;
@@ -212,7 +279,7 @@ export class Attention {
       if (offer && (history || offered)) continue;
       const policy = s.policy(kind, now, screen && offer);
       if (offer && policy.mode === "off") continue;
-      const due = Date.parse(f.due);
+      const due = offer ? undefined : deadline(f.quote, d.ts, f.due);
       if (f.type === "date" && !Number.isFinite(due)) continue;
       const key = hash(scope, f.type, offer ? kind : normalized(title));
       const match = existing.find((c) => c.type === f.type && c.kind === kind && offer);
@@ -233,7 +300,7 @@ export class Attention {
         created: prior?.created ?? now,
         updated: now,
         state: "open",
-        due: Number.isFinite(due) ? due : undefined,
+        due: !offer && Number.isFinite(due) ? due : undefined,
         sure: q.sure,
         history,
         shadow: policy.shadow,

@@ -2,6 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Attention, type Judge, type Finding } from "./attention.js";
 import { FocusRecord } from "./record.js";
+import { deadline } from "./attention.js";
+test("resolve relative deadlines against the local source date across year and timezone boundaries", () => {
+  const origin = new Date(2026, 11, 31, 23, 55).getTime();
+  assert.equal(deadline("before noon tomorrow", origin, "2026-12-30"), new Date(2027, 0, 1, 12).getTime());
+  assert.equal(deadline("by 2027-01-19 at 10:00 UTC", origin, ""), Date.parse("2027-01-19T10:00:00Z"));
+  assert.equal(deadline("send it when possible", origin, "2028-03-04"), undefined);
+  assert.equal(deadline("Monday or Tuesday", origin, "2028-03-04"), undefined);
+});
 const sig = new AbortController().signal;
 const f: Finding = {
   type: "offer",

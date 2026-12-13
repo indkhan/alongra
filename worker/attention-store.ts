@@ -61,6 +61,12 @@ export class AttentionStore {
  CREATE INDEX IF NOT EXISTS by_kind ON responses(kind,ts);
  CREATE TABLE IF NOT EXISTS delivery(kind TEXT PRIMARY KEY,mode TEXT,firstScreen INTEGER);
  CREATE TABLE IF NOT EXISTS attention_settings(key TEXT PRIMARY KEY,value TEXT);
+ INSERT OR IGNORE INTO triage(id,ready,stage)
+ SELECT id,ingested,'history' FROM records WHERE NOT EXISTS(SELECT 1 FROM attention_settings WHERE key='seeded')
+ AND body IS NOT NULL AND meta->>'source' NOT IN ('owner','learned','screen');
+ INSERT OR IGNORE INTO attention_settings VALUES('seeded','1');
+ CREATE INDEX IF NOT EXISTS thread_context ON records((meta->>'source'),(meta->>'account'),(meta->>'thread'),ts);
+ CREATE INDEX IF NOT EXISTS source_context ON records((meta->>'ref'),ts);
  CREATE TRIGGER IF NOT EXISTS queue_arrival AFTER INSERT ON records
  WHEN new.body IS NOT NULL AND new.meta->>'source' NOT IN ('owner','learned') BEGIN
  INSERT OR IGNORE INTO triage(id,ready,stage) VALUES(new.id,new.ingested,
@@ -117,9 +123,16 @@ export class AttentionStore {
     this.db
       .prepare(
         `UPDATE triage SET stage='queued' WHERE id IN (SELECT id FROM triage JOIN records USING(id)
- WHERE stage='history' ORDER BY ts DESC LIMIT ?)`,
+ WHERE stage='history' AND meta->>'source'<>'screen' AND id NOT IN excluded ORDER BY ts DESC LIMIT ?)`,
       )
       .run(limit);
+  }
+  skipOldScreens(active?: string) {
+    this.db
+      .prepare(
+        "UPDATE triage SET stage='superseded' WHERE stage='queued' AND id<>? AND EXISTS (SELECT 1 FROM records WHERE id=triage.id AND meta->>'source'='screen')",
+      )
+      .run(active ?? "");
   }
   finish(id: string, stage: string, now: number, delay = 0) {
     this.db
