@@ -67,6 +67,27 @@ module.exports = async function replay(win) {
       window.confirm = () => true;
       document.querySelector("#entries details button:last-child").click();
       await wait(() => !$("entries").children.length, "forget");
+      if (!$("calls").disabled) throw Error("Call backup enabled without watching");
+      for (const page of ["dates", "lessons"]) {
+        $("page").value = page;
+        $("page").dispatchEvent(new Event("change"));
+        fill("scope", "Tide");
+        fill("note", "Dock seven");
+        if (page === "dates") {
+          fill("starts", "2032-05-01T10:00");
+          fill("ends", "2032-05-01T11:00");
+        }
+        $("save").click();
+        await wait(() => $("entries").textContent.includes("Tide"), "save " + page);
+        document.querySelector("#entries button.edit").click();
+        if (
+          $("note").value !== "Dock seven" ||
+          (page === "dates" && $("starts").value !== "2032-05-01T10:00")
+        )
+          throw Error("Reload " + page);
+        document.querySelector("#entries details button:last-child").click();
+        await wait(() => !$("entries").children.length, "forget " + page);
+      }
       fill("query", "Rehearsal");
       await wait(() => !document.querySelector("#results article"), "remove matches");
       if ($("toggleText").textContent !== "Start watching") throw Error("Watching enabled");
@@ -126,6 +147,6 @@ module.exports = async function replay(win) {
   require("node:fs").writeFileSync("dist/followups.png", (await win.webContents.capturePage()).toPNG());
   await run(3);
   console.log(
-    "Desktop passed: paused, accounts, notebook, search, answer, citation, correction, Forget, plan, file, undo, schedule, cancel, reminder, suggestions, accepted draft",
+    "Desktop passed: paused, calls off, accounts, dates, lessons, notebook, search, answer, citation, correction, Forget, plan, file, undo, schedule, cancel, reminder, suggestions, accepted draft",
   );
 };
