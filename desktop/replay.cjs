@@ -79,6 +79,14 @@ module.exports = async function replay(win) {
         }
         $("save").click();
         await wait(() => $("entries").textContent.includes("Tide"), "save " + page);
+        if (page === "lessons") {
+          $("work").click();
+          await wait(
+            () => !$("lessonScope").hidden && $("lessonScope").options[1]?.value === "Tide",
+            "select saved scope",
+          );
+          $("notes").click();
+        }
         document.querySelector("#entries button.edit").click();
         if (
           $("note").value !== "Dock seven" ||
@@ -92,6 +100,7 @@ module.exports = async function replay(win) {
       await wait(() => !document.querySelector("#results article"), "remove matches");
       if ($("toggleText").textContent !== "Start watching") throw Error("Watching enabled");
       $("work").click();
+      await wait(() => $("lessonScope").hidden, "clear forgotten scope");
       fill("goal", "Create a file called north.txt containing exactly cobalt");
       $("prepare").click();
       await wait(

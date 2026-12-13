@@ -435,6 +435,19 @@ article p {
 .sheet .line {
   margin: 5px 0;
 }
+#lessonScope,
+#findNotes {
+  width: 100%;
+  margin: 4px 0;
+}
+#entries {
+  max-height: 36vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+#times input {
+  color-scheme: dark;
+}
 .sheet strong {
   font-size: 13px;
   font-weight: 600;

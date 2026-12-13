@@ -143,12 +143,7 @@
         <section id="board" class="sheet" hidden>
           <div class="line"><strong>Tasks</strong><button class="dismiss">Done</button></div>
           <textarea id="goal" rows="2" maxlength="4096" placeholder="What should I get done?"></textarea>
-          <input
-            id="lessonScope"
-            maxlength="120"
-            placeholder="Apply saved lessons by exact topic (local work only)"
-            aria-label="Lesson topic"
-          />
+          <select hidden id="lessonScope" aria-label="Use saved preferences for local work"></select>
           <div class="line">
             <button class="primary" id="prepare">Plan it</button><button id="stopPlan" hidden>Stop</button>
             <label><input id="hostGrant" type="checkbox" /> Include laptop controls</label>
@@ -197,6 +192,13 @@
             <strong>Notebook</strong><button id="dream">Review locally</button
             ><button class="dismiss">Done</button>
           </div>
+          <input
+            id="findNotes"
+            type="search"
+            aria-label="Filter notebook"
+            placeholder="Find a person, project or lesson"
+            hidden
+          />
           <div id="entries"></div>
           <div class="line">
             <select id="page" aria-label="Notebook page">

@@ -321,6 +321,16 @@
       get("attach").hidden = !m.state.pinned;
       if (!m.state.pinned) get("attachPin").checked = false;
     }
+    if (m.lessonScopes) {
+      const select = get("lessonScope"),
+        selected = select.value;
+      select.replaceChildren(
+        new Option("No standing lesson", ""),
+        ...m.lessonScopes.map((name) => new Option(name + " · local work only", name)),
+      );
+      select.hidden = !m.lessonScopes.length;
+      if (m.lessonScopes.includes(selected)) select.value = selected;
+    }
     if (m.jobs) {
       jobs = m.jobs;
       if (current && !jobs.some((j) => j.id === current && ["executing", "paused"].includes(j.state))) tile();

@@ -66,7 +66,16 @@ export class Board {
         this.send({ notice: "Cleanup of a forgotten task is still pending." });
       }
     }
-    this.send({ jobs: this.jobs.list() });
+    const scopes = [
+      ...new Set(
+        db
+          .latest("owner")
+          .map((id) => db.evidence(id)!)
+          .filter((d) => d.pageName === "lessons")
+          .map((d) => d.scope),
+      ),
+    ];
+    this.send({ jobs: this.jobs.list(), lessonScopes: scopes });
   }
   async start() {
     if (this.closed || this.started) return;

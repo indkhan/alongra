@@ -3,6 +3,13 @@
     server,
     tools = [],
     busy = false;
+  let memory = [];
+  function renderNotes() {
+    const term = get("findNotes").value.toLowerCase().trim();
+    const matches = memory.filter((d) => [d.page, d.title, d.excerpt].join(" ").toLowerCase().includes(term));
+    get("entries").replaceChildren(...matches.map((d) => card(d, true)));
+  }
+  get("findNotes").oninput = renderNotes;
   function feedback(text) {
     get("progress").hidden = !text && !busy;
     get("feedback").textContent = text;
@@ -139,7 +146,8 @@
       busy = m.busy;
       if (!busy && get("answer").hidden) get("results").hidden = false;
       get("cancel").hidden = !busy;
-      for (const id of ["sync", "more", "runRead", "add", "service", "filter"]) get(id).disabled = busy;
+      for (const id of ["dream", "sync", "more", "runRead", "add", "service", "filter"])
+        get(id).disabled = busy;
       get("filter").disabled = busy || get("service").value === "Notifications";
     }
     if ("statusLine" in m) feedback(m.statusLine);
@@ -160,10 +168,16 @@
         get("query").select();
       }
     }
-    if (m.saved) discard();
+    if (m.saved) {
+      discard();
+      get("findNotes").value = "";
+      renderNotes();
+    }
     if (m.memory) {
       if (editing && !m.memory.some((d) => d.id === editing)) discard();
-      get("entries").replaceChildren(...m.memory.map((d) => card(d, true)));
+      memory = m.memory;
+      get("findNotes").hidden = memory.length < 4 && !get("findNotes").value;
+      renderNotes();
     }
     if ("more" in m) get("more").hidden = !m.more;
     if (m.servers) {
