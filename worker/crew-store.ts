@@ -71,6 +71,9 @@ export class CrewStore {
  CREATE TABLE IF NOT EXISTS crew_versions(id TEXT,version INTEGER,data TEXT,PRIMARY KEY(id,version));
  CREATE TABLE IF NOT EXISTS crew_runs(key TEXT PRIMARY KEY,owner TEXT,at INTEGER,state TEXT,job TEXT);
  CREATE INDEX IF NOT EXISTS runs_by_owner ON crew_runs(owner,at);
+ CREATE TRIGGER IF NOT EXISTS clear_pending_notice AFTER UPDATE ON jobs WHEN old.data->>'state'='pending' AND old.data->>'crew' IS NOT NULL BEGIN
+ DELETE FROM cards WHERE data->>'job'=old.id;
+ END;
  CREATE TRIGGER IF NOT EXISTS duplicate_run BEFORE INSERT ON jobs WHEN new.data->>'crew' IS NOT NULL AND EXISTS(SELECT 1 FROM crew_runs WHERE key=new.data->'crew'->>'key') BEGIN SELECT RAISE(ABORT,'Duplicate run'); END;
  CREATE TRIGGER IF NOT EXISTS claim_run AFTER INSERT ON jobs WHEN new.data->>'crew' IS NOT NULL BEGIN
  INSERT INTO crew_runs VALUES(new.data->'crew'->>'key',new.data->'crew'->>'id',new.data->>'created','claimed',new.id);

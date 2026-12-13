@@ -94,7 +94,7 @@ export class Delivery {
       job = db.job(id);
     if (!job?.crew) return !!job;
     const m = db.crew.get(job.crew.id);
-    if (!m || m.state !== "active" || m.trust === "silent") return false;
+    if (!m || m.version !== job.crew.version || m.state !== "active" || m.trust === "silent") return false;
     return (
       m.reports === "bring" ||
       (!!m.condition &&
@@ -116,7 +116,8 @@ export class Delivery {
   }
   viewed(id: string, version: number) {
     const j = this.r.corpus().job(id);
-    if (!j || j.version !== version || !["done", "failed", "unconfirmed"].includes(j.state)) return;
+    if (!j || j.version !== version || !["done", "failed", "unconfirmed", "pending"].includes(j.state))
+      return;
     this.s.setting("viewed:" + id, String(version));
     const result = hash("result", id, j.state);
     if (this.s.get(result)) this.close(result);
@@ -148,7 +149,11 @@ export class Delivery {
         });
     }
     for (const j of this.r.corpus().jobs()) {
-      if (!["done", "unconfirmed", "failed"].includes(j.state) || !j.approval || !this.reports(j.id))
+      const review = j.state === "pending" && j.crew?.automatic;
+      if (
+        (!review && (!["done", "unconfirmed", "failed"].includes(j.state) || !j.approval)) ||
+        !this.reports(j.id)
+      )
         continue;
       const id = hash("result", j.id, j.state);
       if (
@@ -161,7 +166,9 @@ export class Delivery {
         id,
         type: "result",
         scope: j.id,
-        title: (j.state === "done" ? "Verified · " : "Needs review · ") + j.summary,
+        title:
+          (review ? "Ready for approval · " : j.state === "done" ? "Verified · " : "Needs review · ") +
+          j.summary,
         source: j.source || "",
         refs: j.source ? [j.source] : [],
         kind: "completion",

@@ -207,7 +207,7 @@
       const details = element("details", "");
       details.dataset.id = id;
       details.open = opened.has(id);
-      if (["done", "failed", "unconfirmed"].includes(j.state)) {
+      if (["done", "failed", "unconfirmed"].includes(j.state) || (j.crew && j.state === "pending")) {
         details.ontoggle = () => {
           if (details.open && !compact && !get("board").hidden && details.isConnected)
             send("follow", { op: "viewed", id, version: j.version });

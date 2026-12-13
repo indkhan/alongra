@@ -70,6 +70,38 @@ test("a planner wake must be opted in and cannot recursively authorize work", as
   assert.equal(c.member(m.id).wake, undefined);
   assert.equal(jobs.list()[0]?.state, "pending");
 });
+test("approval notices and quiet exceptions honour receipt evidence, viewed status and changed versions", async (t) => {
+  for (const [reports, trust, condition, expected] of [
+    ["bring", "ask", "", 1],
+    ["quiet", "auto", "written", 1],
+    ["quiet", "auto", "other", 0],
+    ["bring", "silent", "", 0],
+  ] as const) {
+    const clock = () => start,
+      r = new FocusRecord(":memory:", [], clock),
+      jobs = new Jobs(r, env, undefined, clock);
+    t.after(() => r.close());
+    const c = new Crew(r, jobs, undefined, clock, planner),
+      d = new Delivery(r, clock);
+    d.s.setting("since", "1");
+    const m = c.save({ ...base, source: "", reports, trust, condition });
+    await c.tick();
+    await jobs.tick();
+    d.heartbeat();
+    d.heartbeat();
+    assert.equal(d.s.cards().length, expected);
+    const j = jobs.list()[0]!;
+    if (expected) {
+      if (trust === "ask") assert.match(d.s.cards()[0]!.title, /approval/);
+      d.viewed(j.id, j.version);
+      d.heartbeat();
+      assert.equal(d.s.cards().filter((x) => d.valid(x)).length, 0);
+    }
+    c.save({ ...m, reports: "bring", trust: "auto" }, m.id, m.version);
+    d.heartbeat();
+    assert.equal(d.s.cards().filter((x) => d.valid(x)).length, 0);
+  }
+});
 test("a week of changing inputs, daily restarts, jitter, duplicate wakes and quiet receipts", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "week-")),
     path = join(root, "db");
