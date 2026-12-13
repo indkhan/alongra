@@ -45,6 +45,13 @@ export class History {
         WHERE json_extract(meta,'$.page') IS NOT NULL;
       CREATE TABLE IF NOT EXISTS suppressed(item TEXT PRIMARY KEY);
       CREATE TEMP TABLE excluded(id TEXT PRIMARY KEY);
+      CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, version INTEGER NOT NULL, data TEXT NOT NULL);
+      CREATE TRIGGER IF NOT EXISTS forget_jobs AFTER DELETE ON records BEGIN
+        DELETE FROM jobs WHERE data->>'source'=old.id;
+      END;
+      CREATE TRIGGER IF NOT EXISTS expire_jobs AFTER UPDATE OF body ON records WHEN new.body IS NULL BEGIN
+        DELETE FROM jobs WHERE data->>'source'=old.id;
+      END;
       CREATE TRIGGER IF NOT EXISTS restrict_vector AFTER UPDATE OF meta ON records
       WHEN new.meta->>'localOnly'=1 BEGIN DELETE FROM vectors WHERE id=new.id; END;
       CREATE TABLE IF NOT EXISTS snapshots(digest TEXT PRIMARY KEY);
@@ -111,11 +118,28 @@ export class History {
       this.db.exec(
         "DELETE FROM records WHERE meta->>'source'='learned' AND (id IN excluded OR EXISTS (SELECT 1 FROM json_each(records.meta,'$.dependencies') WHERE value IN excluded))",
       );
+      this.db.exec("DELETE FROM jobs WHERE data->>'source' IN excluded");
       this.db.exec("COMMIT");
     } catch (error) {
       this.db.exec("ROLLBACK");
       throw error;
     }
+  }
+  jobs() {
+    return this.db
+      .prepare("SELECT data FROM jobs ORDER BY rowid DESC")
+      .all()
+      .map((row) => JSON.parse(String(row.data)));
+  }
+  saveJob(job: { id: string; version: number }) {
+    const data = JSON.stringify(job);
+    const result =
+      job.version === 1
+        ? this.db.prepare("INSERT OR IGNORE INTO jobs VALUES(?,?,?)").run(job.id, 1, data)
+        : this.db
+            .prepare("UPDATE jobs SET version=?,data=? WHERE id=? AND version=?")
+            .run(job.version, data, job.id, job.version - 1);
+    if (!result.changes) throw Error("Stale job");
   }
   put(
     id: string,

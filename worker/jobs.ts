@@ -1,0 +1,259 @@
+import { randomUUID } from "node:crypto";
+import { z } from "zod";
+import type { FocusRecord } from "./record.js";
+import { hash } from "./store.js";
+import { redact } from "./privacy.js";
+
+export const kinds = [
+  "file",
+  "site",
+  "click",
+  "fill",
+  "login",
+  "terminal",
+  "host-terminal",
+  "computer",
+  "host-screen",
+  "t3",
+] as const;
+export const step = z.strictObject({
+  kind: z.enum(kinds),
+  target: z.string().trim().min(1).max(2048),
+  value: z.string().max(16000),
+  check: z.string().max(500),
+});
+export const plan = z.strictObject({
+  summary: z.string().trim().min(1).max(300),
+  steps: z.array(step).min(1),
+});
+export type Step = z.infer<typeof step>;
+export type Plan = z.infer<typeof plan>;
+export type Grant =
+  "workspace" | "browser" | "computer" | "terminal" | "host-screen" | "host-terminal" | "t3";
+export function grant(s: Step): Grant {
+  switch (s.kind) {
+    case "file":
+      return "workspace";
+    case "site":
+    case "click":
+    case "fill":
+    case "login":
+      return "browser";
+    default:
+      return s.kind;
+  }
+}
+export function delegate(parent: Grant[], requested: Grant[]) {
+  if (requested.some((g) => !parent.includes(g))) throw Error("Grant escalation");
+  return [...new Set(requested)];
+}
+type State =
+  | "pending"
+  | "scheduled"
+  | "executing"
+  | "paused"
+  | "unconfirmed"
+  | "failed"
+  | "done"
+  | "cancelled"
+  | "undone"
+  | "undoing";
+export type Proof = { evidence: string; verified: boolean; undo?: string; ref?: string };
+export type Job = Plan & {
+  id: string;
+  model: string;
+  request: string;
+  version: number;
+  state: State;
+  due: number;
+  source?: string;
+  grants: Grant[];
+  approval?: string;
+  intent?: string;
+  receipts: (Proof & { key: string; at: number })[];
+  note?: string;
+  created: number;
+};
+export interface Executor {
+  run(job: Job, action: Step, signal: AbortSignal): Promise<Proof>;
+  reconcile(job: Job, action: Step): Promise<Proof | undefined>;
+  undo(job: Job): Promise<void>;
+  release(id: string): Promise<void>;
+}
+export const scope = (j: Job) =>
+  hash(j.id, j.request, j.model, j.source, j.summary, j.steps, j.grants, j.due);
+export const keyFor = (j: Job) => hash(scope(j), j.receipts.length);
+export class Jobs {
+  private active = new Map<string, AbortController>();
+  private closed = false;
+  constructor(
+    private record: FocusRecord,
+    private env: Executor,
+    private changed: () => void = () => {},
+    private clock = Date.now,
+  ) {}
+  list(): Job[] {
+    return this.record.corpus().jobs();
+  }
+  get(id: string) {
+    const j = this.list().find((j) => j.id === id);
+    if (!j) throw Error("Unknown job");
+    return j;
+  }
+  private update(j: Job, state: State, note?: string) {
+    j.state = state;
+    j.note = note;
+    j.version++;
+    this.record.corpus().saveJob(j);
+    this.changed();
+    return j;
+  }
+  private valid(j: Job) {
+    if (!j.source) return true;
+    const db = this.record.corpus(),
+      d = db.evidence(j.source);
+    return (
+      !!d &&
+      db.latest().includes(j.source) &&
+      (!(d.localOnly || d.expires || d.source === "screen") || j.grants.every((g) => g === "workspace"))
+    );
+  }
+  propose(request: string, model: string, input: unknown, source?: string) {
+    const p = plan.parse(input);
+    const grants = [...new Set(p.steps.map(grant))];
+    const j: Job = {
+      ...p,
+      id: randomUUID(),
+      request: redact(request),
+      model,
+      source,
+      grants,
+      version: 0,
+      created: this.clock(),
+      due: 0,
+      receipts: [],
+      state: "pending",
+    };
+    if (!this.valid(j)) throw Error("Source restricted or changed");
+    return this.update(j, "pending");
+  }
+  approve(id: string, version: number, due = 0) {
+    const j = this.get(id);
+    if (
+      j.version !== version ||
+      j.state !== "pending" ||
+      !this.valid(j) ||
+      !Number.isSafeInteger(due) ||
+      due < 0
+    )
+      throw Error("Review again");
+    if (due && j.grants.includes("host-screen")) throw Error("Host screen requires live approval");
+    j.due = due;
+    j.approval = scope(j);
+    return this.update(j, "scheduled");
+  }
+  cancel(id: string) {
+    const j = this.get(id);
+    if (!["pending", "scheduled", "executing", "paused"].includes(j.state)) return;
+    this.active.get(id)?.abort();
+    this.update(
+      j,
+      j.intent ? "unconfirmed" : "cancelled",
+      j.intent ? "Stopped during an action. Check its destination." : undefined,
+    );
+    void this.env.release(id);
+  }
+  pause(id: string) {
+    const j = this.get(id);
+    if (j.state === "scheduled") this.update(j, "paused");
+    else if (j.state === "executing") this.update(j, "executing", "Pause after current action");
+  }
+  resume(id: string) {
+    const j = this.get(id);
+    if (j.state === "paused" && this.valid(j)) this.update(j, "scheduled");
+  }
+  private finish(j: Job, p: Proof) {
+    if (!j.intent || j.intent !== keyFor(j)) throw Error("Intent mismatch");
+    const pause = !!j.note;
+    j.receipts.push({ ...p, evidence: redact(p.evidence).slice(0, 8000), key: j.intent, at: this.clock() });
+    delete j.intent;
+    const done = j.receipts.length === j.steps.length;
+    this.update(j, !p.verified ? "unconfirmed" : done ? "done" : pause ? "paused" : "scheduled");
+  }
+  async tick() {
+    if (this.closed) return;
+    await Promise.all(
+      this.list()
+        .filter((j) => j.state === "scheduled" && j.due <= this.clock() && !this.active.has(j.id))
+        .map((j) => this.drive(j.id)),
+    );
+  }
+  private async drive(id: string) {
+    const controller = new AbortController();
+    this.active.set(id, controller);
+    try {
+      while (!this.closed && !controller.signal.aborted) {
+        const j = this.get(id);
+        if (j.state !== "scheduled" || j.due > this.clock()) break;
+        const action = j.steps[j.receipts.length];
+        if (!action || !this.valid(j) || scope(j) !== j.approval || !j.grants.includes(grant(action))) {
+          this.update(j, "failed", "Scope or source changed. Review a new plan.");
+          break;
+        }
+        j.intent = keyFor(j);
+        this.update(j, "executing");
+        try {
+          const proof = await this.env.run(structuredClone(j), action, controller.signal);
+          if (this.closed || controller.signal.aborted) break;
+          const fresh = this.get(id);
+          if (fresh.state === "executing" && fresh.intent === j.intent) this.finish(fresh, proof);
+        } catch {
+          if (!this.closed && !controller.signal.aborted) {
+            const fresh = this.get(id);
+            if (fresh.state === "executing")
+              this.update(fresh, "unconfirmed", "No verified result. Check before retrying.");
+          }
+          break;
+        }
+      }
+    } finally {
+      this.active.delete(id);
+      if (this.closed || this.list().find((j) => j.id === id)?.state !== "paused") await this.env.release(id);
+    }
+  }
+  async reconcile(id: string) {
+    const j = this.get(id),
+      action = j.steps[j.receipts.length];
+    if (!action || !j.intent || !["executing", "unconfirmed"].includes(j.state) || this.active.has(id))
+      return;
+    const proof = await this.env.reconcile(j, action).catch(() => undefined);
+    if (proof?.verified) this.finish(j, proof);
+    else this.update(j, "unconfirmed", "Interrupted. No action was repeated.");
+  }
+  async recover() {
+    for (const j of this.list()) {
+      if (j.state === "executing") await this.reconcile(j.id);
+      else if (j.state === "undoing") this.update(j, "unconfirmed", "Undo interrupted. Check the file.");
+      else if (["scheduled", "paused"].includes(j.state) && j.grants.includes("host-screen"))
+        this.cancel(j.id);
+    }
+  }
+  async undo(id: string) {
+    const j = this.get(id);
+    if (j.state !== "done" || !j.receipts.every((p) => p.undo)) throw Error("No safe undo");
+    this.update(j, "undoing");
+    try {
+      await this.env.undo(j);
+      this.update(j, "undone");
+    } catch {
+      this.update(j, "unconfirmed", "Could not safely undo. Inspect the files.");
+    }
+  }
+  async close() {
+    this.closed = true;
+    for (const [id, c] of this.active) {
+      c.abort();
+      await this.env.release(id);
+    }
+  }
+}
