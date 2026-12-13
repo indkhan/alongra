@@ -325,8 +325,8 @@ export class Attention {
         due: !offer && Number.isFinite(due) ? due : undefined,
         sure: f.sure,
         history,
-        // M4 measures screen proposals. Enabling eligible kinds is a separate M5 release decision.
-        shadow: screen,
+        // Only a fresh offer can graduate. Screen observations cannot establish commitments.
+        shadow: screen && (!offer || policy.shadow),
         model: this.judge.model,
         draft: offer && f.draft ? redact(f.draft).slice(0, 8000) : undefined,
       };

@@ -11,7 +11,7 @@ test("resolve relative deadlines against the local source date across year and t
   assert.equal(deadline("Monday or Tuesday", origin, "2028-03-04"), undefined);
 });
 const sig = new AbortController().signal;
-test("screen proposals remain evaluation-only even after the initial week", async (t) => {
+test("fresh screen offers graduate after a week, independently for each kind", async (t) => {
   let now = 100;
   const judge: Judge = {
     model: "mock",
@@ -24,9 +24,10 @@ test("screen proposals remain evaluation-only even after the initial week", asyn
   for (const time of [100, 8 * 86400000]) {
     now = time;
     r.ingest({ t: "focus", ts: now, app: "editor.exe", hwnd: "1", pid: 1, title: "notes", text: "leaflet" });
-    assert.equal(await a.process(sig), "shadow");
+    assert.equal(await a.process(sig), time === 100 ? "shadow" : "offer");
   }
-  assert.ok(a.store.cards().every((c) => c.shadow));
+  assert.ok(a.store.cards().some((c) => !c.shadow));
+  assert.equal(a.store.policy("different", now, true).shadow, true);
 });
 test("a promise in the last minute of a long meeting is still considered", async (t) => {
   const { r, a, s, judge } = fixture();
