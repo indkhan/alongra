@@ -22,6 +22,8 @@ An always-on AI layer on my laptop. It sees what I'm doing, knows me, offers to 
 - [UX](docs/ux.md) — how it looks and feels (in progress)
 
 ## Status
+**M6 — Takes over** adds Crew, recurring jobs, event rehearsal, learned procedures, quiet reports and follow-up checks. See [M6 setup, controls and validation](docs/m6.md).
+
 **M5 — Learns** adds local notebook review, scoped lessons, fixed dates, conflict checks, screen suggestions after a trial week and optional Windows call backup. See [M5 setup, replay and field checks](docs/m5.md), [M4 follow-ups](docs/m4.md), [M3 task controls](docs/m3.md) and [M2 setup](docs/m2.md).
 
 ## Run on Windows
@@ -33,6 +35,7 @@ Use Node.js 22.18+ with SQLite FTS5, npm, stable Rust (MSVC), and Visual Studio 
 3. Use **Notebook** to record a fact or **Accounts** to read a batch. Type to search, then press **Enter** to ask a question.
 4. Open **Tasks**, enter a goal and choose **Plan it**. Review the proposed steps, then choose **Go ahead** or **Schedule**.
 5. Open **Follow-ups** to set a reminder or check a site. Under **Sources and activity**, enable suggestions and connect individual readers. Each new kind of screen suggestion stays hidden for seven days. Call backup requires a separate opt-in.
-6. Use **−** to collapse the panel and select the pill to expand it. Drag the header to move it. **Pause** stops screen sensing. **Pause suggestions** stops suggestion processing and source readers. Use **Stop** on a task or watch to cancel it. **×** exits. Watching starts off on every launch.
+6. Open **Crew** and select **New member**. Review the instructions, sources and timing before saving. Use **Rehearse** to check an event rule against recent examples before enabling it.
+7. Use **−** to collapse the panel and select the pill to expand it. Drag the header to move it. **Pause** stops screen sensing. **Pause suggestions** stops suggestion processing and source readers. Use **Stop** on a task or watch to cancel it. **×** exits. Watching starts off on every launch.
 
 Run `npm test` for worker tests and `npm run demo` for a synthetic, in-memory replay. On Windows, `npm run test:windows` opens two temporary test windows, checks UI Automation and local OCR, and verifies the Electron startup handshake. The tests use disposable storage.
