@@ -1,7 +1,21 @@
 import type { FocusRecord } from "./record.js";
-import type { Evidence } from "./store.js";
+import type { History, Evidence } from "./store.js";
 import { redact } from "./privacy.js";
 
+export function lessons(db: History, scope: string) {
+  const key = scope.trim().normalize("NFC").toLowerCase();
+  if (!key) return [];
+  return db
+    .latest("owner")
+    .map((id) => db.evidence(id)!)
+    .filter((d) => d.pageName === "lessons" && d.scope?.normalize("NFC").toLowerCase() === key);
+}
+export function applies(d: Evidence, q: string) {
+  if (d.pageName === "dreams") return false;
+  if (d.pageName !== "lessons") return true;
+  const words = (s: string) => " " + s.normalize("NFC").toLowerCase().replace(/\s+/gu, " ").trim() + " ";
+  return !!d.scope && words(q).includes(words(d.scope));
+}
 export interface Embedder {
   model: string;
   embed(texts: string[], signal?: AbortSignal): Promise<number[][]>;
@@ -77,7 +91,7 @@ export async function recall(record: FocusRecord, query: string, embedder?: Embe
   const ranked = [];
   for (const id of candidates) {
     const d = record.corpus().evidence(id);
-    if (!d) continue;
+    if (!d || !applies(d, query)) continue;
     const haystack = (d.title + " " + d.text).toLowerCase();
     const matches = tokens.filter((t) => haystack.includes(t)).length;
     const rank = lexical.indexOf(id);

@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   const call = (op, fields = {}) => send("work", { op, ...fields });
   let jobs = [],
     current,
@@ -42,10 +42,12 @@
     if (get("goal").value.trim())
       call("plan", {
         request: get("goal").value,
+        lessonScope: get("lessonScope").value.trim(),
         pin: get("attachPin").checked,
         host: get("hostGrant").checked,
         prior,
       });
+    get("lessonScope").value = "";
     get("hostGrant").checked = false;
     prior = undefined;
   };

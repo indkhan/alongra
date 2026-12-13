@@ -73,6 +73,7 @@ export type Job = Plan & {
   due: number;
   source?: string;
   offerId?: string;
+  lessons?: string[];
   grants: Grant[];
   approval?: string;
   intent?: string;
@@ -96,6 +97,7 @@ export const scope = (j: Job) =>
     j.steps,
     j.grants,
     j.due,
+    ...(j.lessons ?? []),
     ...(j.offerId ? [j.offerId] : []),
   );
 export const keyFor = (j: Job) => hash(scope(j), j.receipts.length);
@@ -125,6 +127,12 @@ export class Jobs {
     return j;
   }
   private valid(j: Job) {
+    if (
+      j.lessons?.length &&
+      (!j.grants.every((g) => g === "workspace") ||
+        !j.lessons.every((id) => this.record.corpus().attention.current(id)))
+    )
+      return false;
     if (!j.source) return true;
     const db = this.record.corpus(),
       d = db.evidence(j.source);
@@ -146,7 +154,14 @@ export class Jobs {
       (!(d.localOnly || d.expires || d.source === "screen") || j.grants.every((g) => g === "workspace"))
     );
   }
-  propose(request: string, model: string, input: unknown, source?: string, offerId?: string) {
+  propose(
+    request: string,
+    model: string,
+    input: unknown,
+    source?: string,
+    offerId?: string,
+    lessons?: string[],
+  ) {
     const p = plan.parse(input);
     for (const step of p.steps) if (step.kind === "file") step.check = "Exact contents";
     const grants = [...new Set(p.steps.map(grant))];
@@ -157,6 +172,7 @@ export class Jobs {
       model,
       source,
       offerId,
+      lessons,
       grants,
       version: 0,
       created: this.clock(),

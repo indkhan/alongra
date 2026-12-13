@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { existsSync, readFileSync, unlinkSync } from "node:fs";
 import { z } from "zod";
 import { configuration, home } from "./settings.js";
+import { lessons } from "./recall.js";
 import { clashes } from "./dates.js";
 import { Jobs, kinds, plan } from "./jobs.js";
 import { Effects, artifact } from "./effects.js";
@@ -159,7 +160,23 @@ export class Board {
             await this.jobs.tick();
             break;
           }
+          const applied = lessons(
+            this.r.corpus(),
+            z
+              .string()
+              .max(120)
+              .parse(m.lessonScope ?? ""),
+          );
+          if (
+            prior?.lessons?.length &&
+            !prior.lessons.every((id: string) => applied.some((d) => d.id === id))
+          )
+            throw Error("Reattach the original lesson scope");
+          if (m.lessonScope && !applied.length) throw Error("Unknown lesson scope");
           const context = {
+            standingPreferences: applied.length
+              ? applied.map((d) => ({ scope: d.scope, text: d.text }))
+              : undefined,
             project: this.project,
             connected: [...this.available].map(([server, v]) => ({ server, tools: v.tools })),
             source: source ? this.r.corpus().evidence(source)?.text.slice(0, 3000) : undefined,
@@ -170,6 +187,7 @@ export class Board {
           this.send({ planning: true, workStatus: "Preparing a plan…" });
           const available = kinds.filter(
             (k) =>
+              (!applied.length || k === "file" || k === "report") &&
               (!k.startsWith("host-") || m.host === true) &&
               (k !== "mcp" || this.available.size > 0) &&
               (k !== "t3" || !!this.project),
@@ -216,6 +234,7 @@ export class Board {
             proposal,
             source,
             offer?.id ?? prior?.offerId,
+            applied.map((d) => d.id),
           );
           if (offer)
             this.r

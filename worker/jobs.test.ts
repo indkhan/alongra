@@ -6,6 +6,49 @@ import { save } from "./accounts.js";
 import { mkdtempSync, rmSync, existsSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Notebook } from "./notebook.js";
+import { lessons, recall } from "./recall.js";
+test("one-off tasks never create lessons, explicit corrections persist only in scope and invalidate old plans", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "lessons-")),
+    path = join(root, "db");
+  let r = new FocusRecord(path);
+  t.after(() => {
+    r.close();
+    rmSync(root, { recursive: true, force: true });
+  });
+  const env = {} as Executor;
+  new Jobs(r, env).propose("Use indigo once for Helix", "local", proposal);
+  const n = { page: "lessons", scope: "Helix", text: "Use amber for labels" };
+  const first = new Notebook(r, join(root, "book")).remember(n);
+  r.close();
+  r = new FocusRecord(path);
+  assert.deepEqual(
+    lessons(r.corpus(), "helix").map((d) => d.text),
+    [n.text],
+  );
+  assert.deepEqual(lessons(r.corpus(), "Helix Plus"), []);
+  assert.equal((await recall(r, "amber for Atlas")).hits.length, 0);
+  const jobs = new Jobs(r, env);
+  const j = jobs.propose("Helix", "local", proposal, undefined, undefined, [first]);
+  assert.throws(() =>
+    jobs.propose(
+      "Helix",
+      "local",
+      { ...proposal, steps: [{ ...a, kind: "terminal" }] },
+      undefined,
+      undefined,
+      [first],
+    ),
+  );
+  const last = new Notebook(r, join(root, "book")).remember({ ...n, replaces: first, text: "Use teal" });
+  assert.throws(() => jobs.approve(j.id, j.version));
+  assert.deepEqual(
+    lessons(r.corpus(), "Helix").map((d) => d.id),
+    [last],
+  );
+  r.forget(last);
+  assert.equal(jobs.list().length, 1);
+});
 const a = { kind: "file", target: "test.txt", value: "red", check: "red" };
 const proposal = { summary: "Create a file", steps: [a] };
 test("Forget cleans unchanged workspace copies across restarts and preserves user edits", async (t) => {

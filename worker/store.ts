@@ -59,6 +59,9 @@ export class History {
                                        'digest',p.value->>'undo'))
           FROM json_each(old.data,'$.receipts') p WHERE p.value->>'undo' IS NOT NULL;
       END;
+      CREATE TRIGGER IF NOT EXISTS forget_lesson_jobs AFTER DELETE ON records WHEN old.meta->>'pageName'='lessons' BEGIN
+        DELETE FROM jobs WHERE EXISTS(SELECT 1 FROM json_each(jobs.data,'$.lessons') WHERE value=old.id);
+      END;
       CREATE TRIGGER IF NOT EXISTS forget_jobs AFTER DELETE ON records BEGIN
         DELETE FROM jobs WHERE data->>'source'=old.id;
       END;

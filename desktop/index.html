@@ -137,6 +137,12 @@
         <section id="board" class="sheet" hidden>
           <div class="line"><strong>Tasks</strong><button class="dismiss">Done</button></div>
           <textarea id="goal" rows="2" maxlength="4096" placeholder="What should I get done?"></textarea>
+          <input
+            id="lessonScope"
+            maxlength="120"
+            placeholder="Apply saved lessons by exact topic (local work only)"
+            aria-label="Lesson topic"
+          />
           <div class="line">
             <button class="primary" id="prepare">Plan it</button><button id="stopPlan" hidden>Stop</button>
             <label><input id="hostGrant" type="checkbox" /> Include laptop controls</label>

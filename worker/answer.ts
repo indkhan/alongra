@@ -1,7 +1,7 @@
 import { clashes, describe } from "./dates.js";
 import type { Brain } from "./brain.js";
 import type { FocusRecord } from "./record.js";
-import { recall, terms, type Embedder } from "./recall.js";
+import { applies, recall, terms, type Embedder } from "./recall.js";
 import type { Evidence } from "./store.js";
 import { redact } from "./privacy.js";
 
@@ -84,10 +84,17 @@ export async function answer(
   };
   const include = (items: Evidence[]) => {
     for (const d of items) {
+      if (!applies(d, question)) continue;
       if (d.source === "learned") {
         for (const id of d.dependencies ?? []) {
           const source = db.evidence(id);
-          if (source && source.source !== "learned" && !docs.some((x) => x.id === id)) docs.push(source);
+          if (
+            source &&
+            applies(source, question) &&
+            source.source !== "learned" &&
+            !docs.some((x) => x.id === id)
+          )
+            docs.push(source);
         }
       } else if (!docs.some((x) => x.id === d.id)) docs.push(d);
     }
