@@ -188,13 +188,28 @@ export class Jobs {
     offerId?: string,
     lessons?: string[],
     crew?: Ownership,
+    revision?: Job,
   ) {
+    if (revision) {
+      const current = this.get(revision.id);
+      if (
+        !crew ||
+        current.crew?.id !== crew.id ||
+        current.crew.key !== crew.key ||
+        current.version !== revision.version ||
+        current.state !== "pending" ||
+        current.crew.version !== crew.version ||
+        current.crew.until !== crew.until ||
+        crew.automatic
+      )
+        throw Error("Stale correction");
+    }
     const p = plan.parse(input);
     for (const step of p.steps) if (step.kind === "file") step.check = "Exact contents";
     const grants = [...new Set(p.steps.map(grant))];
     const j: Job = {
       ...p,
-      id: randomUUID(),
+      id: revision?.id ?? randomUUID(),
       request: redact(request),
       model,
       source,
@@ -202,8 +217,8 @@ export class Jobs {
       lessons,
       crew,
       grants,
-      version: 0,
-      created: this.clock(),
+      version: revision?.version ?? 0,
+      created: revision?.created ?? this.clock(),
       due: 0,
       receipts: [],
       state: "pending",

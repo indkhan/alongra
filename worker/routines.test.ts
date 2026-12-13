@@ -141,12 +141,14 @@ test("direct work shares a job, corrections stay local and heartbeat plans wait 
   assert.equal((await c.direct(m, "brief"))?.id, j?.id);
   const changed = await c.direct(m, "shorter", j);
   assert.deepEqual(changed?.crew?.facts, ["brief"]);
-  assert.equal(jobs.get(j!.id).state, "cancelled");
+  assert.equal(changed?.id, j!.id);
+  assert.equal(jobs.get(j!.id).version, 2);
+  assert.throws(() => jobs.approve(j!.id, 1));
   c.wake(m, now + 1, "check later");
   now++;
   await c.tick();
   await c.tick();
-  assert.equal(jobs.list().length, 3);
+  assert.equal(jobs.list().length, 2);
   assert.equal(jobs.list()[0]?.state, "pending");
   c.save(m, m.id, m.version, "retired");
   assert.ok(jobs.list().every((j) => j.state === "cancelled"));

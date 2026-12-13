@@ -156,7 +156,7 @@ export class Crew {
   async direct(m: Member, text: string, prior?: Job) {
     const request = redact(z.string().trim().min(1).max(4000).parse(text));
     const existing = this.jobs.list().find((j) => j.crew?.id === m.id && active(j) && j.request === request);
-    if (existing) return existing;
+    if (existing && !prior) return existing;
     if (prior && (prior.crew?.id !== m.id || prior.state !== "pending")) throw Error("Choose a pending job");
     const facts = prior ? [...prior.crew!.facts, prior.request].slice(-8) : [];
     const key = hash("direct", m.id, request, prior?.id);
@@ -168,7 +168,8 @@ export class Crew {
         {
           id: m.id,
           version: m.version,
-          key: randomUUID(),
+          key: prior?.crew?.key ?? randomUUID(),
+          until: prior?.crew?.until,
           reason: "direct",
           refs: prior?.crew?.refs ?? [],
           automatic: false,
@@ -183,7 +184,7 @@ export class Crew {
     }
   }
   private async run(m: Member, o: Ownership, request: string, prior?: Job) {
-    if (this.store.known(o.key) || !this.store.current(o, this.clock())) return;
+    if ((!prior && this.store.known(o.key)) || !this.store.current(o, this.clock())) return;
     if (!o.refs.length && m.source)
       o.refs = this.store.inputs(m.source, 0, 5, m.source === "screen").map((x) => x.id);
     const inputs = o.refs.map((id) => this.db.evidence(id)!);
@@ -216,12 +217,12 @@ export class Crew {
     };
     const { wake, ...p } = await this.plan(model, request, context, this.abort.signal, tools);
     this.abort.signal.throwIfAborted();
-    if (!this.store.current(o, this.clock()) || this.store.known(o.key)) return;
+    if (!this.store.current(o, this.clock()) || (!prior && this.store.known(o.key))) return;
     if (redact(JSON.stringify(p).replaceAll("[redacted]", "")).includes("[redacted]"))
       throw Error("Sensitive plan");
     if (prior && this.jobs.get(prior.id).version !== prior.version) throw Error("Stale correction");
-    const job = this.jobs.propose(request, model, p, undefined, undefined, [], o);
-    if (prior) this.jobs.cancel(prior.id);
+    const job = this.jobs.propose(request, model, p, undefined, undefined, [], o, prior);
+
     const fresh = this.member(m.id, m.version);
     if (heartbeat && wake && !fresh.wake && Date.parse(wake.at) > this.clock() && wake.reason.trim())
       this.wake(fresh, Date.parse(wake.at), wake.reason);
