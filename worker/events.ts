@@ -22,6 +22,7 @@ const focus = z.object({
   url: body.optional(),
   monitor: z.number().int().optional(),
   ...content,
+  callControls: z.boolean().optional(),
 });
 export const sensorEvent = z.discriminatedUnion("t", [
   focus,

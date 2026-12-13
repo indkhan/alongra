@@ -7,6 +7,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { FocusRecord } from "./record.js";
 import { Watching } from "./sensor.js";
 import { home, loadSettings } from "./settings.js";
+import { Calls } from "./calls.js";
 import { Session } from "./session.js";
 import { Notebook } from "./notebook.js";
 import { Board } from "./board.js";
@@ -38,7 +39,9 @@ function update() {
   if (!watching || stopping) return;
   const now = record.now();
   const data = {
-    status: watching.status,
+    calls: watching.calls?.enabled,
+    recording: watching.calls?.recording,
+    status: watching.calls?.recording ? "● Recording call" : watching.status,
     running: watching.running,
     now: now && { ...now, ts: undefined },
     pinned: record.pinned(),
@@ -55,7 +58,10 @@ function stop(code = 0) {
   watching?.pause();
   socket?.terminate();
   server.close();
-  if (board) void Promise.allSettled([board.close(), followups?.close()]).finally(() => record.close());
+  if (board)
+    void Promise.allSettled([board.close(), followups?.close(), watching?.calls?.close()]).finally(() =>
+      record.close(),
+    );
   else record.close();
   process.exitCode = code;
 }
@@ -80,6 +86,7 @@ server.on("listening", () => {
     },
   });
   watching = new Watching(record, ui.pid!, update);
+  if (!smoke) watching.calls = new Calls(record, home, update, (notice) => send({ notice }));
   ui.on("error", () => stop(1));
   ui.on("exit", (code) => {
     if (stopping && code !== 0) process.exitCode = code ?? 1;
@@ -133,7 +140,11 @@ server.on("connection", (ws) => {
         case "start":
           if (!smoke) watching.start();
           break;
+        case "calls":
+          watching.calls?.arm(m.enable === true && watching.running);
+          break;
         case "pause":
+          watching.calls?.arm(false);
           session.cancel(true);
           watching.pause();
           break;
@@ -160,6 +171,7 @@ server.on("connection", (ws) => {
         case "forget":
           if (!smoke && typeof m.id === "string") {
             session.forget(m.id);
+            watching.calls?.clean();
             board?.publish();
             results();
           }

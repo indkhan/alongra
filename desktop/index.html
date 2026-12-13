@@ -124,13 +124,19 @@
             <summary>Sources and activity</summary>
             <p>
               Look for follow-ups locally in new records and watched windows. Screen suggestions stay hidden
-              during evaluation. Reminders and site checks run separately.
+              for a week per kind. Reminders and site checks run separately.
             </p>
             <div class="line">
               <button id="enableFollow" class="primary"></button
               ><button id="recentHistory">Review 20 recent history items</button>
             </div>
             <div id="readers"></div>
+            <p>
+              Call backup · After one minute in a supported foreground call without Wispr, save microphone and
+              app audio locally and transcribe with offline Whisper. Get everyone’s consent first. Pause to
+              stop.
+            </p>
+            <button id="calls" disabled>Enable call backup while watching</button>
             <p id="followStats"></p>
           </details>
         </section>

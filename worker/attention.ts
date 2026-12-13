@@ -213,7 +213,7 @@ export class Attention {
       d = db.evidence(id);
     if (!d || !d.text.trim() || !s.current(id)) return "superseded";
     const screen = d.source === "screen",
-      meeting = d.source === "Wispr";
+      meeting = d.source === "Wispr" || d.source === "Call";
     if (screen && this.r.current()?.id !== id) return "superseded";
     const scope = scopeFor(d),
       related = s.related(id);

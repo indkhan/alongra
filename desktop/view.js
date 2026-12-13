@@ -11,6 +11,7 @@ let running = false,
 const collapse = () => send("size");
 get("size").onclick = get("escape").onclick = collapse;
 get("expand").onclick = () => (compact ? collapse() : get("query").focus());
+get("calls").onclick = () => send("calls", { enable: get("calls").dataset.on !== "yes" });
 get("toggle").onclick = () => send(running ? "pause" : "start");
 for (const id of ["quit", "unpin"]) get(id).onclick = () => send(id);
 function disclose(control, target, open) {
@@ -138,6 +139,10 @@ window.alongra.listen(({ state, results, notice, small, shortcut }) => {
       disclose("info", "guide", !state.running);
     }
     running = state.running;
+    get("calls").disabled = !running;
+    get("calls").dataset.on = state.calls ? "yes" : "no";
+    get("calls").textContent = state.calls ? "Stop call backup" : "Enable call backup while watching";
+    get("status").style.color = state.recording ? "#e45243" : "";
     document.body.classList.toggle("watching", running);
     document.body.classList.toggle("pinned", !!pinned);
     get("status").textContent = status;

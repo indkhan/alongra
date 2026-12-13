@@ -1,3 +1,4 @@
+import type { Calls } from "./calls.js";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -20,6 +21,7 @@ const probe = z.object({
   }),
   idle: z.number(),
   quiet: z.boolean(),
+  duplex: z.boolean().optional(),
   micActive: z.boolean().nullish(),
   presenting: z.boolean(),
   caret: z.boolean().optional(),
@@ -128,6 +130,8 @@ export async function readWindow(
 }
 
 export class Watching {
+  calls?: Calls;
+  private controls = false;
   private reader?: Reader;
   private manual?: Reader;
   private standby?: Reader;
@@ -163,6 +167,8 @@ export class Watching {
     this.changed();
   }
   private reset() {
+    this.controls = false;
+    this.calls?.observe();
     this.record.clear();
     this.last = this.previous = "";
     this.burstUntil = 0;
@@ -184,7 +190,7 @@ export class Watching {
         if (generation !== this.generation) return;
         const now = Date.now();
         this.status = "Watching";
-        if (!p || p.idle >= 60000) {
+        if (!p || (p.idle >= 60000 && !(this.calls?.enabled && p.duplex))) {
           this.reset();
           if (p) {
             this.status = p.idle >= 300000 ? "Away" : "Idle";
@@ -208,7 +214,8 @@ export class Watching {
           if (now >= this.next) {
             const event = await readWindow(reader, this.record, p);
             if (generation !== this.generation) return;
-            this.next = now + (this.retry ? 1500 : 15000);
+            this.next = now + (this.calls?.enabled && p.duplex ? 2000 : this.retry ? 1500 : 15000);
+            this.controls = !!event?.callControls;
             this.retry = false;
             if (event) {
               const fingerprint = hash({ ...event, ts: 0 });
@@ -222,6 +229,7 @@ export class Watching {
               this.record.clear();
             }
           }
+          this.calls?.observe({ ...p.window, duplex: !!p.duplex, controls: this.controls });
           this.record.ingest({
             t: "activity",
             ts: Date.now(),
