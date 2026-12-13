@@ -22,7 +22,7 @@ An always-on AI layer on my laptop. It sees what I'm doing, knows me, offers to 
 - [UX](docs/ux.md) — how it looks and feels (in progress)
 
 ## Status
-**M3 — Does and verifies** adds a Tasks board with reviewable plans, Windows and browser controls, scheduling, receipts and recovery. See [M3 usage and limits](docs/m3.md) and [M2 setup](docs/m2.md) for the local models and account connections.
+**M4 — Notices and follows up** adds local suggestions, commitments, reminders, site watches and opt-in source readers. See [M4 setup, evaluation and limits](docs/m4.md), [M3 task controls](docs/m3.md) and [M2 setup](docs/m2.md).
 
 ## Run on Windows
 
@@ -32,6 +32,7 @@ Use Node.js 22.18+ with SQLite FTS5, npm, stable Rust (MSVC), and Visual Studio 
 2. Use **Alt+Space** over another window to pin its source. If that shortcut is taken, Alongra automatically uses **Ctrl+Shift+Space**. The panel shows the active shortcut. You can switch away and inspect the pin or search local history. Pinning does not authorize actions.
 3. Use **Notebook** to record a fact or **Accounts** to read a batch. Type to search, then press **Enter** to ask a question.
 4. Open **Tasks**, enter a goal and choose **Plan it**. Review the proposed steps, then choose **Go ahead** or **Schedule**.
-5. Use **−** to collapse the panel and select the pill to expand it. Drag the header to move it. **Pause** stops sensing. Use **Stop** on the task itself to cancel work. **×** exits. Watching starts off on every launch.
+5. Open **Follow-ups** to set a reminder or check a site. Under **Sources and activity**, enable suggestions and connect individual readers. Screen suggestions stay hidden during M4 evaluation.
+6. Use **−** to collapse the panel and select the pill to expand it. Drag the header to move it. **Pause** stops screen sensing. **Pause suggestions** stops suggestion processing and source readers. Use **Stop** on a task or watch to cancel it. **×** exits. Watching starts off on every launch.
 
 Run `npm test` for worker tests and `npm run demo` for a synthetic, in-memory replay. On Windows, `npm run test:windows` opens two temporary test windows, checks UI Automation and local OCR, and verifies the Electron startup handshake. The tests use disposable storage.
