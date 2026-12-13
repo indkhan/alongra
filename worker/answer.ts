@@ -1,4 +1,4 @@
-import { clashes, describe } from "./dates.js";
+import { clashes, describe, commitments, disputed } from "./dates.js";
 import type { Brain } from "./brain.js";
 import type { FocusRecord } from "./record.js";
 import { applies, recall, terms, type Embedder } from "./recall.js";
@@ -101,7 +101,12 @@ export async function answer(
   };
   include(pinned ? [pinned] : []);
   include(first.hits.slice(0, 5));
-  const matches = clashes(db, question).slice(0, 6);
+  const direct = clashes(db, question);
+  const rows = commitments(db);
+  const topics = new Set([...direct, ...first.hits.slice(0, 5)].map((d) => d.id));
+  const names = new Set(rows.filter((x) => topics.has(x.id)).map((x) => x.title.trim().toLowerCase()));
+  const conflicts = rows.filter((d) => names.has(d.title.trim().toLowerCase()) && disputed(rows, d));
+  const matches = [...new Map([...conflicts, ...direct].map((d) => [d.id, d])).values()].slice(0, 6);
   include(matches);
   include(notes);
   include(recent.slice(0, 2));
@@ -155,7 +160,10 @@ export async function answer(
   }
   return {
     text: [
-      matches.length ? "Already scheduled\n" + matches.map(describe).join("\n") : "",
+      matches.length
+        ? (conflicts.length ? "Conflicting dates · check both sources\n" : "Already scheduled\n") +
+          matches.map(describe).join("\n")
+        : "",
       verified ? redact(completion.answer) : "",
     ]
       .filter(Boolean)

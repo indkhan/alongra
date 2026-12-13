@@ -77,6 +77,9 @@ export class History {
       CREATE TABLE IF NOT EXISTS reviewed(id TEXT PRIMARY KEY REFERENCES records(id) ON DELETE CASCADE);
       CREATE TRIGGER IF NOT EXISTS withdraw_summary AFTER DELETE ON records WHEN old.meta->>'source'<>'learned'
       BEGIN DELETE FROM records WHERE meta->>'source'='learned' AND EXISTS(SELECT 1 FROM json_each(records.meta,'$.dependencies') WHERE value=old.id); END;
+      CREATE TRIGGER IF NOT EXISTS forget_projected_dates BEFORE DELETE ON records WHEN EXISTS(
+        SELECT 1 FROM cards WHERE data->>'source'=old.id AND data->>'type'='date')
+      BEGIN UPDATE notebook_state SET purge=1; END;
       CREATE TRIGGER IF NOT EXISTS purge_dates AFTER DELETE ON records WHEN old.meta->>'when' IS NOT NULL
       BEGIN UPDATE notebook_state SET purge=1; END;
       CREATE TRIGGER IF NOT EXISTS purge_summary AFTER DELETE ON records WHEN old.meta->>'source'='learned'
@@ -134,7 +137,10 @@ export class History {
         const m = JSON.parse(String(row.meta));
         const surfaces = [m, { ...m, app: m.source }];
         const denied = surfaces.some((s) => blocked(s, policy));
-        if (denied) hide.run(row.id!);
+        if (denied) {
+          hide.run(row.id!);
+          if (m.when) this.db.exec("UPDATE notebook_state SET purge=1");
+        }
         if (!m.localOnly && (denied || surfaces.some((s) => localOnly(s, policy)))) restrict.run(row.id!);
       }
       this.db.exec(

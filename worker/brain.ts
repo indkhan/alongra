@@ -133,6 +133,7 @@ type Context = {
     source: string;
     title: string;
     text: string;
+    scheduled?: string;
     pinned: boolean;
     selection?: string;
   }[];
@@ -157,6 +158,7 @@ function render(context: string) {
           JSON.stringify(d.title) +
           " " +
           JSON.stringify(d.text) +
+          (d.scheduled ? " Scheduled " + JSON.stringify(d.scheduled) : "") +
           (d.pinned ? " (pinned)" : "") +
           (d.selection ? " Selected: " + JSON.stringify(d.selection) : ""),
       )
