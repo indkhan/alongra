@@ -53,6 +53,22 @@ test("voice notes keep distinct identity, edits supersede and deletion withdraws
   assert.equal(r.corpus().latest().length, 2);
   assert.equal(r.search("edited").length, 1);
 });
+test("Wispr keeps legacy channels separate from refined speaker assignments", () => {
+  const entries = ["Local 1", "Remote 1", "Speaker 1", "Speaker 2"]
+    .map((speaker) => JSON.stringify({ speaker, text: "word" }))
+    .join("\n");
+  const labels = segments(
+    entries,
+    JSON.stringify({
+      assignments: { "1": { user: "a" }, "2": "b" },
+      people: { a: { origin: "self" }, b: { name: "Lee" } },
+    }),
+  );
+  assert.deepEqual(
+    labels.split("\n").map((line) => line.split(" ")[1]),
+    ["Owner", "Participant", "Owner", "Lee"],
+  );
+});
 test("Wispr requires finalized, readable meetings, speaker channels and withdrawal", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "wispr-"));
   const db = new DatabaseSync(join(root, "flow.sqlite"));
@@ -63,7 +79,7 @@ test("Wispr requires finalized, readable meetings, speaker channels and withdraw
     rmSync(root, { recursive: true, force: true });
   });
   db.exec(
-    "CREATE TABLE Meetings(id,title,modifiedAt,endedAt,isDeleted,finalized,transcriptReady,summaryReady,refineStatus,historyLocked,contentWithheld,summary,calendarEventExternalId);INSERT INTO Meetings VALUES('m','Repair','x',1234,0,1,1,0,'complete',0,0,'Test',null)",
+    "CREATE TABLE Meetings(id,title,modifiedAt,endedAt,isDeleted,finalized,transcriptReady,summaryReady,refineStatus,historyLocked,contentWithheld,summary,calendarEventExternalId,speakerMap);INSERT INTO Meetings VALUES('m','Repair','x',1234,0,1,1,0,'complete',0,0,'Test',null,null)",
   );
   const load = () =>
     wispr(r, root, 100, async () =>

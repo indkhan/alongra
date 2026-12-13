@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, isAbsolute } from "node:path";
 import { parse, stringify } from "smol-toml";
 import { z } from "zod";
 import { settings } from "./privacy.js";
@@ -18,6 +18,7 @@ const model = z
   .refine((m) => !m.endsWith("-cloud") && !m.endsWith(":cloud"));
 export const config = settings
   .extend({
+    listeningPython: z.string().refine(isAbsolute).optional(),
     models: z
       .strictObject({
         orchestrator: model.default("qwen3:4b"),
@@ -33,7 +34,7 @@ export function configuration() {
   return config.parse(existsSync(path) ? parse(readFileSync(path, "utf8")) : {});
 }
 export function loadSettings() {
-  const { models, servers, ...policy } = configuration();
+  const { models, servers, listeningPython, ...policy } = configuration();
   return policy;
 }
 

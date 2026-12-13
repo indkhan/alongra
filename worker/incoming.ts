@@ -13,7 +13,17 @@ export function follow(root: string, signal: AbortSignal, offline: () => void) {
   if (!existsSync(join(root, "session.db")) || !isAbsolute(exe)) throw Error("Link wacli first");
   const child = spawn(
     exe,
-    ["--store", root, "sync", "--follow", "--presence-mode", "quiet", "--download-media"],
+    [
+      "--store",
+      root,
+      "sync",
+      "--follow",
+      "--presence-mode",
+      "quiet",
+      "--download-media",
+      "--max-db-size",
+      "2GB",
+    ],
     { windowsHide: true, stdio: "ignore" },
   );
   const stop = () => child.kill();
@@ -166,15 +176,29 @@ export class WhatsApp {
     return { added, removed, unavailable, scanned: rows.length };
   }
 }
-export function segments(raw: string) {
+export function segments(raw: string, speakers = "{}") {
+  const map = JSON.parse(speakers) || {};
   const lines: string[] = [];
   for (const line of raw.split(/\r?\n/)) {
     if (!line.trim()) continue;
     const e = JSON.parse(line);
     if (!e?.text || e.marker || e.entryKind === "marker") continue;
-    const source = e.speaker?.source;
+    const legacy =
+      typeof e.speaker === "string" ? /^(Local|Remote|Speaker) (\d+)$/.exec(e.speaker) : undefined;
+    const source =
+      e.speaker?.source ??
+      (legacy?.[1] === "Local" ? "mic" : legacy?.[1] === "Remote" ? "system" : "refined");
+    const a = map.assignments?.[e.speaker?.id ?? legacy?.[2]];
+    const person =
+      map.people?.[typeof a === "string" ? a : a?.user || a?.dom || a?.mic || a?.llm || a?.consensus];
     const who =
-      source === "mic" ? "Owner" : source === "system" ? "Participant" : e.speaker?.name || "Unknown";
+      source === "mic"
+        ? "Owner"
+        : source === "system"
+          ? "Participant"
+          : person?.origin === "self"
+            ? "Owner"
+            : person?.name || e.speaker?.name || "Unknown";
     lines.push("[" + Number(e.startRecordingMs ?? 0) / 1000 + "s] " + who + " · " + e.text);
   }
   return lines.join("\n");
@@ -188,7 +212,7 @@ export async function wispr(
 ) {
   const meetings = read(
     join(root, "flow.sqlite"),
-    "SELECT id,title,modifiedAt,endedAt,isDeleted,finalized,transcriptReady,summaryReady,refineStatus,historyLocked,contentWithheld,summary,calendarEventExternalId FROM Meetings",
+    "SELECT id,title,modifiedAt,endedAt,isDeleted,finalized,transcriptReady,summaryReady,refineStatus,historyLocked,contentWithheld,summary,calendarEventExternalId,speakerMap FROM Meetings",
   );
   let added = 0,
     missing = 0;
@@ -199,6 +223,7 @@ export async function wispr(
     const key = hash("Wispr", "local", item);
     if (m.isDeleted || m.historyLocked || m.contentWithheld) {
       r.corpus().withdraw(key);
+      r.corpus().attention.setting("wispr:" + hash(item), "");
       continue;
     }
     if (
@@ -212,19 +237,43 @@ export async function wispr(
       continue;
     let body = "";
     const folder = join(root, "meetings", item);
+    const signature = "wispr:" + hash(item);
+    const version = hash(
+      m.modifiedAt,
+      m.summary,
+      m.speakerMap,
+      ["refined.ndjson", "live.ndjson", "upload.ogg", "upload.wav"].map((name) => {
+        const file = statSync(join(folder, name), { throwIfNoEntry: false });
+        return file && [file.size, file.mtimeMs];
+      }),
+    );
+    const a = r.corpus().attention;
+    if (a.setting(signature) === version) continue;
     for (const name of ["refined.ndjson", "live.ndjson"]) {
       const path = join(folder, name);
-      if (existsSync(path)) body = segments(readFileSync(path, "utf8"));
+      if (existsSync(path)) body = segments(readFileSync(path, "utf8"), String(m.speakerMap || "{}"));
       if (body) break;
     }
     if (!body && transcript) body = await transcript(item);
     signal?.throwIfAborted();
+    if (!body && signal && Number(m.endedAt) >= since) {
+      const audio = ["upload.ogg", "upload.wav"].map((x) => join(folder, x)).find((x) => existsSync(x));
+      const tag = "listened:" + hash(item, m.modifiedAt);
+      if (audio && !r.corpus().attention.setting(tag)) {
+        body = await listen(audio, signal, true);
+        signal.throwIfAborted();
+        if (!body) r.corpus().attention.setting(tag, "silent");
+      }
+    }
     if (!body) missing++;
     const text = [m.summary, body].filter(Boolean).join("\n").slice(0, 131072);
     if (!text) continue;
     const ts = Number(m.endedAt),
       revision = hash(m.modifiedAt, title, text);
-    if (r.corpus().has(hash(key, revision))) continue;
+    if (r.corpus().has(hash(key, revision))) {
+      if (body) a.setting(signature, version);
+      continue;
+    }
     r.ingest({
       t: "revision",
       source: "Wispr",
@@ -237,7 +286,10 @@ export async function wispr(
       ts: Math.min(ts, Date.now()),
       mode: ts >= since ? "live" : "history",
     });
-    if (r.corpus().has(hash(key, revision))) added++;
+    if (r.corpus().has(hash(key, revision))) {
+      if (body) a.setting(signature, version);
+      added++;
+    }
   }
   return { added, missing };
 }
