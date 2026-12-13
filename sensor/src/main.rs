@@ -99,9 +99,15 @@ fn handle(uia: &IUIAutomation, req: &Value) -> Option<Value> {
             } else {
                 None
             };
+        let microphones = attention::active(windows::Win32::Media::Audio::eCapture).ok();
+        let mic = microphones.as_ref().map(|p| !p.is_empty());
+        let pid = window["pid"].as_u64()? as u32;
+        let duplex = microphones.is_some_and(|p| p.contains(&pid))
+            && attention::active(windows::Win32::Media::Audio::eRender)
+                .is_ok_and(|p| p.contains(&pid));
         return Some(
             json!({"window":window,"frame":frame,"idle":idle,"caret":caret,"presenting":state==Some(QUNS_PRESENTATION_MODE),
-            "micActive":attention::capturing().ok(),
+            "micActive":mic,"duplex":duplex,
             "quiet":state==Some(QUNS_QUIET_TIME)}),
         );
     }
@@ -132,7 +138,7 @@ fn handle(uia: &IUIAutomation, req: &Value) -> Option<Value> {
                     via = "ocr";
                 }
             }
-            json!({"via":via,"text":body,"focusedText":view.focused,"selection":view.selection})
+            json!({"callControls":view.call_controls,"via":via,"text":body,"focusedText":view.focused,"selection":view.selection})
         }
         _ => return None,
     };

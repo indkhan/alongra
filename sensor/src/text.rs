@@ -12,6 +12,7 @@ pub struct View {
     pub focused: String,
     pub selection: String,
     pub password: bool,
+    pub call_controls: bool,
     pub url: Option<String>,
     address: Option<String>,
     document: Option<IUIAutomationElement>,
@@ -98,6 +99,21 @@ impl View {
                 return Ok(());
             }
             if !url_only {
+                if role == UIA_ButtonControlTypeId {
+                    let name = String::from_utf16_lossy(&node.CachedName()?).to_lowercase();
+                    self.call_controls |= [
+                        "leave call",
+                        "end call",
+                        "hang up",
+                        "leave meeting",
+                        "disconnect",
+                        "auflegen",
+                        "anruf beenden",
+                        "besprechung verlassen",
+                    ]
+                    .iter()
+                    .any(|label| name.starts_with(label));
+                }
                 let focused = node.CachedHasKeyboardFocus()?.as_bool();
                 let mut line = String::new();
                 if (edit || document)
