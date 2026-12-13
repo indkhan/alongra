@@ -56,7 +56,7 @@ export function redact(text: string) {
     .replace(/-----BEGIN [^\n]*PRIVATE KEY-----[\s\S]*?(?:-----END [^\n]*PRIVATE KEY-----|$)/gi, "[redacted]")
     .replace(/\bhttps?:\/\/[^\s<>"']+/gi, (raw) => URL.parse(raw)?.origin ?? "[redacted]")
     .replace(
-      /\b(?:password|passwort|passwd|secret|api[ _-]?key|(?:access[_ -]?|refresh[_ -]?)token|authorization|otp|verification code|one.time (?:password|code))["']?[\s:=]*(?:is\s+)?(?:bearer\s+|basic\s+)?(?:"[^"]*"|'[^']*'|\S+)/gi,
+      /\b(?:password|passwort|passwd|secret|api[ _-]?key|(?:access[_ -]?|refresh[_ -]?)token|authorization(?!\s+(?:for|from|to|before|after|of)\s)|otp|verification code|one.time (?:password|code))["']?[\s:=]*(?:is\s+)?(?:bearer\s+|basic\s+)?(?:"[^"]*"|'[^']*'|\S+)/gi,
       "[redacted]",
     )
     .replace(

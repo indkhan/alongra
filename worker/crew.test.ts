@@ -3,6 +3,17 @@ import assert from "node:assert/strict";
 import { definition, type Member, type Ownership } from "./crew-store.js";
 import { Jobs, type Executor } from "./jobs.js";
 import { FocusRecord } from "./record.js";
+import { redact } from "./privacy.js";
+test("authorization prose survives but header values stay private", () => {
+  assert.equal(redact("Wait for authorization from the owner"), "Wait for authorization from the owner");
+  for (const header of [
+    "Authorization: Bearer plumtree",
+    "authorization=plumtree",
+    "Authorization Basic plumtree",
+    "authorization plumtree",
+  ])
+    assert.doesNotMatch(redact(header), /plumtree/);
+});
 const member: Member = {
   ...definition.parse({ name: "North", instruction: "Organize notes", tools: ["file", "click"] }),
   id: "n",

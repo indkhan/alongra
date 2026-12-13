@@ -71,6 +71,47 @@ try {
         projectCrew(r, root);
         assert.match(readFileSync(join(root, "procedures", p.id, "SKILL.md"), "utf8"), /## Learned from/);
         console.log("Real-model example and skill projection verified");
+        const arrival = (item: string, text: string) =>
+          r.ingest({
+            t: "revision",
+            ts: now,
+            title: "Dispatch",
+            source: "Freight",
+            item,
+            account: "demo",
+            text,
+            mode: "live",
+            revision: "one",
+          });
+        arrival("proposal", "Tentative date only. No shipment has been approved.");
+        arrival("confirmed", "Shipping authorized. Dispatch batch Dune this evening.");
+        const trial = crew.save({
+          name: "Dock",
+          source: "Freight",
+          trigger: "Only on explicit shipping authorization for a named batch.",
+          instruction: "Create batch.txt containing only the batch name.",
+          tools: ["file"],
+        });
+        const n = jobs.list().length;
+        const rehearsal = await crew.rehearse(trial);
+        assert.equal(rehearsal.ready, true);
+        assert.deepEqual(
+          rehearsal.results.map((x) => x.act),
+          [true, false],
+        );
+        assert.equal(jobs.list().length, n);
+        crew.save(trial, trial.id, trial.version, "active", true);
+        arrival("fresh", "Shipping authorized. Please dispatch batch Arctic.");
+        await crew.tick();
+        await jobs.tick();
+        await crew.tick();
+        assert.equal(jobs.list().length, n + 1);
+        const next = jobs.list()[0]!;
+        assert.equal(next.state, "pending");
+        assert.equal(next.steps[0]!.value.trim(), "Arctic");
+        console.log(
+          "Rehearsed approval vs tentative message without action, then verified a fresh pending draft",
+        );
       }
     } finally {
       crew.close();
