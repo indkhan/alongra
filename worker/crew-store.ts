@@ -88,7 +88,7 @@ export class CrewStore {
   }
   save(m: Member) {
     const data = JSON.stringify(m);
-    if (redact(data.replaceAll("[redacted]", "")).includes("[redacted]"))
+    if (redact(JSON.stringify(definition.parse(m)).replaceAll("[redacted]", "")).includes("[redacted]"))
       throw Error("Sensitive instruction");
     this.db.exec("SAVEPOINT edit_member");
     try {

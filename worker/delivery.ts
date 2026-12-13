@@ -89,10 +89,25 @@ export class Delivery {
       this.s.save(c);
     }
   }
+  private reports(id: string) {
+    const db = this.r.corpus(),
+      job = db.job(id);
+    if (!job?.crew) return !!job;
+    const m = db.crew.get(job.crew.id);
+    if (!m || m.state !== "active" || m.trust === "silent") return false;
+    return (
+      m.reports === "bring" ||
+      (!!m.condition &&
+        job.receipts.some((p: { evidence: string }) =>
+          p.evidence.toLowerCase().includes(m.condition.toLowerCase()),
+        ))
+    );
+  }
   valid(c: Card) {
     const db = this.r.corpus();
     return (
       c.state === "open" &&
+      (!c.job || this.reports(c.job)) &&
       !c.shadow &&
       (!c.source || db.attention.current(c.source)) &&
       c.refs.every((id) => !!db.evidence(id)) &&
@@ -133,7 +148,8 @@ export class Delivery {
         });
     }
     for (const j of this.r.corpus().jobs()) {
-      if (!["done", "unconfirmed", "failed"].includes(j.state) || !j.approval) continue;
+      if (!["done", "unconfirmed", "failed"].includes(j.state) || !j.approval || !this.reports(j.id))
+        continue;
       const id = hash("result", j.id, j.state);
       if (
         s.get(id) ||

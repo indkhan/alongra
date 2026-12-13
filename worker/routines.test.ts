@@ -1,0 +1,134 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Crew, type Planner } from "./crew.js";
+import { Jobs, type Executor } from "./jobs.js";
+import { FocusRecord } from "./record.js";
+import { Delivery } from "./delivery.js";
+const day = 86400000;
+const schedule = {
+  zone: "UTC",
+  days: [1, 2, 3, 4, 5, 6, 7],
+  time: "09:00",
+  missed: "latest",
+  windowMinutes: 60,
+};
+const start = Date.parse("2030-07-01T09:00Z");
+const base = {
+  name: "Glacier",
+  instruction: "Note changes",
+  trust: "auto",
+  source: "Mail",
+  reports: "quiet",
+  schedule,
+};
+const planner: Planner = async (_, request, context) => ({
+  summary: request,
+  steps: [{ kind: "file", target: "summary.txt", value: JSON.stringify(context), check: "" }],
+});
+const env: Executor = {
+  async run() {
+    return { verified: true, evidence: "written" };
+  },
+  async release() {},
+  async reconcile() {
+    return undefined;
+  },
+  async undo() {},
+};
+function arrival(r: FocusRecord, ts: number, text: string) {
+  r.ingest({
+    t: "revision",
+    ts,
+    source: "Mail",
+    mode: "live",
+    item: text,
+    revision: "1",
+    account: "abc",
+    title: "Updates",
+    text,
+  });
+}
+test("a week of changing inputs, daily restarts, jitter, duplicate wakes and quiet receipts", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "week-")),
+    path = join(root, "db");
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  for (let i = 0; i < 7; i++) {
+    let now = start + i * day;
+    const clock = () => now,
+      r = new FocusRecord(path, [], clock),
+      jobs = new Jobs(r, env, undefined, clock),
+      crew = new Crew(r, jobs, undefined, clock, planner);
+    try {
+      if (!i) {
+        crew.save(base);
+        r.corpus().attention.setting("since", "1");
+      }
+      arrival(r, now, "revision-" + i);
+      now += i * 1000;
+      await Promise.all([crew.tick(), crew.tick()]);
+      await jobs.tick();
+      await crew.tick();
+      const list = jobs.list();
+      assert.equal(list.length, i + 1);
+      assert.ok(list[0]!.steps[0]!.value.includes("revision-" + i));
+      assert.equal(list[0]!.state, "done");
+      new Delivery(r, clock).heartbeat();
+      assert.equal(r.corpus().attention.cards().length, 0);
+    } finally {
+      crew.close();
+      r.close();
+    }
+  }
+});
+test("inference requires a hit and near miss, applies only to new inputs and resets after editing", async (t) => {
+  let now = start;
+  const clock = () => now,
+    r = new FocusRecord(":memory:", [], clock),
+    jobs = new Jobs(r, env, undefined, clock);
+  t.after(() => r.close());
+  const c = new Crew(r, jobs, undefined, clock, planner, async (_, d) => ({
+    act: d.text.startsWith("A"),
+    reason: "fixture",
+  }));
+  let m = c.save({ ...base, schedule: undefined, trigger: "Relevant" });
+  arrival(r, now, "A");
+  assert.equal((await c.rehearse(m)).ready, false);
+  assert.throws(() => c.save(m, m.id, m.version, "active", true));
+  arrival(r, ++now, "B");
+  assert.ok((await c.rehearse(m)).ready);
+  assert.equal(jobs.list().length, 0);
+  m = c.save(m, m.id, m.version, "active", true);
+  await c.tick();
+  assert.equal(jobs.list().length, 0);
+  arrival(r, ++now, "Another");
+  await c.tick();
+  assert.equal(jobs.list().length, 1);
+  m = c.save({ ...m, trigger: "Everything" }, m.id, m.version);
+  assert.equal(m.armed, false);
+  assert.equal(jobs.list()[0]?.state, "cancelled");
+});
+test("direct work shares a job, corrections stay local and heartbeat plans wait for review", async (t) => {
+  let now = start;
+  const clock = () => now,
+    r = new FocusRecord(":memory:", [], clock),
+    jobs = new Jobs(r, env, undefined, clock);
+  t.after(() => r.close());
+  const c = new Crew(r, jobs, undefined, clock, planner);
+  const m = c.save({ ...base, source: "", schedule: undefined });
+  const j = await c.direct(m, "brief");
+  assert.equal((await c.direct(m, "brief"))?.id, j?.id);
+  const changed = await c.direct(m, "shorter", j);
+  assert.deepEqual(changed?.crew?.facts, ["brief"]);
+  assert.equal(jobs.get(j!.id).state, "cancelled");
+  c.wake(m, now + 1, "check later");
+  now++;
+  await c.tick();
+  await c.tick();
+  assert.equal(jobs.list().length, 3);
+  assert.equal(jobs.list()[0]?.state, "pending");
+  c.save(m, m.id, m.version, "retired");
+  assert.ok(jobs.list().every((j) => j.state === "cancelled"));
+});
