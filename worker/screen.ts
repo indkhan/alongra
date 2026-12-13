@@ -7,6 +7,12 @@ const invoke = promisify(execFile);
 const script = String.raw`
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+Add-Type -TypeDefinition 'using System.Runtime.InteropServices;
+public class OwnerInput {
+  [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref Info x);
+  struct Info { public uint Size; public uint Tick; }
+  public static uint Read(){Info x=new Info();x.Size=8;if(!GetLastInputInfo(ref x))throw new System.Exception();return x.Tick;}
+}'
 $q=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:ALONGRA_ACTION))|ConvertFrom-Json
 $p=Get-Process -Id $q.pid
 if($p.MainWindowTitle -cne $q.title -or $p.MainWindowHandle -eq 0 -or ($p.ProcessName+'.exe') -ine $q.app){throw 'Window changed'}
@@ -15,13 +21,14 @@ function Find-ControlByName([string]$name){
  $filter=New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty,$name)
  $root.FindAll([Windows.Automation.TreeScope]::Descendants,$filter)
 }
-$controls=@(Find-ControlByName $q.control)
+$controls=@(Find-ControlByName $q.control | Where-Object { $_.GetCurrentPropertyValue([Windows.Automation.AutomationElement]::IsInvokePatternAvailableProperty) -eq $true })
 if($controls.Count -ne 1 -or $controls[0].Current.IsPassword -or $controls[0].Current.IsOffscreen){throw 'Ambiguous'}
 if(@(Find-ControlByName $q.check).Count){throw 'Already present'}
 $pattern=$controls[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)
 Start-Sleep -Milliseconds 1200
 $p.Refresh()
 if($p.MainWindowTitle -cne $q.title -or $controls[0].Current.Name -cne $q.control){throw 'Interrupted'}
+if([OwnerInput]::Read() -ne $q.initial){throw 'Owner resumed'}
 $pattern.Invoke()
 for($n=0;$n -lt 12;$n++){
  if(@(Find-ControlByName $q.check).Count){Write-Output 'verified';exit 0}
@@ -47,19 +54,14 @@ export async function borrow(s: Step, signal: AbortSignal, policy: Policy) {
   const read = () => (last(b) ? b.readUInt32LE(4) : null);
   const initial = read();
   if (initial === null) throw Error("Cannot monitor input");
-  const stop = new AbortController();
-  const timer = setInterval(() => {
-    if (read() !== initial) stop.abort();
-  }, 20);
-  try {
-    const { stdout } = await invoke("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], {
-      windowsHide: true,
-      signal: AbortSignal.any([signal, stop.signal]),
-      timeout: 14000,
-      env: { ...process.env, ALONGRA_ACTION: Buffer.from(JSON.stringify(data)).toString("base64") },
-    });
-    return { verified: stdout.trim() === "verified", evidence: "Checked " + app + " for " + s.check };
-  } finally {
-    clearInterval(timer);
-  }
+  const { stdout } = await invoke("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], {
+    windowsHide: true,
+    signal,
+    timeout: 14000,
+    env: {
+      ...process.env,
+      ALONGRA_ACTION: Buffer.from(JSON.stringify({ ...data, initial })).toString("base64"),
+    },
+  });
+  return { verified: stdout.trim() === "verified", evidence: "Checked " + app + " for " + s.check };
 }
