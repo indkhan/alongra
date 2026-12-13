@@ -245,11 +245,26 @@ export class Attention {
         due: c.due,
       })),
     };
-    const q = meeting ? { consider: true, sure: false } : await this.judge.quick(input, signal);
-    signal.throwIfAborted();
-    if (!q.consider && !existing.some((c) => c.state === "open") && !related.length) return "quiet";
-    const { findings } = await this.judge.deep(input, signal);
-    signal.throwIfAborted();
+    const findings: (Finding & { sure: boolean })[] = [];
+    let remaining = d.text;
+    const limit = meeting ? 13000 : 5000;
+    while (remaining.length) {
+      let end = Math.min(limit, remaining.length);
+      if (end < remaining.length) {
+        const boundary = remaining.lastIndexOf("\n", end - 1);
+        if (boundary > limit / 2) end = boundary + 1;
+      }
+      input.incoming = compact({ ...d, text: remaining.slice(0, end) }, limit);
+      remaining = remaining.slice(end);
+      if (!input.incoming.lines.length) continue;
+      const q = meeting ? { consider: true, sure: false } : await this.judge.quick(input, signal);
+      signal.throwIfAborted();
+      if (!q.consider && !existing.some((c) => c.state === "open") && !related.length) continue;
+      const page = await this.judge.deep(input, signal);
+      signal.throwIfAborted();
+      if (!this.r.corpus().attention.current(id)) return "stale";
+      findings.push(...page.findings.map((f) => ({ ...f, sure: q.sure })));
+    }
     const now = this.clock();
     const refs = [id, ...ids, ...existing.flatMap((c) => c.refs)];
     if (screen && this.r.current()?.id !== id) return "superseded";
@@ -265,7 +280,14 @@ export class Attention {
       if (!f.quote.trim() || !normalized(d.text).includes(normalized(f.quote))) continue;
       const old = existing[f.previous - 1];
       if (f.type === "close") {
-        if (old && old.state === "open" && old.type !== "offer" && s.get(old.id)?.state === "open") {
+        if (
+          old &&
+          !screen &&
+          (d.mode === "live" || old.history) &&
+          old.state === "open" &&
+          old.type !== "offer" &&
+          s.get(old.id)?.state === "open"
+        ) {
           s.save({ ...old, state: "closed", updated: now, refs: [...new Set([...old.refs, id])] });
           outcome = "closed";
         }
@@ -277,7 +299,7 @@ export class Attention {
       const offer = f.type === "offer";
       const history = d.mode === "history" || d.mode === "reconnect";
       if (offer && (history || offered)) continue;
-      const policy = s.policy(kind, now, screen && offer);
+      const policy = s.policy(kind, now, screen);
       if (offer && policy.mode === "off") continue;
       const due = offer ? undefined : deadline(f.quote, d.ts, f.due);
       if (f.type === "date" && !Number.isFinite(due)) continue;
@@ -301,7 +323,7 @@ export class Attention {
         updated: now,
         state: "open",
         due: !offer && Number.isFinite(due) ? due : undefined,
-        sure: q.sure,
+        sure: f.sure,
         history,
         shadow: policy.shadow,
         model: this.judge.model,

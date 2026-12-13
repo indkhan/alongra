@@ -11,6 +11,25 @@ test("resolve relative deadlines against the local source date across year and t
   assert.equal(deadline("Monday or Tuesday", origin, "2028-03-04"), undefined);
 });
 const sig = new AbortController().signal;
+test("a promise in the last minute of a long meeting is still considered", async (t) => {
+  const { r, a, s, judge } = fixture();
+  t.after(() => r.close());
+  r.ingest({
+    ...revision,
+    source: "Wispr",
+    text: "We discussed materials.\n".repeat(1500) + "Owner: I will prepare the leaflet",
+  });
+  let pages = 0;
+  judge.deep = async (input) => {
+    pages++;
+    return {
+      findings: input.incoming.lines.some((l) => l.includes("leaflet")) ? [{ ...f, type: "mine" }] : [],
+    };
+  };
+  await a.process(sig);
+  assert.ok(pages >= 3);
+  assert.equal(s.cards()[0]?.type, "mine");
+});
 const f: Finding = {
   type: "offer",
   kind: "translation",
