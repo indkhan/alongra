@@ -8,6 +8,43 @@ import { preview } from "./schedule.js";
 import { configuration } from "./settings.js";
 import { redact } from "./privacy.js";
 
+export async function suggestSetup(text: string, sources: string[], signal: AbortSignal) {
+  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+  const schema = z.object({
+    repeat: z.enum(["On request", "Every weekday", "Every day", ...days]),
+    time: z.string(),
+    quiet: z.boolean(),
+    name: z.string().min(1).max(56),
+    source: z.string(),
+    trigger: z.string().max(600),
+  });
+  const draft = await decide(
+    schema,
+    "Extract explicit settings. Use HH:mm. Default to On request and empty fields.",
+    { instruction: redact(text), sources },
+    signal,
+  );
+  if (!sources.includes(draft.source)) draft.source = "";
+  if (!draft.source) draft.trigger = "";
+  const day = days.findIndex((d) => d === draft.repeat) + 1;
+  const explicit =
+    /^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time) &&
+    text.includes(draft.time) &&
+    text.toLowerCase().includes(draft.repeat.toLowerCase());
+  return {
+    ...draft,
+    day: day || 1,
+    cadence: !explicit
+      ? "manual"
+      : day
+        ? "weekly"
+        : draft.repeat === "Every weekday"
+          ? "weekday"
+          : draft.repeat === "Every day"
+            ? "daily"
+            : "manual",
+  };
+}
 export class CrewPanel {
   readonly engine: Crew;
   private abort = new AbortController();
@@ -102,10 +139,23 @@ export class CrewPanel {
         this.publish(true);
         return;
       }
+      if (op === "suggest") {
+        const draft = await suggestSetup(
+          z.string().trim().min(1).max(3000).parse(q.text),
+          c.store.sources(),
+          this.abort.signal,
+        );
+        this.send({ suggestion: draft, revision: q.revision });
+        return;
+      }
       if (op === "preview") {
         const d = definition.parse(q.definition);
         this.send({
-          crewPreview: { next: d.schedule ? preview(d.schedule, Date.now()) : undefined, definition: d },
+          crewPreview: {
+            revision: q.revision,
+            next: d.schedule ? preview(d.schedule, Date.now()) : undefined,
+            definition: d,
+          },
         });
         return;
       }

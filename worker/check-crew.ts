@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FocusRecord } from "./record.js";
+import { suggestSetup } from "./crew-panel.js";
 import { Crew } from "./crew.js";
 import { Jobs } from "./jobs.js";
 import { Effects } from "./effects.js";
@@ -12,6 +13,24 @@ const root = mkdtempSync(join(tmpdir(), "alongra-week-"));
 const pigments = ["ochre", "silver", "jade", "scarlet", "indigo", "pearl", "umber"];
 const start = Date.parse("2032-03-26T08:00:00+01:00");
 try {
+  const draft = await suggestSetup(
+    "Every weekday at 08:15 prepare an inventory snapshot and keep quiet.",
+    [],
+    new AbortController().signal,
+  );
+  assert.equal(draft.cadence, "weekday");
+  assert.equal(draft.time, "08:15");
+  assert.equal(draft.quiet, true);
+  for (const [text, expected] of [
+    ["At 16:45 every Sunday check supply levels.", "weekly"],
+    ["At 09:30 every day summarize activity.", "daily"],
+    ["Make a brief when I ask.", "manual"],
+  ] as const) {
+    const settings = await suggestSetup(text, [], new AbortController().signal);
+    assert.equal(settings.cadence, expected);
+    if (expected === "weekly") assert.equal(settings.day, 7);
+  }
+  console.log("Verified weekday, named day, daily and on-request setup");
   for (const [i, pigment] of pigments.entries()) {
     let now = start + i * 86400000 - (i >= 2 ? 3600000 : 0);
     const clock = () => now,

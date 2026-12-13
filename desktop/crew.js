@@ -148,6 +148,33 @@
           .join(" · "),
       ),
     );
+    if (m.lessons.length) {
+      const group = element("details", "");
+      group.append(element("summary", "Standing lessons · " + m.lessons.length));
+      for (const lesson of m.lessons) {
+        const targets = data.members.filter(
+          (x) => x.id !== m.id && x.state === "active" && !x.lessons.includes(lesson),
+        );
+        const l = line(element("span", lesson));
+        if (targets.length) {
+          const dest = element("select", "");
+          dest.setAttribute("aria-label", "Copy lesson to");
+          dest.append(...targets.map((x) => new Option(x.name, x.id)));
+          l.append(
+            dest,
+            btn("Copy lesson", () => {
+              const target = targets.find((x) => x.id === dest.value);
+              edit(target);
+              $("crewOptions").open = true;
+              $("crewLessons").value = [...target.lessons, lesson].join("\n");
+              $("crewLessons").focus();
+            }),
+          );
+        }
+        group.append(l);
+      }
+      root.append(group);
+    }
     if (m.trigger) {
       const l = line(element("small", m.trigger));
       if (m.state === "active")
@@ -229,11 +256,19 @@
   }
   const options = (id, items) =>
     $(id).replaceChildren(...items.map(([name, value]) => new Option(name, value)));
+  let revision = 0;
   function changed() {
+    revision++;
     approved = undefined;
     $("crewPreview").hidden = true;
     $("reviewCrew").textContent = "Review";
   }
+  $("suggestSetup").onclick = () => {
+    if (!$("mission").value.trim()) return note("Describe the job first.");
+    changed();
+    note("Drafting settings…");
+    call("suggest", { text: $("mission").value, revision });
+  };
   $("crewEdit").oninput = changed;
   $("cadence").onchange = () => {
     $("timing").hidden = $("cadence").value === "manual";
@@ -244,6 +279,7 @@
     changed();
     note("");
     $("crewEdit").reset();
+    $("suggestSetup").hidden = !!m;
     $("member").replaceChildren();
     $("crewEdit").hidden = false;
     const s = m?.schedule;
@@ -317,6 +353,7 @@
             windowMinutes: Number(val("windowMinutes")),
           };
     call("preview", {
+      revision,
       definition: {
         name: val("memberName"),
         instruction: val("mission"),
@@ -348,6 +385,7 @@
       render();
     }
     if (msg.showCrew) {
+      if ($("directTask")) $("directTask").value = "";
       open();
       show(msg.showCrew);
     }
@@ -360,7 +398,22 @@
       note(msg.crewStatus);
       if ($("directTask")) render();
     }
-    if (msg.crewPreview) {
+    if (msg.suggestion && revision === msg.revision && !$("crewEdit").hidden) {
+      const d = msg.suggestion;
+      if (!$("memberName").value) $("memberName").value = d.name;
+      $("cadence").value = d.cadence;
+      $("cadence").onchange();
+      if (d.cadence !== "manual") {
+        $("weekday").value = d.day;
+        $("atTime").value = d.time;
+      }
+      $("crewSource").value = d.source;
+      $("eventRule").value = d.trigger;
+      if (d.quiet) $("reporting").value = "quiet";
+      changed();
+      note("Check the suggested settings before saving.");
+    }
+    if (msg.crewPreview && msg.crewPreview.revision === revision && !$("crewEdit").hidden) {
       const { definition: d, next } = msg.crewPreview;
       approved = d;
       const card = $("crewPreview");
