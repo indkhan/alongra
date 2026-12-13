@@ -72,6 +72,7 @@ export type Job = Plan & {
   hold?: boolean;
   due: number;
   source?: string;
+  offerId?: string;
   grants: Grant[];
   approval?: string;
   intent?: string;
@@ -86,7 +87,17 @@ export interface Executor {
   release(id: string): Promise<void>;
 }
 export const scope = (j: Job) =>
-  hash(j.id, j.request, j.model, j.source, j.summary, j.steps, j.grants, j.due);
+  hash(
+    j.id,
+    j.request,
+    j.model,
+    j.source,
+    j.summary,
+    j.steps,
+    j.grants,
+    j.due,
+    ...(j.offerId ? [j.offerId] : []),
+  );
 export const keyFor = (j: Job) => hash(scope(j), j.receipts.length);
 export class Jobs {
   private active = new Map<string, AbortController>();
@@ -117,13 +128,25 @@ export class Jobs {
     if (!j.source) return true;
     const db = this.record.corpus(),
       d = db.evidence(j.source);
+    if (j.offerId) {
+      const c = db.attention.get(j.offerId);
+      if (!c || c.source !== j.source || !c.refs.every((ref) => !!db.evidence(ref))) return false;
+      if (
+        c.refs.some((ref) => {
+          const e = db.evidence(ref)!;
+          return e.localOnly || e.expires || e.source === "screen";
+        }) &&
+        j.grants.some((g) => g !== "workspace")
+      )
+        return false;
+    }
     return (
       !!d &&
       db.latest().includes(j.source) &&
       (!(d.localOnly || d.expires || d.source === "screen") || j.grants.every((g) => g === "workspace"))
     );
   }
-  propose(request: string, model: string, input: unknown, source?: string) {
+  propose(request: string, model: string, input: unknown, source?: string, offerId?: string) {
     const p = plan.parse(input);
     for (const step of p.steps) if (step.kind === "file") step.check = "Exact contents";
     const grants = [...new Set(p.steps.map(grant))];
@@ -133,6 +156,7 @@ export class Jobs {
       request: redact(request),
       model,
       source,
+      offerId,
       grants,
       version: 0,
       created: this.clock(),

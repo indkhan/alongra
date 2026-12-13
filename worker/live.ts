@@ -10,6 +10,7 @@ import { home, loadSettings } from "./settings.js";
 import { Session } from "./session.js";
 import { Notebook } from "./notebook.js";
 import { Board } from "./board.js";
+import { Followups } from "./followups.js";
 
 const smoke = process.argv.includes("--smoke");
 const policy = smoke ? [] : loadSettings();
@@ -29,6 +30,7 @@ let stopping = false;
 let socket: WebSocket | undefined;
 let lastState = "";
 let board: Board | undefined;
+let followups: Followups | undefined;
 function send(message: object) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
 }
@@ -53,7 +55,7 @@ function stop(code = 0) {
   watching?.pause();
   socket?.terminate();
   server.close();
-  if (board) void board.close().finally(() => record.close());
+  if (board) void Promise.allSettled([board.close(), followups?.close()]).finally(() => record.close());
   else record.close();
   process.exitCode = code;
 }
@@ -97,6 +99,7 @@ server.on("connection", (ws) => {
   socket = ws;
   const session = new Session(record, send);
   if (!smoke) board = new Board(record, send);
+  if (board) followups = new Followups(record, board, send);
   ws.once("close", () => {
     session.close();
     if (!stopping) stop();
@@ -118,6 +121,10 @@ server.on("connection", (ws) => {
       switch (m.action) {
         case "ready":
           await board?.start();
+          if (!stopping) followups?.start();
+          break;
+        case "follow":
+          await followups?.handle(m);
           break;
         case "work":
           await board?.handle(m);

@@ -69,6 +69,9 @@ export class AttentionStore {
  CREATE TRIGGER IF NOT EXISTS forget_card AFTER DELETE ON cards BEGIN
  DELETE FROM card_sources WHERE id=old.id; DELETE FROM responses WHERE id=old.id;
  END;
+ CREATE TRIGGER IF NOT EXISTS forget_offer_jobs AFTER DELETE ON cards BEGIN
+ DELETE FROM jobs WHERE data->>'offerId'=old.id;
+ END;
  ${["DELETE", "UPDATE OF body"]
    .map(
      (

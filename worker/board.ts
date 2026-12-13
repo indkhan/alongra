@@ -13,6 +13,7 @@ import { webURL } from "./browser.js";
 import { base32Decode } from "./totp.js";
 import { hash } from "./store.js";
 import { connect } from "./mcp.js";
+import { Delivery } from "./delivery.js";
 const input = z.discriminatedUnion("type", [
   z.object({ type: z.literal("click"), x: z.number().min(0).max(1), y: z.number().min(0).max(1) }),
   z.object({ type: z.literal("wheel"), delta: z.number() }),
@@ -130,12 +131,39 @@ export class Board {
           if (m.pin && !pin) throw Error();
           const prior = m.prior ? this.jobs.get(String(m.prior)) : undefined;
           if (prior?.intent) throw Error("Verify outstanding action first");
-          const source = prior?.source ?? pin?.id;
+          const offer = m.offer ? this.r.corpus().attention.get(String(m.offer)) : undefined;
+          if (
+            m.offer &&
+            (!offer ||
+              offer.updated !== m.updated ||
+              offer.type !== "offer" ||
+              !new Delivery(this.r).valid(offer))
+          )
+            throw Error();
+          const source = offer?.source ?? prior?.source ?? pin?.id;
+          if (m.keep) {
+            if (!offer?.draft || !source) throw Error();
+            const j = this.jobs.propose(
+              offer.title,
+              offer.model,
+              {
+                summary: offer.title,
+                steps: [{ kind: "file", target: "draft.txt", value: offer.draft, check: "" }],
+              },
+              source,
+              offer.id,
+            );
+            this.jobs.approve(j.id, j.version);
+            this.r.corpus().attention.respond(offer, "accepted", Date.now());
+            await this.jobs.tick();
+            break;
+          }
           const context = {
             project: this.project,
             connected: [...this.available].map(([server, v]) => ({ server, tools: v.tools })),
             source: source ? this.r.corpus().evidence(source)?.text.slice(0, 3000) : undefined,
             prior: prior?.receipts,
+            evidence: offer?.refs.slice(1, 6).map((id) => this.r.corpus().evidence(id)?.text.slice(0, 600)),
             selection: pin?.selection,
           };
           this.send({ planning: true, workStatus: "Preparing a plan…" });
@@ -172,12 +200,22 @@ export class Board {
             throw Error("Replay only allows workspace files");
           if (redact(JSON.stringify(proposal).replaceAll("[redacted]", "")).includes("[redacted]"))
             throw Error("Sensitive proposal");
+          if (offer) {
+            const fresh = this.r.corpus().attention.get(offer.id);
+            if (!fresh || fresh.updated !== offer.updated || !new Delivery(this.r).valid(fresh))
+              throw Error();
+          }
           this.jobs.propose(
             request,
             m.direct && !proposal.steps.some((s) => s.kind === "report") ? "Owner" : model,
             proposal,
             source,
+            offer?.id ?? prior?.offerId,
           );
+          if (offer)
+            this.r
+              .corpus()
+              .attention.respond(offer, request === offer.title ? "accepted" : "edited", Date.now());
           this.send({ planning: false, workStatus: "" });
           break;
         }
