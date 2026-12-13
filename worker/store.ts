@@ -364,6 +364,12 @@ export class History {
       .get();
   }
 
+  suppressed(item: string) {
+    return !!this.db.prepare("SELECT 1 FROM suppressed WHERE item=?").get(item);
+  }
+  withdraw(item: string) {
+    this.db.prepare("DELETE FROM records WHERE item=?").run(item);
+  }
   forget(id: string) {
     this.db.exec("BEGIN IMMEDIATE");
     try {
