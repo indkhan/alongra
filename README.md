@@ -22,7 +22,7 @@ An always-on AI layer on my laptop. It sees what I'm doing, knows me, offers to 
 - [UX](docs/ux.md) — how it looks and feels (in progress)
 
 ## Status
-**M2 — Knows and answers** adds local questions with inspectable sources, a versioned notebook and explicit account reads to the Windows capture app. See [M2 setup and validation](docs/m2.md) for the local models, signed-in apps and current limits. The [build plan](docs/spec.md#18-build-plan) puts execution in M3.
+**M3 — Does and verifies** adds a Tasks board with reviewable plans, Windows and browser controls, scheduling, receipts and recovery. See [M3 usage and limits](docs/m3.md) and [M2 setup](docs/m2.md) for the local models and account connections.
 
 ## Run on Windows
 
@@ -31,6 +31,7 @@ Use Node.js 22.18+ with SQLite FTS5, npm, stable Rust (MSVC), and Visual Studio 
 1. Alongra opens paused. Check [capture settings](docs/m1.md) before choosing **Start watching**.
 2. Use **Alt+Space** over another window to pin its source. If that shortcut is taken, Alongra automatically uses **Ctrl+Shift+Space**. The panel shows the active shortcut. You can switch away and inspect the pin or search local history. Pinning does not authorize actions.
 3. Use **Notebook** to record a fact or **Accounts** to read a batch. Type to search, then press **Enter** to ask a question.
-4. Use **−** to collapse the panel and select the pill to expand it. Drag the header to move it. **Pause** stops sensing. **×** exits. Watching starts off on every launch.
+4. Open **Tasks**, enter a goal and choose **Plan it**. Review the proposed steps, then choose **Go ahead** or **Schedule**.
+5. Use **−** to collapse the panel and select the pill to expand it. Drag the header to move it. **Pause** stops sensing. Use **Stop** on the task itself to cancel work. **×** exits. Watching starts off on every launch.
 
 Run `npm test` for worker tests and `npm run demo` for a synthetic, in-memory replay. On Windows, `npm run test:windows` opens two temporary test windows, checks UI Automation and local OCR, and verifies the Electron startup handshake. The tests use disposable storage.
