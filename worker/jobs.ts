@@ -224,10 +224,20 @@ export class Jobs {
   async reconcile(id: string) {
     const j = this.get(id),
       action = j.steps[j.receipts.length];
+    if (j.state === "unconfirmed" && !j.intent && j.steps.at(-1)?.kind === "t3" && j.receipts.at(-1)?.ref) {
+      const proof = await this.env.reconcile(j, j.steps.at(-1)!);
+      if (proof) {
+        const last = j.receipts.at(-1)!;
+        last.evidence = redact(proof.evidence);
+        last.ref = proof.ref;
+        this.update(j, "unconfirmed", "Inspect the checks before accepting the result.");
+      }
+      return;
+    }
     if (!action || !j.intent || !["executing", "unconfirmed"].includes(j.state) || this.active.has(id))
       return;
     const proof = await this.env.reconcile(j, action).catch(() => undefined);
-    if (proof?.verified) this.finish(j, proof);
+    if (proof?.verified || proof?.ref) this.finish(j, proof);
     else this.update(j, "unconfirmed", "Interrupted. No action was repeated.");
   }
   async recover() {

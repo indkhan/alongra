@@ -1,0 +1,229 @@
+import { mkdirSync, lstatSync, readFileSync, writeFileSync, unlinkSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { z } from "zod";
+import { Browser, type Input } from "./browser.js";
+import { Computer, host } from "./windows.js";
+import { Handoff } from "./handoff.js";
+import { grant, keyFor, scope, type Executor, type Job, type Proof, type Step } from "./jobs.js";
+import { hash } from "./store.js";
+import type { Policy } from "./privacy.js";
+import { borrow } from "./screen.js";
+
+const handoff = z.strictObject({
+  project: z.string(),
+  thread: z.string().optional(),
+  brief: z.string().min(1),
+  files: z.array(z.string()).default([]),
+});
+export function artifact(root: string, id: string, name: string) {
+  if (
+    !/^[a-f0-9-]+$/.test(id) ||
+    !name ||
+    /[<>:"/\\|?*\x00-\x1f]|[. ]$/.test(name) ||
+    /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(name)
+  )
+    throw Error("Choose a single filename");
+  let dir = root;
+  for (const part of ["work", id]) {
+    dir = join(dir, part);
+    if (!existsSync(dir)) mkdirSync(dir);
+    if (!lstatSync(dir).isDirectory() || lstatSync(dir).isSymbolicLink()) throw Error("Invalid folder");
+  }
+  const path = join(dir, name);
+  if (existsSync(path) && (!lstatSync(path).isFile() || lstatSync(path).nlink !== 1))
+    throw Error("Invalid artifact");
+  return path;
+}
+export class Effects implements Executor {
+  browser: Browser;
+  t3 = new Handoff();
+  private computers = new Map<string, Promise<Computer>>();
+  private remaining = new Map<string, () => void>();
+  private screen?: string;
+  constructor(
+    private root: string,
+    private policy: Policy,
+    private emit: (m: object) => void = () => {},
+  ) {
+    this.browser = new Browser(root, policy);
+  }
+  private computer(id: string) {
+    const old = this.computers.get(id);
+    if (old) return old;
+    const c = new Computer(join(this.root, "leases"));
+    const pending = c
+      .start()
+      .then(() => c)
+      .catch(async (e) => {
+        await c.close();
+        throw e;
+      });
+    this.computers.set(id, pending);
+    return pending;
+  }
+  private file(j: Job, s: Step, create: boolean): Proof {
+    const path = artifact(this.root, j.id, s.target);
+    if (create) writeFileSync(path, s.value, { flag: "wx", flush: true });
+    const content = readFileSync(path, "utf8");
+    const verified = content === s.value && content.includes(s.check);
+    return {
+      verified,
+      evidence: verified
+        ? "Read back " + Buffer.byteLength(content) + " bytes in " + s.target
+        : "File changed",
+      ref: path,
+      undo: verified ? hash(content) : undefined,
+    };
+  }
+  async run(j: Job, s: Step, signal: AbortSignal): Promise<Proof> {
+    if (
+      j.state !== "executing" ||
+      j.intent !== keyFor(j) ||
+      scope(j) !== j.approval ||
+      !j.grants.includes(grant(s)) ||
+      hash(s) !== hash(j.steps[j.receipts.length])
+    )
+      throw Error("Unauthorized step");
+    signal.throwIfAborted();
+    const id = j.id;
+    const output = (terminal: string) => this.emit({ id, terminal });
+    switch (s.kind) {
+      case "file":
+        return this.file(j, s, true);
+      case "host-terminal": {
+        const cwd = join(artifact(this.root, id, "placeholder"), "..");
+        const result = await host(s.value, cwd, signal, output);
+        return {
+          verified: result.code === 0 && !!s.check && result.output.includes(s.check),
+          evidence: "Exit " + result.code + "\n" + result.output,
+        };
+      }
+      case "terminal": {
+        const c = await this.computer(id);
+        signal.throwIfAborted();
+        const text = await c.terminal(s.value, signal);
+        return { verified: !!s.check && text.includes(s.check), evidence: text };
+      }
+      case "computer": {
+        const c = await this.computer(id);
+        await c.connect();
+        signal.throwIfAborted();
+        if (s.target === "input") {
+          const action = z
+            .discriminatedUnion("op", [
+              z.object({ op: z.literal("click"), x: z.number(), y: z.number() }),
+              z.object({ op: z.literal("text"), s: z.string() }),
+              z.object({ op: z.literal("keys"), k: z.string() }),
+            ])
+            .parse(JSON.parse(s.value));
+          await c.request(action);
+        } else await c.request({ op: "launch", exe: s.target, args: s.value });
+        await delay(800, undefined, { signal });
+        const windows = JSON.stringify((await c.request({ op: "windows" })).windows);
+        return { verified: !!s.check && windows.includes(s.check), evidence: windows };
+      }
+      case "host-screen": {
+        if (this.screen) throw Error("Desktop already borrowed");
+        this.screen = id;
+        this.emit({ borrowing: id });
+        try {
+          return await borrow(s, signal, this.policy);
+        } finally {
+          this.screen = undefined;
+          this.emit({ borrowing: null });
+        }
+      }
+      case "t3": {
+        const h = handoff.parse(JSON.parse(s.value));
+        const ref = await this.t3.dispatch(
+          s.target,
+          h.project,
+          h.thread,
+          h.brief,
+          j.intent!,
+          h.files,
+          signal,
+        );
+        return {
+          verified: false,
+          evidence: "T3 accepted the brief. Inspect the run and its checks.",
+          ref: JSON.stringify(ref),
+        };
+      }
+      default: {
+        const result = await this.browser.run(id, s, signal);
+        if (s.kind === "site" && s.value === "takeover") {
+          await new Promise<void>((ok, fail) => {
+            signal.throwIfAborted();
+            this.remaining.set(id, ok);
+            signal.addEventListener("abort", () => fail(Error("Stopped")), { once: true });
+            this.emit({ takeover: id });
+          });
+          this.remaining.delete(id);
+        }
+        return result;
+      }
+    }
+  }
+  handBack(id: string) {
+    this.remaining.get(id)?.();
+  }
+  async frame(id: string) {
+    const c = this.computers.get(id);
+    if (c) {
+      const computer = await c;
+      await computer.connect();
+      const image = await computer.request({ op: "shot", q: 65 });
+      return image.b64;
+    }
+    return (await this.browser.frame(id))?.toString("base64");
+  }
+  async input(id: string, input: Input) {
+    const c = this.computers.get(id);
+    if (!c) return this.browser.input(id, input);
+    const computer = await c;
+    if (input.type === "click") {
+      const { screen } = await computer.request({ op: "ping" });
+      await computer.request({
+        op: "click",
+        x: Math.round(screen[0] * input.x),
+        y: Math.round(screen[1] * input.y),
+      });
+    } else if (input.type !== "wheel")
+      await computer.request(
+        input.type === "text" ? { op: "text", s: input.value } : { op: "keys", k: input.value },
+      );
+  }
+  async reconcile(j: Job, s: Step) {
+    if (s.kind === "file") return this.file(j, s, false);
+    if (s.kind === "t3") {
+      const h = handoff.parse(JSON.parse(s.value));
+      const t = await this.t3.find(s.target);
+      const ref = j.receipts.at(-1)?.ref;
+      const matches = t.threads.filter((r) => r.title === "alongra-" + j.intent);
+      if (!ref && matches.length !== 1) return;
+      const { thread, run } = ref ? JSON.parse(ref) : { thread: matches[0]!.threadId };
+      return this.t3.inspect(s.target, h.project, thread, run);
+    }
+  }
+  async undo(j: Job) {
+    const paths = j.steps.map((s, i) => {
+      if (s.kind !== "file" || this.file(j, s, false).undo !== j.receipts[i]?.undo)
+        throw Error("File changed");
+      return artifact(this.root, j.id, s.target);
+    });
+    for (const path of paths) unlinkSync(path);
+  }
+  async release(id: string) {
+    this.remaining.delete(id);
+    const c = this.computers.get(id);
+    this.computers.delete(id);
+    await this.browser.release(id);
+    if (c) await c.then((x) => x.close()).catch(() => this.emit({ notice: "Check agent session cleanup." }));
+  }
+  async close() {
+    await Promise.all([...this.computers.keys()].map((id) => this.release(id)));
+    await this.browser.close();
+  }
+}
