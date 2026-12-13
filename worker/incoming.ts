@@ -90,10 +90,10 @@ export class WhatsApp {
             limit,
           ).reverse()
         : read(db, `SELECT ${fields} FROM messages WHERE rowid>? ORDER BY rowid LIMIT ?`, cursor, limit);
-    const changes =
-      !older && last && this.scanned + 30000 < Date.now()
-        ? read(db, `SELECT ${fields} FROM messages WHERE rowid<=? AND ${change}>=?`, cursor, last - 2)
-        : [];
+    const shouldCheckChanges = !older && !!last && this.scanned + 30000 < Date.now();
+    const changes = shouldCheckChanges
+      ? read(db, `SELECT ${fields} FROM messages WHERE rowid<=? AND ${change}>=?`, cursor, last - 2)
+      : [];
     let added = 0,
       removed = 0,
       unavailable = 0;
@@ -142,6 +142,15 @@ export class WhatsApp {
         }
       }
       signal.throwIfAborted();
+      if (m.local_path && m.media_type === "audio" && !history) {
+        const fresh = read(db, `SELECT ${fields} FROM messages WHERE rowid=?`, Number(m.rowid))[0];
+        if (!fresh || fresh.revoked || fresh.deleted_for_me || fresh.payload_purged_at || fresh.deleted_at) {
+          this.r.corpus().withdraw(key);
+          removed++;
+          continue;
+        }
+        if (hash(fresh) !== hash(m)) throw Error("Source changed during transcription");
+      }
       const revision = hash(body, digest, ts);
       const id = hash(key, revision);
       if (this.r.corpus().has(id)) continue;
@@ -167,7 +176,7 @@ export class WhatsApp {
       if (!older) a.setting(prefix, String(rows.at(-1)!.rowid));
     }
     if (!older) {
-      if (!last || this.scanned + 30000 < Date.now()) {
+      if (!last || shouldCheckChanges) {
         a.setting(prefix + ":changed", String(now));
         this.scanned = Date.now();
       }
@@ -254,6 +263,7 @@ export async function wispr(
       if (existsSync(path)) body = segments(readFileSync(path, "utf8"), String(m.speakerMap || "{}"));
       if (body) break;
     }
+    const asyncRead = !body;
     if (!body && transcript) body = await transcript(item);
     signal?.throwIfAborted();
     if (!body && signal && Number(m.endedAt) >= since) {
@@ -264,6 +274,24 @@ export async function wispr(
         signal.throwIfAborted();
         if (!body) r.corpus().attention.setting(tag, "silent");
       }
+    }
+    if (asyncRead) {
+      const current = read(
+        join(root, "flow.sqlite"),
+        "SELECT id,modifiedAt,isDeleted,contentWithheld,historyLocked,finalized,summaryReady,transcriptReady,refineStatus FROM Meetings",
+      ).find((row) => row.id === item);
+      if (!current || current.isDeleted || current.contentWithheld || current.historyLocked) {
+        r.corpus().withdraw(key);
+        continue;
+      }
+      if (
+        !current.finalized ||
+        !current.summaryReady ||
+        !current.transcriptReady ||
+        current.refineStatus !== "complete" ||
+        current.modifiedAt !== m.modifiedAt
+      )
+        continue;
     }
     if (!body) missing++;
     const text = [m.summary, body].filter(Boolean).join("\n").slice(0, 131072);

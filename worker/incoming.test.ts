@@ -52,6 +52,14 @@ test("voice notes keep distinct identity, edits supersede and deletion withdraws
   assert.ok(!r.corpus().attention.current(second));
   assert.equal(r.corpus().latest().length, 2);
   assert.equal(r.search("edited").length, 1);
+  add.run("fourth", now, "late", path);
+  const interrupted = new WhatsApp(r, root, "one", async () => {
+    db.exec("UPDATE messages SET revoked=1 WHERE msg_id='fourth'");
+    return "withdrawn transcript";
+  });
+  await interrupted.scan(sig);
+  assert.equal(r.search("withdrawn").length, 0);
+  assert.equal(r.corpus().latest().length, 2);
 });
 test("Wispr keeps legacy channels separate from refined speaker assignments", () => {
   const entries = ["Local 1", "Remote 1", "Speaker 1", "Speaker 2"]
@@ -93,5 +101,11 @@ test("Wispr requires finalized, readable meetings, speaker channels and withdraw
   assert.match(r.corpus().evidence(r.corpus().latest()[0]!)!.text, /2s\] Owner.*\n.*Participant/);
   db.exec("UPDATE Meetings SET isDeleted=1");
   await load();
+  assert.equal(r.corpus().latest().length, 0);
+  db.exec("UPDATE Meetings SET isDeleted=0,modifiedAt='y'");
+  await wispr(r, root, 100, async () => {
+    db.exec("UPDATE Meetings SET contentWithheld=1");
+    return "withdrawn meeting";
+  });
   assert.equal(r.corpus().latest().length, 0);
 });
