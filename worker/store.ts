@@ -1,5 +1,6 @@
 ﻿import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
+import { AttentionStore } from "./attention-store.js";
 import { blocked, localOnly, type Policy } from "./privacy.js";
 
 export const lifetime = 14 * 86400000;
@@ -7,6 +8,8 @@ export const hash = (...values: unknown[]) =>
   createHash("sha256").update(JSON.stringify(values)).digest("hex");
 
 export type Evidence = {
+  mode?: "live" | "history" | "reconnect";
+  ref?: string;
   id: string;
   item: string;
   ts: number;
@@ -27,6 +30,7 @@ export type Evidence = {
 };
 
 export class History {
+  readonly attention: AttentionStore;
   private db: DatabaseSync;
   private nextExpiry = 0;
   constructor(path: string) {
@@ -96,6 +100,7 @@ export class History {
         DELETE FROM handoff WHERE id=old.id;
       END;
     `);
+    this.attention = new AttentionStore(this.db);
     // Upgrade the original demo's already-redacted focus rows exactly once.
     if (this.db.prepare("SELECT 1 FROM sqlite_master WHERE name='events'").get()) {
       this.db.exec(`BEGIN IMMEDIATE;
@@ -127,6 +132,7 @@ export class History {
         "DELETE FROM records WHERE meta->>'source'='learned' AND (id IN excluded OR EXISTS (SELECT 1 FROM json_each(records.meta,'$.dependencies') WHERE value IN excluded))",
       );
       this.db.exec("DELETE FROM jobs WHERE data->>'source' IN excluded");
+      this.attention.exclude();
       this.db.exec("COMMIT");
     } catch (error) {
       this.db.exec("ROLLBACK");
