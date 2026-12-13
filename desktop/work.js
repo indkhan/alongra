@@ -90,7 +90,11 @@
       check = get("expect").hidden ? "" : get("expect").value;
     let steps = [{ kind: k, target, value, check }];
     if (k === "takeover") steps = [{ kind: "site", target, value: "takeover", check: "" }];
-    if (k === "login") steps = [{ kind: "site", target, value: "", check: "" }, ...steps];
+    if (k === "login")
+      steps = [
+        { kind: "site", target, value: "", check: "" },
+        { ...steps[0], value: "takeover" },
+      ];
     if (k === "t3") {
       if (!project || repo !== target) {
         get("workStatus").textContent = "Find the project first.";
@@ -311,6 +315,7 @@
     }
     if (m.jobs) {
       jobs = m.jobs;
+      if (current && !jobs.some((j) => j.id === current && ["executing", "paused"].includes(j.state))) tile();
       renderJobs();
     }
     if ("planning" in m) {

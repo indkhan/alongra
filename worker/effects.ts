@@ -193,7 +193,7 @@ export class Effects implements Executor {
       }
       default: {
         const result = await this.browser.run(id, s, signal);
-        if (s.kind === "site" && s.value === "takeover") {
+        if ((s.kind === "site" || s.kind === "login") && s.value === "takeover") {
           await new Promise<void>((ok, fail) => {
             signal.throwIfAborted();
             this.remaining.set(id, ok);

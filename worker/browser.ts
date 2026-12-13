@@ -38,6 +38,7 @@ async function login(page: Page, origin: string) {
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(el, value);
         el.dispatchEvent(new Event("input", { bubbles: true }));
         el.dispatchEvent(new Event("change", { bubbles: true }));
+        if (!el.isConnected || el.value !== value) throw Error("Field did not retain the login");
       },
       { origin, value },
       { timeout: 4000 },
