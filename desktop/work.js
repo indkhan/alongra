@@ -194,6 +194,12 @@
       const details = element("details", "");
       details.dataset.id = id;
       details.open = opened.has(id);
+      if (["done", "failed", "unconfirmed"].includes(j.state)) {
+        details.ontoggle = () => {
+          if (details.open && !compact && !get("board").hidden && details.isConnected)
+            send("follow", { op: "viewed", id, version: j.version });
+        };
+      }
       details.append(element("summary", j.receipts.length ? "Steps and receipts" : "Exact steps"));
       j.steps.forEach((s, i) => {
         const text = names[s.kind] + " · " + s.target;

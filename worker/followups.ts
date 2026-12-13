@@ -215,7 +215,9 @@ export class Followups {
   async handle(m: Record<string, unknown>) {
     try {
       const id = String(m.id);
-      if (m.op === "toggle") {
+      if (m.op === "viewed") {
+        this.delivery.viewed(id, z.number().int().parse(m.version));
+      } else if (m.op === "toggle") {
         const on = m.on === true;
         if (on === this.enabled) return;
         this.enabled = on;

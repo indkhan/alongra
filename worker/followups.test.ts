@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { Followups } from "./followups.js";
 import { Board } from "./board.js";
+import { Delivery } from "./delivery.js";
 import { FocusRecord } from "./record.js";
 import type { Card } from "./attention-store.js";
 test("offer preview cannot race Forget, duplicate acceptance or a newer revision", async (t) => {
@@ -59,6 +60,14 @@ test("offer preview cannot race Forget, duplicate acceptance or a newer revision
   assert.equal(j.state, "done");
   const path = j.receipts[0].ref;
   assert.equal(readFileSync(path, "utf8"), c.draft);
+  const delivery = new Delivery(r);
+  s.setting("since", "1");
+  delivery.heartbeat();
+  delivery.heartbeat();
+  assert.equal(s.cards().filter((x) => x.type === "result").length, 1);
+  await f.handle({ op: "viewed", id: j.id, version: j.version });
+  delivery.heartbeat();
+  assert.equal(s.cards().filter((x) => x.type === "result" && x.state === "open").length, 0);
   s.save({ ...c, id: "other" });
   r.ingest({ ...e, ts: 2, revision: "two", text: "updated" });
   await f.handle({ ...keep, id: "other" });

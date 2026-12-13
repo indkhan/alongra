@@ -99,6 +99,13 @@ export class Delivery {
       (c.type !== "offer" || (!c.history && this.s.policy(c.kind, this.clock()).mode !== "off"))
     );
   }
+  viewed(id: string, version: number) {
+    const j = this.r.corpus().job(id);
+    if (!j || j.version !== version || !["done", "failed", "unconfirmed"].includes(j.state)) return;
+    this.s.setting("viewed:" + id, String(version));
+    const result = hash("result", id, j.state);
+    if (this.s.get(result)) this.close(result);
+  }
   heartbeat() {
     const now = this.clock(),
       s = this.s;
@@ -128,7 +135,12 @@ export class Delivery {
     for (const j of this.r.corpus().jobs()) {
       if (!["done", "unconfirmed", "failed"].includes(j.state) || !j.approval) continue;
       const id = hash("result", j.id, j.state);
-      if (s.get(id) || j.created < Number(s.setting("since") || now)) continue;
+      if (
+        s.get(id) ||
+        s.setting("viewed:" + j.id) === String(j.version) ||
+        j.created < Number(s.setting("since") || now)
+      )
+        continue;
       s.save({
         id,
         type: "result",
@@ -138,6 +150,7 @@ export class Delivery {
         refs: j.source ? [j.source] : [],
         kind: "completion",
         job: j.id,
+        quote: j.receipts.at(-1)?.evidence.slice(0, 600) || j.note,
         model: j.model,
         created: now,
         updated: now,

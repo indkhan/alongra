@@ -78,6 +78,14 @@ export class AttentionStore {
  CREATE TRIGGER IF NOT EXISTS forget_offer_jobs AFTER DELETE ON cards BEGIN
  DELETE FROM jobs WHERE data->>'offerId'=old.id;
  END;
+ CREATE INDEX IF NOT EXISTS card_job ON cards((data->>'job'));
+ CREATE TRIGGER IF NOT EXISTS purge_completion AFTER DELETE ON jobs BEGIN
+ DELETE FROM cards WHERE data->>'job'=old.id;
+ END;
+ CREATE TRIGGER IF NOT EXISTS retire_completion AFTER UPDATE ON jobs
+ WHEN new.data->>'state'<>old.data->>'state' BEGIN
+ DELETE FROM cards WHERE data->>'job'=old.id;
+ END;
  ${["DELETE", "UPDATE OF body"]
    .map(
      (
@@ -185,7 +193,7 @@ export class AttentionStore {
   policy(kind: string, now: number, screen = false) {
     this.db
       .prepare(
-        "INSERT INTO delivery VALUES(?,'source_only',?) ON CONFLICT(kind) DO UPDATE SET firstScreen=coalesce(firstScreen,excluded.firstScreen)",
+        "INSERT INTO delivery VALUES(?,'source_only',?) ON CONFLICT(kind) DO UPDATE SET firstScreen=excluded.firstScreen WHERE firstScreen IS NULL AND excluded.firstScreen IS NOT NULL",
       )
       .run(kind, screen ? now : null);
     const row = this.db.prepare("SELECT * FROM delivery WHERE kind=?").get(kind)!;
