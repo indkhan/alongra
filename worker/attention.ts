@@ -220,7 +220,12 @@ export class Attention {
     const ids = [
       ...new Set([
         ...related,
-        ...db.lexical(terms(d.title + " " + d.text)).filter((i) => i !== id && s.current(i)),
+        ...db
+          .lexical(terms(d.title + " " + d.text))
+          .filter(
+            (i) =>
+              i !== id && s.current(i) && !["lessons", "dreams"].includes(db.evidence(i)?.pageName ?? ""),
+          ),
       ]),
     ].slice(0, 8);
     const context = ids.map((i) => db.evidence(i)!).filter(Boolean);
@@ -299,14 +304,21 @@ export class Attention {
       const offer = f.type === "offer";
       const history = d.mode === "history" || d.mode === "reconnect";
       if (offer && (history || offered)) continue;
-      const policy = s.policy(kind, now, screen);
+      const policy = s.policy(kind, now, screen && offer);
       if (offer && policy.mode === "off") continue;
       const due = offer ? undefined : deadline(f.quote, d.ts, f.due);
       if (f.type === "date" && !Number.isFinite(due)) continue;
       const key = hash(scope, f.type, offer ? kind : normalized(title));
       const match = existing.find((c) => c.type === f.type && c.kind === kind && offer);
       const prior = old?.type === f.type ? s.get(old.id) : match ? s.get(match.id) : s.get(key);
-      if (prior && (prior.state !== "open" || (screen && !prior.shadow) || (history && !prior.history)))
+      if (
+        prior &&
+        (prior.state !== "open" ||
+          (screen &&
+            !prior.shadow &&
+            (s.current(prior.source) || db.evidence(prior.source)?.source !== "screen")) ||
+          (history && !prior.history))
+      )
         continue;
       if (offer) offered = true;
       const card: Card = {
@@ -326,7 +338,7 @@ export class Attention {
         sure: f.sure,
         history,
         // Only a fresh offer can graduate. Screen observations cannot establish commitments.
-        shadow: screen && (!offer || policy.shadow),
+        shadow: screen && (!offer || policy.shadow || (!!prior && prior.kind !== kind)),
         model: this.judge.model,
         draft: offer && f.draft ? redact(f.draft).slice(0, 8000) : undefined,
       };

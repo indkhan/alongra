@@ -1,5 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Delivery } from "./delivery.js";
 import { Attention, type Judge, type Finding } from "./attention.js";
 import { FocusRecord } from "./record.js";
 import { deadline } from "./attention.js";
@@ -18,13 +22,27 @@ test("fresh screen offers graduate after a week, independently for each kind", a
     quick: async () => ({ reason: "", consider: true, sure: true }),
     deep: async () => ({ findings: [f] }),
   };
-  const r = new FocusRecord(":memory:", [], () => now);
-  t.after(() => r.close());
-  const a = new Attention(r, judge, () => now);
-  for (const time of [100, 8 * 86400000]) {
+  const dir = mkdtempSync(join(tmpdir(), "screen-week-"));
+  const path = join(dir, "db");
+  let r = new FocusRecord(path, [], () => now);
+  t.after(() => {
+    r.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  let a = new Attention(r, judge, () => now);
+  for (const time of [100, 7 * 86400000 + 100, 8 * 86400000]) {
+    r.close();
+    r = new FocusRecord(path, [], () => now);
+    a = new Attention(r, judge, () => now);
     now = time;
     r.ingest({ t: "focus", ts: now, app: "editor.exe", hwnd: "1", pid: 1, title: "notes", text: "leaflet" });
     assert.equal(await a.process(sig), time === 100 ? "shadow" : "offer");
+    const delivery = new Delivery(r, () => now);
+    assert.equal(delivery.pick()?.placement, time === 100 ? undefined : "source");
+    if (time > 100) {
+      r.ingest({ t: "activity", ts: now, typingBurst: true, fullscreen: false, inCall: false });
+      assert.equal(delivery.pick(), undefined);
+    }
   }
   assert.ok(a.store.cards().some((c) => !c.shadow));
   assert.equal(a.store.policy("different", now, true).shadow, true);

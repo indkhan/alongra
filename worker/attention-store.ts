@@ -199,7 +199,12 @@ export class AttentionStore {
       .run(kind, screen ? now : null);
     const row = this.db.prepare("SELECT * FROM delivery WHERE kind=?").get(kind)!;
     const events = this.db
-      .prepare("SELECT ts,outcome FROM responses WHERE kind=? ORDER BY rowid DESC")
+      .prepare(
+        screen
+          ? `SELECT r.ts,r.outcome FROM responses r JOIN cards c ON c.id=r.id
+          JOIN records d ON d.id=c.data->>'source' WHERE r.kind=? AND d.meta->>'source'='screen' ORDER BY r.rowid DESC`
+          : "SELECT ts,outcome FROM responses WHERE kind=? ORDER BY rowid DESC",
+      )
       .all(kind) as { ts: number; outcome: string }[];
     return {
       mode: row.mode as Mode,

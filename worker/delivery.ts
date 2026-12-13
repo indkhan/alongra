@@ -179,9 +179,9 @@ export class Delivery {
         continue;
       }
       if (!offers || c.type !== "offer") continue;
-      const p = s.policy(c.kind, now);
-      if (p.mode === "silent" || p.mode === "off") continue;
       const source = this.r.corpus().evidence(c.source)!;
+      const p = s.policy(c.kind, now, source.source === "screen");
+      if (p.shadow || p.mode === "silent" || p.mode === "off") continue;
       const at =
         current.item === source.item ||
         current.ref === source.item ||
