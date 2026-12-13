@@ -102,6 +102,50 @@ test("approval notices and quiet exceptions honour receipt evidence, viewed stat
     assert.equal(d.s.cards().filter((x) => d.valid(x)).length, 0);
   }
 });
+test("bursts survive restarts without losing the first event, replaying history or outrunning retirement", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "burst-")),
+    path = join(dir, "db");
+  let now = start;
+  const clock = () => now;
+  let r = new FocusRecord(path, [], clock);
+  t.after(() => {
+    r.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const d = { ...base, schedule: undefined, trigger: "Identify" };
+  const engine = () =>
+    new Crew(r, new Jobs(r, env, undefined, clock), undefined, clock, planner, async (_, x) => ({
+      act: x.text === "A",
+      reason: "test",
+    }));
+  let c = engine();
+  let m = c.save(d);
+  arrival(r, now, "A");
+  arrival(r, now, "B");
+  await c.rehearse(m);
+  m = c.save(d, m.id, m.version, "active", true);
+  r.ingest({
+    t: "revision",
+    ts: now,
+    title: "stale",
+    source: "Mail",
+    mode: "history",
+    item: "backlog",
+    account: "abc",
+    revision: "one",
+    text: "A",
+  });
+  for (let i = 0; i < 70; i++) arrival(r, now, "item" + i);
+  c.close();
+  r.close();
+  r = new FocusRecord(path, [], clock);
+  c = engine();
+  assert.equal(r.corpus().evidence(c.store.event(m)!)?.text, "item0");
+  for (let i = 0; i < 69; i++) await c.tick();
+  assert.equal(r.corpus().evidence(c.store.event(m)!)?.text, "item69");
+  c.save(m, m.id, m.version, "retired");
+  assert.equal(c.store.event(m), undefined);
+});
 test("a week of changing inputs, daily restarts, jitter, duplicate wakes and quiet receipts", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "week-")),
     path = join(root, "db");

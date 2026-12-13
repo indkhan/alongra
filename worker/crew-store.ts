@@ -71,6 +71,12 @@ export class CrewStore {
  CREATE TABLE IF NOT EXISTS crew_versions(id TEXT,version INTEGER,data TEXT,PRIMARY KEY(id,version));
  CREATE TABLE IF NOT EXISTS crew_runs(key TEXT PRIMARY KEY,owner TEXT,at INTEGER,state TEXT,job TEXT);
  CREATE INDEX IF NOT EXISTS runs_by_owner ON crew_runs(owner,at);
+ CREATE TABLE IF NOT EXISTS crew_queue(owner TEXT,version INTEGER,source TEXT REFERENCES records(id) ON DELETE CASCADE,PRIMARY KEY(owner,source));
+ CREATE TRIGGER IF NOT EXISTS queue_for_crew AFTER INSERT ON records
+ WHEN new.body IS NOT NULL AND (new.meta->>'mode'='live' OR new.meta->>'source'='screen') BEGIN
+ INSERT OR IGNORE INTO crew_queue SELECT id,version,new.id FROM crew WHERE data->>'state'='active' AND data->>'armed'=1 AND data->>'source'=new.meta->>'source';
+ END;
+ CREATE TRIGGER IF NOT EXISTS reset_crew_queue AFTER UPDATE OF version ON crew BEGIN DELETE FROM crew_queue WHERE owner=new.id; END;
  CREATE TRIGGER IF NOT EXISTS clear_pending_notice AFTER UPDATE ON jobs WHEN old.data->>'state'='pending' AND old.data->>'crew' IS NOT NULL BEGIN
  DELETE FROM cards WHERE data->>'job'=old.id;
  END;
@@ -197,6 +203,17 @@ export class CrewStore {
     return (
       !!result.changes || this.db.prepare("SELECT job FROM crew_effects WHERE key=?").get(key)?.job === job
     );
+  }
+  event(m: Member) {
+    const stmt = this.db.prepare(
+      "SELECT source FROM crew_queue WHERE owner=? AND version=? ORDER BY rowid LIMIT 1",
+    );
+    return stmt.get(m.id, m.version)?.source as string | undefined;
+  }
+  handled(m: Member, id: string) {
+    this.db
+      .prepare("DELETE FROM crew_queue WHERE owner=? AND version=? AND source=?")
+      .run(m.id, m.version, id);
   }
   sources() {
     return this.db

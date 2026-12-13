@@ -310,11 +310,13 @@ export class Crew {
     ) => {
       if (this.store.known(key)) return;
       try {
-        await this.run(
+        const proposed = await this.run(
           m,
           { id: m.id, version: m.version, key, refs, until, automatic, reason, facts: [] },
           m.instruction,
         );
+        if (!proposed && until && this.clock() >= until)
+          this.store.log(m, key, now, "Expired during planning");
       } catch (e) {
         this.abort.signal.throwIfAborted();
         this.member(m.id, m.version);
@@ -343,18 +345,18 @@ export class Crew {
       }
     }
     if (m.armed && m.trigger) {
-      const next = this.store
-        .inputs(m.source, m.since + 1, 60, true)
-        .find((x) => !this.store.known(hash(m.id, "arrival", x.id)));
-      if (!next) return;
-      const key = hash(m.id, "arrival", next.id),
-        d = this.db.evidence(next.id)!;
+      const id = this.store.event(m);
+      if (!id) return;
+      const key = hash(m.id, "arrival", id);
+      if (this.store.known(key) || !this.db.attention.current(id)) return this.store.handled(m, id);
+      const d = this.db.evidence(id)!;
       const result = await this.classify(m, d, this.abort.signal);
       this.abort.signal.throwIfAborted();
       this.member(m.id, m.version);
-      if (!this.db.attention.current(d.id)) return;
+      if (!this.db.attention.current(d.id)) return this.store.handled(m, id);
       if (result.act) await attempt(key, "Rehearsed trigger", undefined, [d.id]);
       else this.store.log(m, key, now, "ignored");
+      this.store.handled(m, id);
     }
   }
 }
