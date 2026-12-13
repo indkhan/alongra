@@ -190,7 +190,7 @@ export async function makePlan(
       "PowerShell as the owner. target task folder, value script, check expected output. The working folder contains this job's files.",
     "host-screen":
       "One UI Automation button. target PID|app.exe|exact title, value button name, check new UI label.",
-    t3: "Delegate code. target exact repository root, value JSON string with project, optional thread, brief, files. Requires a discovered project.",
+    t3: "Delegate code. target discovered repository root, value JSON string with project, optional thread, brief, files, optional output file path. check literal text expected in output.",
   };
   const allowed = plan.extend({ steps: z.array(step.extend({ kind: z.enum(available) })).min(1) });
   const catalog = Object.fromEntries(available.map((k) => [k, tools[k]]));

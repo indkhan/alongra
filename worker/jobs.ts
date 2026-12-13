@@ -260,8 +260,10 @@ export class Jobs {
   async reconcile(id: string) {
     const j = this.get(id),
       action = j.steps[j.receipts.length];
-    if (j.state === "unconfirmed" && !j.intent && j.steps.at(-1)?.kind === "t3" && j.receipts.at(-1)?.ref) {
-      const proof = await this.env.reconcile(j, j.steps.at(-1)!);
+    const previous = j.steps[j.receipts.length - 1];
+    if (j.state === "unconfirmed" && !j.intent && previous?.kind === "t3" && j.receipts.at(-1)?.ref) {
+      if (!this.valid(j) || scope(j) !== j.approval) throw Error("Scope changed");
+      const proof = await this.env.reconcile(j, previous);
       if (proof) {
         const last = j.receipts.at(-1)!;
         last.evidence = redact(proof.evidence);
@@ -269,7 +271,15 @@ export class Jobs {
         last.verified = proof.verified;
         this.update(
           j,
-          proof.verified ? "done" : "unconfirmed",
+          !proof.verified
+            ? "unconfirmed"
+            : j.stopped
+              ? "cancelled"
+              : j.hold
+                ? "paused"
+                : action
+                  ? "scheduled"
+                  : "done",
           proof.verified ? undefined : "Inspect the checks before accepting the result.",
         );
       }

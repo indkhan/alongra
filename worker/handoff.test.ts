@@ -1,6 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Handoff } from "./handoff.js";
+test("T3 outcome checks require a known finished run and matching repository evidence", async () => {
+  let status = "running";
+  const adapter = new Handoff(async ([op]) =>
+    op === "list"
+      ? [{ projectId: "abc", threadId: "xyz", latestRunId: "run", status, link: "local" }]
+      : { messages: ["everything passed"] },
+  );
+  const inspect = (run?: string, file = "README.md", check = "# alongra") =>
+    adapter.inspect(process.cwd(), "abc", "xyz", run, file, check);
+  assert.equal((await inspect("run")).verified, false);
+  status = "completed";
+  assert.equal((await inspect()).verified, false);
+  assert.equal((await inspect("run", "../")).verified, false);
+  assert.equal((await inspect("run", "README.md", "missing proof 921")).verified, false);
+  assert.equal((await inspect("run")).verified, true);
+});
 test("T3 binds exact repo, file, project, thread and run across reconnect", async () => {
   const calls: string[][] = [];
   const adapter = new Handoff(async (args) => {

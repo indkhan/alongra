@@ -1,11 +1,26 @@
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
-import { realpathSync, statSync } from "node:fs";
+import { readFileSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
 import { z } from "zod";
 import type { Proof } from "./jobs.js";
 const git = promisify(execFile);
 const id = z.string().regex(/^[a-zA-Z0-9_-]+$/);
+function projectFile(cwd: string, file: string) {
+  const path = realpathSync(resolve(cwd, file));
+  const rel = relative(cwd, path);
+  if (rel.startsWith("..") || isAbsolute(rel) || !statSync(path).isFile()) throw Error("File not in project");
+  return path;
+}
+function contains(cwd: string, output?: string, expected?: string) {
+  if (!output || !expected) return false;
+  try {
+    const file = projectFile(cwd, output);
+    return statSync(file).size <= 2_000_000 && readFileSync(file, "utf8").includes(expected);
+  } catch {
+    return false;
+  }
+}
 type Thread = {
   threadId: string;
   projectId: string;
@@ -62,16 +77,14 @@ export class Handoff {
     attempt: string,
     files: string[],
     signal: AbortSignal,
+    output?: string,
+    expected?: string,
   ) {
     const target = await this.find(path);
     if (target.project !== project) throw Error("Project changed");
     if (thread && !target.threads.some((t) => t.threadId === thread)) throw Error("Thread mismatch");
-    for (const file of files) {
-      const path = realpathSync(resolve(target.cwd, file)),
-        rel = relative(target.cwd, path);
-      if (rel.startsWith("..") || isAbsolute(rel) || !statSync(path).isFile())
-        throw Error("File not in project");
-    }
+    for (const file of files) projectFile(target.cwd, file);
+    const canVerify = !!output && !!expected && !contains(target.cwd, output, expected);
     signal.throwIfAborted();
     const title = "alongra-" + id.parse(attempt);
     const prompt =
@@ -85,27 +98,37 @@ export class Handoff {
       prompt,
       signal,
     );
-    return { thread: id.parse(r.threadId ?? thread), run: r.runId ?? r.latestRunId, project };
+    if (thread && r.threadId && r.threadId !== thread) throw Error("Thread changed");
+    return { thread: id.parse(r.threadId ?? thread), run: r.runId ?? r.latestRunId, project, canVerify };
   }
-  async inspect(path: string, project: string, thread: string, run?: string): Promise<Proof> {
+  async inspect(
+    path: string,
+    project: string,
+    thread: string,
+    run?: string,
+    output?: string,
+    expected?: string,
+  ): Promise<Proof> {
     const t = await this.find(path);
     const row = t.threads.find((x) => x.threadId === thread);
     if (t.project !== project || !row || (run && row.latestRunId !== run))
       throw Error("Cannot identify the run");
-    const ref = JSON.stringify({ thread, project, run: run ?? row.latestRunId });
+    const ref = JSON.stringify({ thread, project, run, canVerify: !!output && !!expected });
     const report = await this.invoke(["show", id.parse(thread), "--messages", "3"], t.cwd);
     const status = await git("git", ["status", "--short"], { cwd: t.cwd, windowsHide: true });
     const diff = await git("git", ["diff", "--check"], { cwd: t.cwd, windowsHide: true }).then(
       () => "passed",
       () => "failed",
     );
+    const matched = !!run && ["completed", "idle"].includes(row.status) && contains(t.cwd, output, expected);
     return {
-      verified: false,
+      verified: matched && diff === "passed",
       ref,
       evidence: [
         row.status,
         row.link,
         "git diff --check " + diff,
+        matched ? "Expected file text confirmed" : "Outcome not independently confirmed",
         status.stdout,
         JSON.stringify(report.messages ?? report.summary ?? "").slice(-1800),
       ].join("\n"),

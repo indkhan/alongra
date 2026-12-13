@@ -117,6 +117,12 @@
               ><input id="destination" placeholder="Filename" /><button id="findProject" hidden>Find</button>
             </div>
             <select id="thread" hidden aria-label="T3 thread"></select>
+            <textarea
+              id="repoFiles"
+              hidden
+              placeholder="Input files in this repository, one per line (optional)"
+            ></textarea>
+            <input id="repoOutput" hidden placeholder="File to check in this repository (optional)" />
             <textarea id="payload" rows="3" placeholder="Contents"></textarea>
             <div class="line">
               <input id="expect" placeholder="Expected text" /><button id="draft">Preview</button>

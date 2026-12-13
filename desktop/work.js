@@ -72,7 +72,8 @@
               ? "Arguments"
               : "PowerShell script";
     get("payload").hidden = ["site", "login", "takeover"].includes(k);
-    get("expect").hidden = ["file", "takeover", "t3", "login"].includes(k);
+    get("expect").hidden = ["file", "takeover", "login"].includes(k);
+    get("repoFiles").hidden = get("repoOutput").hidden = k !== "t3";
     get("findProject").hidden = k !== "t3";
     get("thread").hidden = true;
   };
@@ -99,7 +100,11 @@
         project,
         thread: get("thread").value || undefined,
         brief: value,
-        files: [],
+        files: get("repoFiles")
+          .value.split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        output: get("repoOutput").value.trim() || undefined,
       });
     }
     const summary = names[k] + " " + target;

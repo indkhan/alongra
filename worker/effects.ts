@@ -19,6 +19,7 @@ const handoff = z.strictObject({
   thread: z.string().optional(),
   brief: z.string().min(1),
   files: z.array(z.string()).default([]),
+  output: z.string().min(1).optional(),
 });
 export function artifact(root: string, id: string, name: string) {
   if (
@@ -181,6 +182,8 @@ export class Effects implements Executor {
           j.intent!,
           h.files,
           signal,
+          h.output,
+          s.check,
         );
         return {
           verified: false,
@@ -240,8 +243,8 @@ export class Effects implements Executor {
       const ref = j.intent ? undefined : j.receipts.at(-1)?.ref;
       const matches = t.threads.filter((r) => r.title === "alongra-" + j.intent);
       if (!ref && matches.length !== 1) return;
-      const { thread, run } = ref ? JSON.parse(ref) : { thread: matches[0]!.threadId };
-      return this.t3.inspect(s.target, h.project, thread, run);
+      const { thread, run, canVerify } = ref ? JSON.parse(ref) : { thread: matches[0]!.threadId };
+      return this.t3.inspect(s.target, h.project, thread, run, canVerify ? h.output : undefined, s.check);
     }
   }
   async undo(j: Job) {
