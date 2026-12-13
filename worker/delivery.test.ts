@@ -112,6 +112,18 @@ test("hold offers in all focus modes, remind once on a distinct return, then ret
   delivery.pick();
   assert.equal(s.get(c.id)?.state, "expired");
 });
+test("a hidden panel or suspended suggestions cannot count as a rejection", (t) => {
+  const { r, s, delivery, c, focus, advance } = fixture();
+  t.after(() => r.close());
+  focus(1);
+  delivery.visible(c.id);
+  advance(2000);
+  delivery.hidden(c.id);
+  advance(60000);
+  assert.equal(delivery.pick(false), undefined);
+  assert.equal(delivery.pick()?.id, c.id);
+  assert.equal(s.policy(c.kind, 70000).count, 0);
+});
 test("elsewhere requires owner mode, proven kind and sure match; Never survives more evidence", (t) => {
   const { r, s, delivery, c, focus } = fixture();
   t.after(() => r.close());

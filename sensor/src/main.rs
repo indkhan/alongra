@@ -1,6 +1,6 @@
+mod attention;
 mod ocr;
 mod text;
-mod attention;
 use serde_json::{Value, json};
 use std::io::{self, BufRead};
 use windows::{

@@ -1,5 +1,4 @@
 import { join } from "node:path";
-import { existsSync } from "node:fs";
 import { z } from "zod";
 import { Attention, localJudge } from "./attention.js";
 import { Delivery } from "./delivery.js";
@@ -26,6 +25,8 @@ export class Followups {
   private next = new Map<string, number>();
   private status = new Map<string, string>();
   private last = "";
+  private lastCue?: string;
+  private lastVisible = 0;
   private lastBeat = 0;
   private whatsapp?: WhatsApp;
   private startTime = Date.now();
@@ -46,6 +47,7 @@ export class Followups {
   start() {
     if (this.timer) return;
     if (!this.s.setting("since")) this.s.setting("since", String(this.startTime));
+    for (const c of this.s.cards()) if (c.shown !== undefined) this.delivery.hidden(c.id);
     this.enabled = this.s.setting("on") === "1";
     if (this.enabled)
       for (const source of sources.options) if (this.s.setting(source) === "1") this.startReader(source);
@@ -180,7 +182,10 @@ export class Followups {
   }
   private publish() {
     if (this.abort.signal.aborted) return;
-    const cue = this.delivery.pick();
+    if (this.lastCue && Date.now() - this.lastVisible > 2500) this.delivery.hidden(this.lastCue);
+    const cue = this.delivery.pick(this.enabled);
+    if (this.lastCue && cue?.id !== this.lastCue) this.delivery.hidden(this.lastCue);
+    this.lastCue = cue?.id;
     const cards = this.s
       .cards()
       .filter((c) => this.delivery.valid(c) && (!c.parent || this.s.get(c.parent)?.state === "open"))
@@ -240,8 +245,12 @@ export class Followups {
       } else if (m.op === "history" && this.enabled) this.s.history(20);
       else if (m.op === "older" && this.readers.has("WhatsApp"))
         await this.whatsapp!.scan(this.readers.get("WhatsApp")!.signal, 250, true);
-      else if (m.op === "visible") this.delivery.visible(id);
-      else {
+      else if (m.op === "visible") {
+        if (this.lastCue === id) {
+          this.lastVisible = Date.now();
+          this.delivery.visible(id);
+        }
+      } else {
         const c = this.s.get(id);
         if (!c || !this.delivery.valid(c) || c.updated !== m.updated) throw Error();
         if (m.op === "close") this.delivery.close(id);

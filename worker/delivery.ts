@@ -148,7 +148,7 @@ export class Delivery {
       });
     }
   }
-  pick() {
+  pick(offers = true) {
     const now = this.clock(),
       current = this.r.current(),
       state = this.r.now(),
@@ -165,7 +165,7 @@ export class Delivery {
           return { ...c, placement: "tap" as const };
         continue;
       }
-      if (c.type !== "offer") continue;
+      if (!offers || c.type !== "offer") continue;
       const p = s.policy(c.kind, now);
       if (p.mode === "silent" || p.mode === "off") continue;
       const source = this.r.corpus().evidence(c.source)!;
@@ -176,6 +176,10 @@ export class Delivery {
         current.item === c.scope;
       if (c.reminded !== undefined && !at && !c.left) {
         c.left = true;
+        s.save(c);
+      }
+      if (c.shown !== undefined && now - c.shown >= 15000 && c.placement === "source" && !at) {
+        delete c.shown;
         s.save(c);
       }
       if (c.shown !== undefined && now - c.shown >= 15000) {
@@ -200,6 +204,13 @@ export class Delivery {
     if (!c || id !== c.id || c.shown !== undefined) return;
     c.shown = this.clock();
     this.s.save(c);
+  }
+  hidden(id: string) {
+    const c = this.s.get(id);
+    if (c?.state === "open" && c.shown !== undefined) {
+      delete c.shown;
+      this.s.save(c);
+    }
   }
   close(id: string) {
     const c = this.s.get(id);
