@@ -97,7 +97,7 @@ export class Crew {
         a.id !== old.id ||
         a.version !== version ||
         hash(definition.parse(old)) !== hash(d) ||
-        !a.refs.every((i) => this.db.attention.current(i))
+        !a.refs.every((i) => this.validExample(i))
       )
         throw Error("Rehearse the current definition");
     }
@@ -115,6 +115,10 @@ export class Crew {
     this.jobs.enforce();
     this.changed();
     return m;
+  }
+  private validExample(id: string) {
+    const d = this.db.evidence(id);
+    return !!d?.text && (d.source === "screen" || this.db.attention.current(id));
   }
   async rehearse(m: Member) {
     this.rehearsal = undefined;
@@ -136,7 +140,7 @@ export class Crew {
       });
     }
     const refs = results.map((x) => x.id);
-    if (!refs.every((id) => this.db.attention.current(id))) throw Error("Rehearsal sources changed");
+    if (!refs.every((id) => this.validExample(id))) throw Error("Rehearsal sources changed");
     if (results.some((x) => x.act) && results.some((x) => !x.act))
       this.rehearsal = { id: m.id, version: m.version, refs };
     return { results, ready: !!this.rehearsal };
@@ -180,14 +184,22 @@ export class Crew {
   }
   private async run(m: Member, o: Ownership, request: string, prior?: Job) {
     if (this.store.known(o.key) || !this.store.current(o, this.clock())) return;
-    if (!o.refs.length && m.source) o.refs = this.store.inputs(m.source, 0, 5).map((x) => x.id);
+    if (!o.refs.length && m.source)
+      o.refs = this.store.inputs(m.source, 0, 5, m.source === "screen").map((x) => x.id);
     const inputs = o.refs.map((id) => this.db.evidence(id)!);
     if (m.source && !inputs.length) throw Error("Source unavailable");
     const restricted = inputs.some((d) => d.localOnly || d.expires || d.source === "screen");
     const tools = m.tools.filter((k) => !restricted || k === "file" || k === "report");
     if (!tools.length) throw Error("No eligible tools");
     const model = m.model ?? configuration().models.orchestrator;
+    const experience = this.store.procedures().find((p) => p.id === m.procedure);
+    if (experience) o.procedure = experience.id;
     const context = {
+      optionalExperience: experience && {
+        description: experience.description,
+        steps: experience.steps,
+        pitfalls: experience.pitfalls,
+      },
       instruction: m.instruction,
       lessons: m.lessons,
       facts: o.facts,

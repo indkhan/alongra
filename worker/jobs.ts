@@ -135,7 +135,12 @@ export class Jobs {
       const db = this.record.corpus(),
         o = j.crew,
         m = db.crew.get(o.id);
-      if (!m || !db.crew.current(o, this.clock()) || j.steps.some((s) => !m.tools.some((t) => t === s.kind)))
+      if (
+        !m ||
+        !db.crew.current(o, this.clock()) ||
+        (o.procedure && !db.crew.procedures().some((p) => p.id === o.procedure)) ||
+        j.steps.some((s) => !m.tools.some((t) => t === s.kind))
+      )
         return false;
       for (const id of o.refs) {
         const d = db.evidence(id);

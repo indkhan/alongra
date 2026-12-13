@@ -2,6 +2,7 @@ import { z } from "zod";
 import { join } from "node:path";
 import { answer, cite, type Answer } from "./answer.js";
 import { assistant, embedding } from "./brain.js";
+import { learnProcedure, projectCrew } from "./procedures.js";
 import { dream } from "./dream.js";
 import { Notebook } from "./notebook.js";
 import { changeServer, configuration, home, name } from "./settings.js";
@@ -40,6 +41,8 @@ export class Session {
       const controller = (this.background = new AbortController());
       try {
         await dream(this.r, this.notes(), controller.signal);
+        await learnProcedure(this.r, controller.signal);
+        projectCrew(this.r, this.root);
         db.attention.setting("review-day", today);
         this.overview();
       } catch {
@@ -89,6 +92,7 @@ export class Session {
   forget(id: string) {
     this.cancel(true);
     this.r.forget(id);
+    projectCrew(this.r, this.root);
     if (this.r.corpus().purgePending()) this.notes().refresh();
     this.overview();
   }
@@ -143,6 +147,8 @@ export class Session {
       const cfg = configuration();
       if (m.action === "dream") {
         const count = await dream(this.r, this.notes(), signal);
+        await learnProcedure(this.r, signal);
+        projectCrew(this.r, this.root);
         this.overview();
         this.send({ statusLine: "Local review complete · " + count + " new notes" });
       } else if (m.action === "ask") {

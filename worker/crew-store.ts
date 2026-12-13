@@ -45,10 +45,20 @@ export type Ownership = {
   version: number;
   key: string;
   refs: string[];
+  procedure?: string;
   until?: number;
   automatic: boolean;
   reason: string;
   facts: string[];
+};
+export type Procedure = {
+  id: string;
+  description: string;
+  steps: string[];
+  pitfalls: string;
+  records: string[];
+  jobs: string[];
+  when: number;
 };
 export class CrewStore {
   constructor(private db: DatabaseSync) {
@@ -68,10 +78,51 @@ export class CrewStore {
  CREATE TRIGGER IF NOT EXISTS expire_crew_input AFTER UPDATE OF body ON records WHEN new.body IS NULL BEGIN
  DELETE FROM jobs WHERE EXISTS(SELECT 1 FROM json_each(jobs.data,'$.crew.refs') WHERE value=old.id);
  END;
+ CREATE TABLE IF NOT EXISTS procedures(id TEXT PRIMARY KEY,data TEXT);
+ CREATE TABLE IF NOT EXISTS removed_procedures(id TEXT PRIMARY KEY);
+ CREATE TRIGGER IF NOT EXISTS forget_procedure AFTER DELETE ON procedures BEGIN
+ INSERT OR IGNORE INTO removed_procedures VALUES(old.id);
+ DELETE FROM jobs WHERE data->'crew'->>'procedure'=old.id;
+ END;
+ CREATE TRIGGER IF NOT EXISTS forget_trace AFTER DELETE ON jobs BEGIN
+ DELETE FROM procedures WHERE EXISTS(SELECT 1 FROM json_each(procedures.data,'$.jobs') WHERE value=old.id);
+ END;
+ CREATE TRIGGER IF NOT EXISTS undo_trace AFTER UPDATE ON jobs WHEN old.data->>'state'='done' AND new.data->>'state'<>'done' BEGIN
+ DELETE FROM procedures WHERE EXISTS(SELECT 1 FROM json_each(procedures.data,'$.jobs') WHERE value=old.id);
+ END;
+ CREATE TRIGGER IF NOT EXISTS forget_moment AFTER DELETE ON records BEGIN
+ DELETE FROM procedures WHERE EXISTS(SELECT 1 FROM json_each(procedures.data,'$.records') WHERE value=old.id);
+ END;
+ CREATE TRIGGER IF NOT EXISTS expire_moment AFTER UPDATE OF body ON records WHEN new.body IS NULL BEGIN
+ DELETE FROM procedures WHERE EXISTS(SELECT 1 FROM json_each(procedures.data,'$.records') WHERE value=old.id);
+ END;
  CREATE TABLE IF NOT EXISTS crew_effects(key TEXT PRIMARY KEY,job TEXT,operation TEXT);
  `);
   }
+  procedures(): Procedure[] {
+    return this.db
+      .prepare("SELECT data FROM procedures ORDER BY rowid DESC")
+      .all()
+      .map((row) => JSON.parse(String(row.data)));
+  }
+  addProcedure(p: Procedure) {
+    return !!this.db
+      .prepare("INSERT OR IGNORE INTO procedures SELECT ?,? WHERE ? NOT IN removed_procedures")
+      .run(p.id, JSON.stringify(p), p.id).changes;
+  }
+  removeProcedure(id: string) {
+    this.db.prepare("DELETE FROM procedures WHERE id=?").run(id);
+  }
+  removed() {
+    return this.db
+      .prepare("SELECT id FROM removed_procedures")
+      .all()
+      .map((x) => String(x.id));
+  }
   exclude() {
+    this.db.exec(
+      "DELETE FROM procedures WHERE EXISTS(SELECT 1 FROM json_each(procedures.data,'$.records') WHERE value IN excluded)",
+    );
     this.db.exec(
       "DELETE FROM jobs WHERE EXISTS(SELECT 1 FROM json_each(jobs.data,'$.crew.refs') WHERE value IN excluded)",
     );
@@ -154,10 +205,10 @@ export class CrewStore {
       .prepare(
         `SELECT id,ingested FROM records r WHERE id NOT IN excluded AND body IS NOT NULL AND meta->>'source'=? AND ingested>=?
  AND (?=0 OR meta->>'mode'='live' OR meta->>'source'='screen')
- AND rowid=(SELECT rowid FROM records WHERE item=r.item ORDER BY ts DESC,rowid DESC LIMIT 1)
+ AND ((?=0 AND meta->>'source'='screen') OR rowid=(SELECT rowid FROM records WHERE item=r.item ORDER BY ts DESC,rowid DESC LIMIT 1))
  ORDER BY ingested DESC,rowid DESC LIMIT ?`,
       )
-      .all(source, since, Number(live), limit)
+      .all(source, since, Number(live), Number(live), limit)
       .map((x) => ({ id: String(x.id), at: Number(x.ingested) }));
   }
 }
