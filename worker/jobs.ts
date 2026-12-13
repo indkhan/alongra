@@ -143,7 +143,14 @@ export class Jobs {
             s.kind === "mcp" &&
             (!m.connector || s.target !== m.connector || JSON.parse(s.value).binding !== m.binding),
         ) ||
-        (o.procedure && !db.crew.procedures().some((p) => p.id === o.procedure)) ||
+        (o.procedure &&
+          !db.crew
+            .procedures()
+            .some(
+              (p) =>
+                p.id === o.procedure &&
+                (p.workspaceOnly === false || j.grants.every((g) => g === "workspace")),
+            )) ||
         j.steps.some((s) => !m.tools.some((t) => t === s.kind))
       )
         return false;

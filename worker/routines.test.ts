@@ -3,10 +3,54 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { learnProcedure } from "./procedures.js";
 import { Crew, type Planner } from "./crew.js";
 import { Jobs, type Executor } from "./jobs.js";
 import { FocusRecord } from "./record.js";
 import { Delivery } from "./delivery.js";
+test("private procedure limits survive reuse and forgetting removes all descendants", async (t) => {
+  const r = new FocusRecord(":memory:"),
+    jobs = new Jobs(r, env);
+  t.after(() => r.close());
+  const db = r.corpus();
+  const id = "a".repeat(64);
+  db.crew.addProcedure({
+    id,
+    workspaceOnly: true,
+    records: [],
+    jobs: [],
+    when: Date.now(),
+    description: "Private",
+    steps: ["Prepare"],
+    pitfalls: "",
+  });
+  const c = new Crew(r, jobs, undefined, Date.now, async (...args) => {
+    assert.deepEqual(args[4], ["file"]);
+    return planner(...args);
+  });
+  const first = c.save({ name: "First", instruction: "Prepare", tools: ["file", "site"], procedure: id });
+  const j = await c.direct(first, "Draft");
+  assert.ok(j);
+  jobs.approve(j.id, 1);
+  await jobs.tick();
+  const derived = await learnProcedure(r, new AbortController().signal, j.id, async () => ({
+    examples: [1],
+    description: "Derived",
+    steps: ["Prepare again"],
+    pitfalls: "",
+  }));
+  assert.ok(derived?.workspaceOnly);
+  const next = c.save({
+    name: "Second",
+    instruction: "Prepare",
+    tools: ["file", "site"],
+    procedure: derived.id,
+  });
+  assert.ok(await c.direct(next, "Draft again"));
+  db.crew.removeProcedure(id);
+  assert.deepEqual(db.crew.procedures(), []);
+  assert.deepEqual(jobs.list(), []);
+});
 const day = 86400000;
 const schedule = {
   zone: "UTC",

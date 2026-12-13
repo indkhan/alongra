@@ -41,6 +41,7 @@ export class History {
     this.db.exec(`
       PRAGMA journal_mode=WAL;
       PRAGMA secure_delete=ON;
+      PRAGMA recursive_triggers=ON;
       PRAGMA busy_timeout=3000;
       CREATE TABLE IF NOT EXISTS records(
         id TEXT PRIMARY KEY, item TEXT NOT NULL, ts INTEGER NOT NULL, ingested INTEGER NOT NULL,

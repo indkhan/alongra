@@ -198,7 +198,11 @@ export class Crew {
       o.refs = this.store.inputs(m.source, 0, 5, m.source === "screen").map((x) => x.id);
     const inputs = o.refs.map((id) => this.db.evidence(id)!);
     if (m.source && !inputs.length) throw Error("Source unavailable");
-    const restricted = inputs.some((d) => d.localOnly || d.expires || d.source === "screen");
+    const experience = this.store.procedures().find((p) => p.id === m.procedure);
+    if (experience) o.procedure = experience.id;
+    const restricted =
+      (experience && experience.workspaceOnly !== false) ||
+      inputs.some((d) => d.localOnly || d.expires || d.source === "screen");
     let connected: ReadTool[] = [];
     const connector = m.connector;
     if (!restricted && connector && m.tools.includes("mcp")) {
@@ -221,8 +225,6 @@ export class Crew {
     );
     if (!tools.length) throw Error("No eligible tools");
     const model = m.model ?? configuration().models.orchestrator;
-    const experience = this.store.procedures().find((p) => p.id === m.procedure);
-    if (experience) o.procedure = experience.id;
     const heartbeat = m.heartbeat && !m.wake && !o.reason.startsWith("Follow up");
     const context = {
       ...(heartbeat
@@ -262,6 +264,8 @@ export class Crew {
         step.value = JSON.stringify({ ...spec, binding: m.binding });
       }
     }
+    if (experience && !this.store.procedures().some((p) => p.id === experience.id))
+      throw Error("Procedure removed");
     if (prior && this.jobs.get(prior.id).version !== prior.version) throw Error("Stale correction");
     const job = this.jobs.propose(request, model, p, undefined, undefined, [], o, prior);
 

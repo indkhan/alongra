@@ -55,6 +55,7 @@ export type Ownership = {
   facts: string[];
 };
 export type Procedure = {
+  workspaceOnly: boolean;
   id: string;
   description: string;
   steps: string[];

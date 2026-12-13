@@ -89,7 +89,20 @@ export async function learnProcedure(r: FocusRecord, signal: AbortSignal, exampl
   if (records.some((id) => !r.corpus().evidence(id)?.text) || ids.some((id) => db.job(id)?.state !== "done"))
     return;
   const id = hash("skill", records.sort(), ids.sort());
+  const workspaceOnly =
+    records.length > 0 ||
+    ids.some((id) => {
+      const j: Job = db.job(id);
+      const parent = j.crew?.procedure;
+      if (parent && store.procedures().find((p) => p.id === parent)?.workspaceOnly !== false) return true;
+      if (j.lessons?.length || j.offerId) return true;
+      return [...(j.source ? [j.source] : []), ...(j.crew?.refs ?? [])].some((ref) => {
+        const d = db.evidence(ref);
+        return !d || d.localOnly || d.expires || d.source === "screen";
+      });
+    });
   const p = {
+    workspaceOnly,
     id,
     description: redact(data.description),
     steps: data.steps.map(redact),

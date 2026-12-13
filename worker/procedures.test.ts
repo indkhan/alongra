@@ -41,7 +41,7 @@ test("procedures need repeated evidence or a verified owner example, never conta
   now += 5000;
   focus();
   const skill = await learnProcedure(r, sig, undefined, async () => result);
-  assert.ok(skill);
+  assert.ok(skill?.workspaceOnly);
   projectCrew(r, root);
   const path = join(root, "procedures", skill.id, "SKILL.md");
   assert.doesNotMatch(readFileSync(path, "utf8"), /private phrase/);
@@ -60,6 +60,7 @@ test("procedures need repeated evidence or a verified owner example, never conta
   db.saveJob(job);
   const p = await learnProcedure(r, sig, job.id, async () => ({ ...result, examples: [1] }));
   assert.ok(p);
+  assert.equal(p.workspaceOnly, false);
   projectCrew(r, root);
   db.saveJob({ ...job, version: 2, state: "undone" } as typeof job);
   assert.equal(db.crew.procedures().length, 0);
