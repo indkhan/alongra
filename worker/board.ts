@@ -146,10 +146,9 @@ export class Board {
               s.value = JSON.stringify({ ...spec, binding: info.binding });
             }
           }
-          if (
-            redact(JSON.stringify(proposal)).includes("[redacted]") &&
-            !JSON.stringify(proposal).includes("[redacted]")
-          )
+          if (process.argv.includes("--desktop-replay") && proposal.steps.some((s) => s.kind !== "file"))
+            throw Error("Replay only allows workspace files");
+          if (redact(JSON.stringify(proposal).replaceAll("[redacted]", "")).includes("[redacted]"))
             throw Error("Sensitive proposal");
           this.jobs.propose(
             request,

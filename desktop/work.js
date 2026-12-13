@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   const call = (op, fields = {}) => send("work", { op, ...fields });
   let jobs = [],
     current,
@@ -158,7 +158,9 @@
     ).length;
     get("work").textContent = "Tasks" + (active ? " · " + active : "");
     const opened = new Set([...root.querySelectorAll("details[open]")].map((d) => d.dataset.id));
-    const dates = new Map([...root.querySelectorAll("input")].map((d) => [d.dataset.id, d.value]));
+    const dates = new Map(
+      [...root.querySelectorAll("input:not([hidden])")].map((d) => [d.dataset.id, d.value]),
+    );
     root.replaceChildren();
     for (const j of jobs) {
       const id = j.id,
@@ -172,7 +174,13 @@
         j.state === "pending" ? "I can get this done" : j.state === "done" ? "Verified" : j.state,
       );
       status.className = "label";
-      line.append(status, element("small", j.receipts.length + " / " + j.steps.length + " steps"));
+      line.append(
+        status,
+        element(
+          "small",
+          j.receipts.length + " / " + j.steps.length + (j.steps.length === 1 ? " step" : " steps"),
+        ),
+      );
       article.append(line, element("p", j.summary));
       const details = element("details", "");
       details.dataset.id = id;
@@ -204,7 +212,10 @@
         date.type = "datetime-local";
         date.dataset.id = id;
         date.value = dates.get(id) || "";
-        date.title = "Leave empty to run now";
+        date.title = "Run at this local date and time";
+        date.setAttribute("aria-label", date.title);
+        date.hidden = !dates.has(id);
+        date.required = !date.hidden;
         if (
           j.grants.includes("host-terminal") ||
           j.grants.includes("t3") ||
@@ -213,21 +224,30 @@
           j.steps.some((s) => ["click", "fill"].includes(s.kind))
         )
           details.open = true;
-        actions.append(
-          btn(
-            "Go ahead",
-            () => {
-              if (date.reportValidity())
-                call("approve", {
-                  id,
-                  version: j.version,
-                  due: date.value ? new Date(date.value).getTime() : 0,
-                });
-            },
-            "primary",
-          ),
+        const run = btn(
+          date.hidden ? "Go ahead" : "Schedule task",
+          () => {
+            if (date.reportValidity())
+              call("approve", {
+                id,
+                version: j.version,
+                due: date.value ? new Date(date.value).getTime() : 0,
+              });
+          },
+          "primary",
         );
-        if (!j.grants.includes("host-screen")) actions.append(date);
+        actions.append(run);
+        if (!j.grants.includes("host-screen")) {
+          const schedule = btn(date.hidden ? "Schedule" : "Run now instead", () => {
+            date.hidden = !date.hidden;
+            date.required = !date.hidden;
+            schedule.textContent = date.hidden ? "Schedule" : "Run now instead";
+            run.textContent = date.hidden ? "Go ahead" : "Schedule task";
+            if (date.hidden) date.value = "";
+            else date.focus();
+          });
+          actions.append(date, schedule);
+        }
         actions.append(
           btn("Change", () => {
             get("goal").value = j.request;
