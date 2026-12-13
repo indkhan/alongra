@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { hash } from "./store.js";
+import { mkdirSync } from "node:fs";
 import { Calls, CallGate, notetaker } from "./calls.js";
 import { FocusRecord } from "./record.js";
 import { DatabaseSync } from "node:sqlite";
@@ -7,6 +9,44 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
+test("interrupted Whisper resumes from opted-in storage without a live offer", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "call-retry-")),
+    r = new FocusRecord(":memory:");
+  const item = "12ab5678-9876-1234-9876-123456789012",
+    key = hash("Call", "local", item);
+  mkdirSync(join(root, "calls"));
+  writeFileSync(join(root, "calls", item + ".flac"), "fixture");
+  r.ingest({
+    t: "revision",
+    ts: 1,
+    source: "Call",
+    item,
+    account: "local",
+    title: "Room",
+    text: "",
+    revision: "audio",
+    mode: "live",
+    localOnly: true,
+  });
+  const c = new Calls(
+    r,
+    root,
+    () => {},
+    () => {},
+    undefined,
+    () => false,
+    async () => "Recovered",
+  );
+  t.after(async () => {
+    await c.close();
+    r.close();
+    rmSync(root, { recursive: true, force: true });
+  });
+  assert.equal(r.corpus().has(hash(key, "transcript")), false);
+  c.arm(true);
+  await setImmediate();
+  assert.equal(r.corpus().evidence(hash(key, "transcript"))?.mode, "reconnect");
+});
 const s = { app: "Zoom.exe", title: "Room", pid: 7, hwnd: "10", controls: true, duplex: true };
 test("duplex and real call controls must remain continuously present, independent of title", () => {
   for (const bad of [

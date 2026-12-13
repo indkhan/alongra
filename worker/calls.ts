@@ -129,12 +129,52 @@ export class Calls {
       if (this.r.corpus().suppressed(hash("Call", "local", f.slice(0, -5)))) unlinkSync(join(this.folder, f));
     }
   }
+  private async recover() {
+    if (!existsSync(this.folder)) return;
+    const db = this.r.corpus();
+    for (const f of readdirSync(this.folder)) {
+      if (!this.enabled || this.abort.signal.aborted) return;
+      if (!/^[a-f0-9-]{36}\.flac$/.test(f)) continue;
+      const item = f.slice(0, -5),
+        key = hash("Call", "local", item),
+        id = hash(key, "audio"),
+        d = db.evidence(id);
+      if (!d || !db.attention.current(id)) continue;
+      try {
+        const text = await this.transcribe(join(this.folder, f), this.abort.signal, true);
+        this.abort.signal.throwIfAborted();
+        if (!db.attention.current(id)) continue;
+        this.r.ingest({
+          t: "revision",
+          ts: d.ts,
+          source: "Call",
+          account: "local",
+          item,
+          app: d.app,
+          title: d.title,
+          localOnly: true,
+          revision: "transcript",
+          mode: "reconnect",
+          text: text.slice(0, 131072),
+        });
+      } catch {
+        if (!this.abort.signal.aborted) this.notice("Could not resume a saved call. Check local Whisper.");
+        return;
+      }
+    }
+  }
   get recording() {
     return !!this.active;
   }
   arm(enable: boolean) {
     this.enabled = enable;
     if (!enable) this.observe();
+    else if (!this.pending.size) {
+      const recovery = this.recover()
+        .catch(() => this.notice("Call storage unavailable."))
+        .finally(() => this.pending.delete(recovery));
+      this.pending.add(recovery);
+    }
     this.update();
   }
   observe(s?: Signal, now = Date.now()) {
@@ -196,7 +236,7 @@ export class Calls {
         if (this.abort.signal.aborted) return;
         const text = await this.transcribe(file, this.abort.signal, true);
         this.abort.signal.throwIfAborted();
-        if (text.trim()) store(text, "transcript");
+        store(text, "transcript");
         this.notice(text.trim() ? "Local call notes ready." : "No speech found.");
       })
       .catch(() => {
