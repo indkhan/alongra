@@ -577,3 +577,93 @@ article p {
 #board .primary {
   white-space: nowrap;
 }
+footer {
+  flex-wrap: wrap;
+}
+#glance {
+  width: 100%;
+  display: block;
+  text-align: left;
+  background: #332820;
+  color: var(--peach);
+  padding: 10px 12px;
+  margin: 7px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hasCue #expand i {
+  background: var(--orange);
+  box-shadow: 0 0 0 4px #fb923c26;
+}
+#attention button:not(.primary),
+#attention summary {
+  color: var(--peach);
+}
+#attention summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+#attention small {
+  color: var(--muted);
+}
+#attention .late {
+  color: #fda4af;
+}
+#attention .line {
+  flex-wrap: wrap;
+}
+#watchTitle {
+  width: 100%;
+  box-sizing: border-box;
+}
+#watchForm,
+.followCard {
+  margin: 9px 0;
+  padding: 12px 14px;
+  background: #252529;
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+}
+.followCard.offer {
+  background: linear-gradient(115deg, #332820, #252529);
+  border-color: #945022;
+}
+.followCard .label {
+  color: var(--peach);
+  flex: 1;
+}
+.followCard.result .label {
+  color: #86efac;
+}
+.followCard.theirs .label {
+  color: #a5b4fc;
+}
+.followCard h3 {
+  margin: 6px 0;
+  font-size: 14px;
+  font-weight: 550;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.followCard pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  max-height: 160px;
+  overflow: auto;
+}
+.followCard details {
+  margin: 7px 0;
+}
+#followSettings {
+  margin-top: 12px;
+}
+#readers .line {
+  border-top: 1px solid var(--edge);
+  padding-top: 6px;
+}
+#attention button:focus-visible,
+#glance:focus-visible {
+  outline: 1px solid var(--peach);
+}

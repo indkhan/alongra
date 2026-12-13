@@ -51,6 +51,7 @@
           <span class="label">Now</span><span id="now"></span><span id="detail"></span>
         </div>
         <p id="notice" role="status" hidden></p>
+        <button id="glance" hidden></button>
         <div id="borrow" class="line" hidden>Borrowing your screen <button id="stopBorrow">Stop</button></div>
         <div class="line" id="progress" hidden>
           <span id="feedback" role="status"></span><button id="cancel" hidden>Stop</button>
@@ -81,6 +82,7 @@
             >On this device
           </button>
           <button id="notes">Notebook</button>
+          <button id="follow">Follow-ups</button>
           <button id="work">Tasks</button>
           <button id="accounts">Accounts</button>
           <span id="shortcut"></span><button id="escape" title="Return to pill"><kbd>Esc</kbd></button>
@@ -89,6 +91,49 @@
           Watching reads the active window’s title, site and visible text. Pinning can use local OCR if text
           is missing. Images are discarded. Text expires after 14 days. Titles and sites stay until forgotten.
         </p>
+        <section id="attention" class="sheet" hidden>
+          <div class="line">
+            <strong>Follow-ups</strong><button id="newWatch">+ Reminder</button
+            ><button class="dismiss">Done</button>
+          </div>
+          <form id="watchForm" hidden>
+            <input id="watchTitle" required maxlength="240" placeholder="What should I follow up on?" />
+            <div class="line">
+              <input id="watchDate" required type="datetime-local" aria-label="First check" /><label
+                ><input id="siteWatch" type="checkbox" /> Check a site</label
+              >
+            </div>
+            <div id="siteFields" hidden>
+              <div class="line">
+                <input id="watchUrl" placeholder="https://" type="url" /><input
+                  id="watchText"
+                  placeholder="Text to look for"
+                />
+              </div>
+              <small
+                >Open this page in a separate Chrome profile every 30 minutes until the text appears.</small
+              >
+            </div>
+            <div class="line">
+              <button class="primary" type="submit">Save reminder</button
+              ><button id="cancelWatch" type="button">Cancel</button>
+            </div>
+          </form>
+          <div id="followList"></div>
+          <details id="followSettings">
+            <summary>Sources and activity</summary>
+            <p>
+              Look for follow-ups locally in new records and watched windows. Screen suggestions stay hidden
+              for their first week.
+            </p>
+            <div class="line">
+              <button id="enableFollow" class="primary"></button
+              ><button id="recentHistory">Review 20 recent history items</button>
+            </div>
+            <div id="readers"></div>
+            <p id="followStats"></p>
+          </details>
+        </section>
         <section id="board" class="sheet" hidden>
           <div class="line"><strong>Tasks</strong><button class="dismiss">Done</button></div>
           <textarea id="goal" rows="2" maxlength="4096" placeholder="What should I get done?"></textarea>
@@ -223,5 +268,6 @@
     <script src="view.js"></script>
     <script src="knowledge.js"></script>
     <script src="work.js"></script>
+    <script src="follow.js"></script>
   </body>
 </html>

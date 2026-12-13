@@ -13,6 +13,22 @@ module.exports = async function replay(win) {
       $(id).value = value;
       $(id).dispatchEvent(new Event("input", { bubbles: true }));
     };
+    if (second === 3) {
+      document.querySelector(".followCard.watch button").click();
+      await wait(() => !document.querySelector(".followCard.watch"), "cancel reminder");
+      $("enableFollow").click();
+      await wait(() => $("readers").children.length === 7, "start triage");
+      $("enableFollow").click();
+      await wait(() => !$("readers").children.length, "pause triage");
+      document.querySelector(".followCard.offer .primary").click();
+      await wait(
+        () => document.querySelector(".job.done")?.textContent.includes("draft.txt"),
+        "accept draft",
+      );
+      $("follow").click();
+      await wait(() => !document.querySelector(".followCard.offer"), "one acceptance");
+      return;
+    }
     if (!second) {
       $("accounts").click();
       if ($("connections").hidden || $("service").options.length !== 6) throw Error("Connections");
@@ -90,6 +106,14 @@ module.exports = async function replay(win) {
     await wait(() => document.querySelector(".job.scheduled"), "scheduled");
     document.querySelector(".job.scheduled .stop").click();
     await wait(() => document.querySelector(".job.cancelled"), "cancel");
+    $("follow").click();
+    $("newWatch").click();
+    fill("watchTitle", "Check the ceramic samples with Lena");
+    fill("watchDate", "2099-12-01T10:00");
+    $("watchForm").requestSubmit();
+    await wait(() => document.querySelector(".followCard.watch"), "save reminder");
+    $("followSettings").open = true;
+    $("attention").scrollIntoView();
   };
   const run = (second) => win.webContents.executeJavaScript("(" + check.toString() + ")(" + second + ")");
   await run(false);
@@ -98,7 +122,10 @@ module.exports = async function replay(win) {
   await new Promise((resolve) => setTimeout(resolve, 450));
   require("node:fs").writeFileSync("dist/task-plan.png", (await win.webContents.capturePage()).toPNG());
   await run(2);
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  require("node:fs").writeFileSync("dist/followups.png", (await win.webContents.capturePage()).toPNG());
+  await run(3);
   console.log(
-    "Desktop passed: paused, accounts, notebook, search, answer, citation, correction, Forget, plan, file, undo, schedule, cancel",
+    "Desktop passed: paused, accounts, notebook, search, answer, citation, correction, Forget, plan, file, undo, schedule, cancel, reminder, suggestions, accepted draft",
   );
 };

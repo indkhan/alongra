@@ -221,6 +221,7 @@ app.whenReady().then(async () => {
     )
       return;
     if (message.action === "ready" && process.env.ALONGRA_REPLAY === "1") {
+      send(message);
       win.showInactive();
       require("./replay.cjs")(win).then(
         () => app.exit(0),
