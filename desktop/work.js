@@ -193,6 +193,15 @@
         ),
       );
       article.append(line, element("p", j.summary));
+      if (j.overlaps?.length) {
+        const warning = element(
+          "p",
+          "Possible calendar clash · " +
+            j.overlaps.map((d) => d.title + " (" + new Date(d.start).toLocaleString() + ")").join(", "),
+        );
+        warning.className = "late";
+        article.append(warning);
+      }
       const details = element("details", "");
       details.dataset.id = id;
       details.open = opened.has(id);

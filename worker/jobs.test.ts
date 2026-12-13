@@ -51,6 +51,41 @@ test("one-off tasks never create lessons, explicit corrections persist only in s
 });
 const a = { kind: "file", target: "test.txt", value: "red", check: "red" };
 const proposal = { summary: "Create a file", steps: [a] };
+test("calendar warnings leave full plans intact and disappear on Forget", async (t) => {
+  const { Board } = await import("./board.js");
+  const root = mkdtempSync(join(tmpdir(), "clash-plan-")),
+    record = new FocusRecord(":memory:");
+  let view = "";
+  const b = new Board(
+    record,
+    (m) => {
+      if ("jobs" in m) view = JSON.stringify(m.jobs);
+    },
+    root,
+  );
+  t.after(async () => {
+    await b.close();
+    record.close();
+    rmSync(root, { recursive: true, force: true });
+  });
+  const start = +new Date(2032, 3, 14, 9);
+  save(record, {
+    source: "Calendar",
+    account: "abc",
+    item: "private",
+    title: "Gondola",
+    text: "Reservation",
+    when: { start, end: start + 3600000 },
+  });
+  const summary = "a".repeat(300);
+  await b.handle({ op: "plan", request: "April 14 2032 at 9:15am", direct: { ...proposal, summary } });
+  assert.match(view, /Gondola/);
+  assert.equal(record.corpus().jobs()[0].summary, summary);
+  assert.doesNotMatch(JSON.stringify(record.corpus().jobs()), /Gondola/);
+  record.forget(record.corpus().latest("Calendar")[0]!);
+  b.publish();
+  assert.doesNotMatch(view, /Gondola/);
+});
 test("Forget cleans unchanged workspace copies across restarts and preserves user edits", async (t) => {
   const { Board } = await import("./board.js");
   const { Effects } = await import("./effects.js");

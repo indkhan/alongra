@@ -75,7 +75,14 @@ export class Board {
           .map((d) => d.scope),
       ),
     ];
-    this.send({ jobs: this.jobs.list(), lessonScopes: scopes });
+    const jobs = this.jobs.list().map((j) => {
+      if (j.state !== "pending") return j;
+      const overlaps = clashes(db, j.request, new Date(j.created));
+      return overlaps.length
+        ? { ...j, overlaps: overlaps.slice(0, 3).map((d) => ({ title: d.title, start: d.when!.start })) }
+        : j;
+    });
+    this.send({ jobs, lessonScopes: scopes });
   }
   async start() {
     if (this.closed || this.started) return;
@@ -233,10 +240,6 @@ export class Board {
             if (!fresh || fresh.updated !== offer.updated || !new Delivery(this.r).valid(fresh))
               throw Error();
           }
-          if (clashes(this.r.corpus(), request).length)
-            proposal.summary = (
-              "Possible calendar clash. Check your dates before approving. " + proposal.summary
-            ).slice(0, 300);
           this.jobs.propose(
             request,
             m.direct && !proposal.steps.some((s) => s.kind === "report") ? "Owner" : model,
