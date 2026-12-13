@@ -39,7 +39,7 @@ export interface Import {
   ts?: number;
   revision?: string;
 }
-export function save(r: FocusRecord, e: Import) {
+export function save(r: FocusRecord, e: Import, since?: number) {
   const revision = e.revision || hash(e.title, e.text);
   const ts = Math.min(e.ts || Date.now(), Date.now());
   const id = hash(hash(e.source, e.account, e.item), revision);
@@ -48,7 +48,8 @@ export function save(r: FocusRecord, e: Import) {
     ...e,
     t: "revision",
     ts,
-    mode: "history",
+    mode:
+      since === undefined ? "history" : e.ts && e.ts >= since && e.ts <= Date.now() ? "live" : "reconnect",
     revision,
     title: e.title.slice(0, 4000),
     text: e.text.slice(0, 131072),
@@ -61,7 +62,7 @@ export async function sync(
   reader: Reader,
   source: Source,
   signal: AbortSignal,
-  options: { count: number; query?: string; cursor?: string; sent?: boolean },
+  options: { count: number; query?: string; cursor?: string; sent?: boolean; since?: number },
 ) {
   const { count, query, cursor, sent } = options;
   let added = 0,
@@ -78,7 +79,7 @@ export async function sync(
     signal.throwIfAborted();
     if (!e.item || !e.account) throw Error("Missing native identity");
     scanned++;
-    if (save(r, { ...e, source })) added++;
+    if (save(r, { ...e, source }, options.since)) added++;
   };
   if (blocked({ app: source, title: "" }, r.policy)) throw Error("Source excluded");
   if (source === "Gmail") {

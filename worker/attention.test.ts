@@ -1,0 +1,99 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Attention, type Judge, type Finding } from "./attention.js";
+import { FocusRecord } from "./record.js";
+const sig = new AbortController().signal;
+const f: Finding = {
+  type: "offer",
+  kind: "translation",
+  title: "Translate leaflet",
+  quote: "leaflet",
+  previous: 0,
+  due: "",
+  draft: "",
+};
+const revision = {
+  t: "revision",
+  ts: 10,
+  source: "Mail",
+  account: "inbox",
+  item: "letter",
+  revision: "one",
+  thread: "abc",
+  mode: "live",
+  title: "From Robin",
+  text: "A leaflet",
+};
+function fixture() {
+  const r = new FocusRecord(":memory:", [], () => 100);
+  const judge: Judge = {
+    model: "fixture",
+    quick: async () => ({ consider: true, sure: true, reason: "new" }),
+    deep: async () => ({ findings: [f] }),
+  };
+  const a = new Attention(r, judge, () => 100);
+  return { r, judge, a, s: a.store };
+}
+test("history reconstructs obligations without new offers, unsourced changes and repeated connections fail closed", async (t) => {
+  const { r, a, s, judge } = fixture();
+  t.after(() => r.close());
+  r.ingest({ ...revision, mode: "history" });
+  s.history(1);
+  judge.deep = async () => ({
+    findings: [f, { ...f, type: "mine" }, { ...f, type: "theirs", quote: "imaginary" }],
+  });
+  await a.process(sig);
+  assert.deepEqual(
+    s.cards().map((c) => c.type),
+    ["mine"],
+  );
+  r.ingest({ ...revision, item: "reply", ts: 20, text: "Owner: thanks for the leaflet" });
+  judge.deep = async () => ({ findings: [{ ...f, type: "close", previous: 1 }, f, { ...f, kind: "extra" }] });
+  await a.process(sig);
+  assert.equal(s.cards().length, 2);
+  assert.equal(s.cards()[1]!.state, "closed");
+  s.respond(s.cards()[0]!, "dismissed", 100);
+  r.ingest({ ...revision, item: "again", ts: 30 });
+  judge.deep = async () => ({ findings: [f] });
+  await a.process(sig);
+  assert.equal(s.cards().length, 2);
+  assert.equal(s.cards()[0]!.state, "dismissed");
+});
+test("meeting skips Quick, screen stays in shadow and a related sure source does not double offer", async (t) => {
+  const { r, a, s, judge } = fixture();
+  t.after(() => r.close());
+  const url = "https://example.org/items/9";
+  r.ingest({ ...revision, source: "Wispr", url });
+  let quick = 0;
+  judge.quick = async () => {
+    quick++;
+    return { consider: true, sure: true, reason: "" };
+  };
+  await a.process(sig);
+  assert.equal(quick, 0);
+  r.ingest({ t: "focus", ts: 20, hwnd: "1", pid: 1, title: "page", app: "chrome.exe", text: "leaflet", url });
+  judge.deep = async () => ({ findings: [{ ...f, previous: 1 }] });
+  await a.process(sig);
+  assert.equal(quick, 1);
+  assert.equal(s.cards().length, 1);
+  r.ingest({ t: "focus", ts: 30, hwnd: "1", pid: 1, title: "other", app: "editor.exe", text: "leaflet" });
+  judge.deep = async () => ({ findings: [f] });
+  await a.process(sig);
+  assert.ok(s.cards()[0]?.shadow);
+});
+test("late result after Forget, revision or abort cannot recreate an offer", async (t) => {
+  for (const change of ["forget", "revise", "abort"]) {
+    const { r, a, s, judge } = fixture();
+    t.after(() => r.close());
+    r.ingest(revision);
+    const ctrl = new AbortController();
+    judge.deep = async () => {
+      if (change === "forget") r.forget(r.corpus().latest()[0]!);
+      else if (change === "revise") r.ingest({ ...revision, revision: "two", ts: 30 });
+      else ctrl.abort();
+      return { findings: [f] };
+    };
+    await Promise.all([a.process(ctrl.signal), a.process(ctrl.signal)]);
+    assert.equal(s.cards().length, 0);
+  }
+});

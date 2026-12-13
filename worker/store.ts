@@ -259,6 +259,7 @@ export class History {
       for (const row of JSON.parse(data)) {
         const meta = JSON.parse(row.meta);
         if (meta.source === "learned") continue;
+        meta.mode = "history";
         const surfaces = [meta, { ...meta, app: meta.source }];
         if (surfaces.some((s) => blocked(s, policy))) continue;
         if (surfaces.some((s) => localOnly(s, policy))) meta.localOnly = true;

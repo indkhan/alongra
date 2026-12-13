@@ -21,6 +21,8 @@ export const config = settings
     models: z
       .strictObject({
         orchestrator: model.default("qwen3:4b"),
+        quick: model.optional(),
+        deep: model.optional(),
         search: model.default("qwen3-embedding:0.6b"),
       })
       .prefault({}),

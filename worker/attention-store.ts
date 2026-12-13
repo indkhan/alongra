@@ -23,7 +23,13 @@ export type Card = {
   placement?: "source" | "tap";
   left?: boolean;
   job?: string;
+  parent?: string;
+  url?: string;
+  expected?: string;
+  checked?: number;
+  problem?: string;
   draft?: string;
+  quote?: string;
 };
 type Outcome = Exclude<State, "open" | "closed"> | "ignored" | "missed";
 export type Mode = "source_only" | "tap_ok" | "silent" | "off";

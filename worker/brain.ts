@@ -16,7 +16,7 @@ export interface Brain {
   complete(context: string, signal?: AbortSignal): Promise<Completion>;
 }
 
-async function local(path: string, body: object, signal?: AbortSignal) {
+export async function local(path: string, body: object, signal?: AbortSignal) {
   const timeout = AbortSignal.timeout(120000);
   const response = await fetch("http://127.0.0.1:11434/api/" + path, {
     method: "POST",
@@ -29,7 +29,7 @@ async function local(path: string, body: object, signal?: AbortSignal) {
   return response.json();
 }
 
-async function checkLocal(model: string, signal?: AbortSignal) {
+export async function checkLocal(model: string, signal?: AbortSignal) {
   const info = await local("show", { model }, signal);
   if (info.remote_host || info.remote_model || !info.model_info || !Object.keys(info.model_info).length)
     throw Error("A locally installed model is required");
