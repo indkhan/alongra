@@ -797,3 +797,19 @@ footer {
   margin: 12px 0 4px;
   color: var(--peach);
 }
+
+
+#handoff p {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+#projectRoots span, #projectPath, #original, #implementer {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#projectCheck, #thread, #taskModel {
+  max-width: 66%;
+  text-overflow: ellipsis;
+}

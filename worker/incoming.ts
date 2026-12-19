@@ -2,9 +2,9 @@ import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
-import { join, relative, isAbsolute, resolve } from "node:path";
+import { join, relative, isAbsolute, resolve, extname } from "node:path";
 import { hash } from "./store.js";
-import { blocked } from "./privacy.js";
+import { blocked, localOnly } from "./privacy.js";
 import type { FocusRecord } from "./record.js";
 import { listen } from "./listening.js";
 
@@ -61,6 +61,37 @@ const fields =
   "rowid,chat_jid,chat_name,msg_id,sender_name,ts,from_me,text,media_type,media_caption,local_path,downloaded_at,revoked,deleted_for_me,deleted_at,edited_ts,payload_purged_at";
 const change =
   "max(coalesce(edited_ts,0),coalesce(downloaded_at,0),coalesce(deleted_at,0),coalesce(payload_purged_at,0))";
+function messageBody(m: Record<string, unknown>) {
+  return [m.from_me ? "Owner" : String(m.sender_name || "Participant"), m.text, m.media_caption, m.media_type]
+    .filter(Boolean)
+    .join("\n");
+}
+function mediaExtension(path: string) {
+  const ext = extname(path).toLowerCase();
+  return /^\.[a-z0-9]{1,12}$/.test(ext) ? ext : ".bin";
+}
+// Resolve the original from the linked store at dispatch. Never accept a path from a model.
+export function originalMedia(r: FocusRecord, root: string, id: string) {
+  const ref = r.corpus().media(id);
+  if (!ref) throw Error("Attachment no longer available");
+  const m = read(join(root, "wacli.db"), `SELECT ${fields} FROM messages WHERE rowid=?`, ref.message)[0];
+  if (!m?.local_path || m.revoked || m.deleted_for_me || m.payload_purged_at || m.deleted_at)
+    throw Error("Attachment withdrawn");
+  const surface = { app: "WhatsApp", title: String(m.chat_name || "WhatsApp") };
+  if (blocked(surface, r.policy) || localOnly(surface, r.policy)) throw Error("Attachment restricted");
+  const key = hash("WhatsApp", ref.account, hash(hash(ref.account, m.chat_jid), m.msg_id));
+  const ts = 1000 * Math.max(Number(m.ts), Number(m.edited_ts || 0));
+  const path = mediaFile(root, String(m.local_path));
+  const bytes = readFileSync(path);
+  const digest = createHash("sha256").update(bytes).digest("hex");
+  if (
+    digest !== ref.digest ||
+    mediaExtension(path) !== ref.extension ||
+    hash(key, hash(messageBody(m), digest, ts)) !== id
+  )
+    throw Error("Attachment changed");
+  return { bytes, extension: ref.extension, digest };
+}
 export class WhatsApp {
   private started = Date.now();
   private catchup = true;
@@ -72,7 +103,10 @@ export class WhatsApp {
     private account: string,
     private transcribe = listen,
   ) {}
-  async scan(signal: AbortSignal, limit = 100, older = false) {
+  recent(signal: AbortSignal) {
+    return this.scan(signal, 100, false, true);
+  }
+  async scan(signal: AbortSignal, limit = 100, older = false, mediaOnly = false) {
     const db = join(this.root, "wacli.db"),
       a = this.r.corpus().attention;
     const prefix = "wa:" + hash(this.account);
@@ -81,8 +115,13 @@ export class WhatsApp {
     const before = Number(a.setting(prefix + ":before") || Number.MAX_SAFE_INTEGER);
     const now = Math.floor(Date.now() / 1000);
     if (!this.tail) this.tail = Number(read(db, "SELECT max(rowid) AS last FROM messages")[0]?.last || 0);
-    const rows =
-      older || !cursor
+    const rows = mediaOnly
+      ? read(
+          db,
+          `SELECT ${fields} FROM messages WHERE local_path IS NOT NULL AND local_path!='' ORDER BY rowid DESC LIMIT ?`,
+          limit,
+        ).reverse()
+      : older || !cursor
         ? read(
             db,
             `SELECT ${fields} FROM messages WHERE rowid<? ORDER BY rowid DESC LIMIT ?`,
@@ -90,7 +129,7 @@ export class WhatsApp {
             limit,
           ).reverse()
         : read(db, `SELECT ${fields} FROM messages WHERE rowid>? ORDER BY rowid LIMIT ?`, cursor, limit);
-    const shouldCheckChanges = !older && !!last && this.scanned + 30000 < Date.now();
+    const shouldCheckChanges = !mediaOnly && !older && !!last && this.scanned + 30000 < Date.now();
     const changes = shouldCheckChanges
       ? read(db, `SELECT ${fields} FROM messages WHERE rowid<=? AND ${change}>=?`, cursor, last - 2)
       : [];
@@ -110,20 +149,13 @@ export class WhatsApp {
       const title = String(m.chat_name || "WhatsApp");
       if (blocked({ app: "WhatsApp", title }, this.r.policy)) continue;
       const ts = 1000 * Math.max(Number(m.ts), Number(m.edited_ts || 0));
-      const history = older || !cursor;
+      const history = mediaOnly || older || !cursor;
       const mode = history
         ? "history"
         : (this.catchup && Number(m.rowid) <= this.tail) || ts < this.started - 60000
           ? "reconnect"
           : "live";
-      const body = [
-        m.from_me ? "Owner" : String(m.sender_name || "Participant"),
-        m.text,
-        m.media_caption,
-        m.media_type,
-      ]
-        .filter(Boolean)
-        .join("\n");
+      const body = messageBody(m);
       let digest = "",
         transcript = "";
       if (m.local_path) {
@@ -131,14 +163,17 @@ export class WhatsApp {
           const path = mediaFile(this.root, String(m.local_path));
           digest = createHash("sha256").update(readFileSync(path)).digest("hex");
           const existing = hash(key, hash(body, digest, ts));
-          if (this.r.corpus().has(existing)) continue;
+          if (this.r.corpus().has(existing)) {
+            this.r.corpus().linkMedia(existing, Number(m.rowid), digest, mediaExtension(path));
+            continue;
+          }
           if (m.media_type === "audio" && !history && !this.r.corpus().suppressed(key)) {
             transcript = await this.transcribe(path, signal);
           }
         } catch {
           signal.throwIfAborted();
           unavailable++;
-          if (m.media_type === "audio" && !history) digest = "";
+          // Transcription failure does not invalidate a successfully hashed original.
         }
       }
       signal.throwIfAborted();
@@ -169,13 +204,17 @@ export class WhatsApp {
           .join("\n")
           .slice(0, 131072),
       });
-      if (this.r.corpus().has(id)) added++;
+      if (this.r.corpus().has(id)) {
+        if (digest)
+          this.r.corpus().linkMedia(id, Number(m.rowid), digest, mediaExtension(String(m.local_path)));
+        added++;
+      }
     }
-    if (rows.length) {
+    if (!mediaOnly && rows.length) {
       if (older || !cursor) a.setting(prefix + ":before", String(rows[0]!.rowid));
       if (!older) a.setting(prefix, String(rows.at(-1)!.rowid));
     }
-    if (!older) {
+    if (!mediaOnly && !older) {
       if (!last || shouldCheckChanges) {
         a.setting(prefix + ":changed", String(now));
         this.scanned = Date.now();

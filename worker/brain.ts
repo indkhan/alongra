@@ -195,7 +195,7 @@ export async function makePlan(
       "PowerShell as the owner. target task folder, value script, check expected output. The working folder contains this job's files.",
     "host-screen":
       "One UI Automation button. target PID|app.exe|exact title, value button name, check new UI label.",
-    t3: "Delegate code. target discovered repository root, value JSON string with project, optional thread, brief, files, optional output file path. check literal text expected in output.",
+    t3: "Delegate coding to a listed project. target exact path. value JSON string with project ID in project, optional thread ID, brief, files already in repo, optional original number, test name and output path. For original inputs include a listed test and output. check literal new text in output. Ask for clarification if destination is ambiguous.",
   };
   const allowed = plan.extend({ steps: z.array(step.extend({ kind: z.enum(available) })).min(1) });
   const responseSchema =

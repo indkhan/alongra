@@ -272,6 +272,15 @@
           <div class="line"><label for="taskModel">Model for this task</label>
             <select id="taskModel"><option value="">Default</option></select>
           </div>
+          <details id="handoff">
+            <summary>T3 projects and WhatsApp originals</summary>
+            <p>Add trusted Git roots. Task planners can see their paths, recent thread titles and available tests.</p>
+            <div class="line"><input id="projectPath" placeholder="Absolute repository path" /><button id="addProject">Add project</button></div>
+            <div id="projectRoots"></div>
+            <div class="line"><select id="original" aria-label="WhatsApp original"><option value="">No attachment</option></select>
+              <button id="recentMedia">Read recent media</button></div>
+            <p>Reads up to 100 downloaded attachments from your linked cache. Review the project, original and test before approval. Project tests run on your laptop.</p>
+          </details>
           <select hidden id="lessonScope" aria-label="Use saved preferences for local work"></select>
           <div class="line">
             <button class="primary" id="prepare">Plan it</button><button id="stopPlan" hidden>Stop</button>
@@ -295,8 +304,9 @@
                 <option value="computer">Agent desktop</option>
                 <option value="host-screen">Borrow screen</option>
                 <option value="t3">T3 Code</option></select
-              ><input id="destination" placeholder="Filename" /><button id="findProject" hidden>Find</button>
+              ><input id="destination" placeholder="Filename" /><button id="findProject" hidden>Find and add</button>
             </div>
+            <select id="projectCheck" hidden aria-label="Project test"></select>
             <select id="thread" hidden aria-label="T3 thread"></select>
             <textarea
               id="repoFiles"

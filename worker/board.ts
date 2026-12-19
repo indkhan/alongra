@@ -1,4 +1,5 @@
 import { checkScope, model as modelChoice, resolveModel, ModelError } from "./model-routes.js";
+import { selectPlanner } from "./delegation.js";
 import { CrewPanel } from "./crew-panel.js";
 import { join } from "node:path";
 import { existsSync, readFileSync, unlinkSync } from "node:fs";
@@ -7,11 +8,13 @@ import { configuration, home } from "./settings.js";
 import { lessons } from "./recall.js";
 import { clashes } from "./dates.js";
 import { Jobs, kinds, plan, privateReceipts } from "./jobs.js";
-import { Effects, artifact } from "./effects.js";
+import { projectChecks, releaseInput } from "./project-checks.js";
+import { WhatsApp } from "./incoming.js";
+import { Effects, artifact, handoff } from "./effects.js";
 import { reap } from "./windows.js";
 import { makePlan } from "./brain.js";
 import type { FocusRecord } from "./record.js";
-import { redact } from "./privacy.js";
+import { blocked, localOnly, redact } from "./privacy.js";
 import { put, remove } from "./vault.js";
 import { webURL } from "./browser.js";
 import { base32Decode } from "./totp.js";
@@ -34,26 +37,71 @@ export class Board {
   private rendering = false;
   private closed = false;
   private started = false;
-  private project?: { path: string; project: string };
+  private projects = new Map<string, string>();
+  private async discover(path: string) {
+    const t = await this.effects.t3.find(path);
+    const allowed = (title: string) => {
+      const surface = { app: "T3 Code", title, url: t.cwd };
+      return !blocked(surface, this.r.policy) && !localOnly(surface, this.r.policy);
+    };
+    if (!allowed(t.cwd)) throw Error("Private project");
+    return {
+      path: t.cwd,
+      project: t.project,
+      tests: projectChecks(t.cwd),
+      threads: t.threads
+        .filter((d) => allowed(d.title) && d.status !== "running")
+        .slice(0, 30)
+        .map((d) => ({ id: d.threadId, title: redact(d.title) })),
+    };
+  }
+  private saveProjects() {
+    this.r.corpus().attention.setting("t3-projects", JSON.stringify([...this.projects]));
+    this.send({ projectRoots: [...this.projects.keys()] });
+  }
   private available = new Map<string, { binding: string; tools: unknown[] }>();
   constructor(
     private r: FocusRecord,
     private send: (m: object) => void,
     private root = home,
   ) {
-    this.effects = new Effects(root, r.policy, (m) => {
-      if ("takeover" in m) {
-        this.takeover = String(m.takeover);
-        this.viewing = this.takeover;
-      }
-      this.send(m);
-    });
+    this.effects = new Effects(
+      root,
+      r.policy,
+      (m) => {
+        if ("takeover" in m) {
+          this.takeover = String(m.takeover);
+          this.viewing = this.takeover;
+        }
+        this.send(m);
+      },
+      r,
+      (path, project) => this.projects.get(path) === project,
+    );
+    this.projects = new Map(JSON.parse(r.corpus().attention.setting("t3-projects") || "[]"));
     this.jobs = new Jobs(r, this.effects, () => this.publish());
     this.crew = new CrewPanel(r, this.jobs, root, send);
   }
   publish(maintenance = false) {
     if (this.closed) return;
     const db = this.r.corpus();
+    for (const { job, source, input } of db.stagedInputs()) {
+      const j = db.job(job);
+      if (
+        j &&
+        !j.stopped &&
+        db.media(source) &&
+        ((j.state === "executing" && j.intent === input.attempt) ||
+          j.receipts.some((p: { key: string; pending?: boolean }) => p.key === input.attempt && p.pending))
+      )
+        continue;
+      try {
+        releaseInput(input);
+        db.releasedInput(input.attempt);
+      } catch {
+        if (!maintenance) this.send({ notice: "Check the modified T3 input folder before removing it." });
+      }
+    }
     const forgotten = db.forgottenJobs();
     if (maintenance && !forgotten.length) return;
     for (const { id, files } of forgotten) {
@@ -86,7 +134,12 @@ export class Board {
         ? { ...j, overlaps: overlaps.slice(0, 3).map((d) => ({ title: d.title, start: d.when!.start })) }
         : j;
     });
-    this.send({ jobs, lessonScopes: scopes });
+    this.send({
+      jobs,
+      lessonScopes: scopes,
+      projectRoots: [...this.projects.keys()],
+      media: db.recentMedia().map(({ id, title, ts, extension }) => ({ id, title, ts, extension })),
+    });
   }
   async start() {
     if (this.closed || this.started) return;
@@ -152,10 +205,8 @@ export class Board {
           this.planning?.abort();
           const request = z.string().trim().min(1).max(4096).parse(m.request);
           const controller = (this.planning = new AbortController());
-          const model =
-            m.model === undefined
-              ? resolveModel(configuration().models, "planning")
-              : modelChoice.parse(m.model);
+          const models = configuration().models;
+          let model = m.model === undefined ? resolveModel(models, "planning") : modelChoice.parse(m.model);
           if (
             m.model === undefined &&
             !m.direct &&
@@ -164,6 +215,7 @@ export class Board {
             !m.prior &&
             !m.lessonScope &&
             !m.pin &&
+            !m.attachment &&
             this.r.corpus().crew.members().length
           ) {
             this.send({ planning: true, workStatus: "Checking active work…" });
@@ -186,7 +238,10 @@ export class Board {
               !new Delivery(this.r).valid(offer))
           )
             throw Error();
-          const source = offer?.source ?? prior?.source ?? pin?.id;
+          const selected = z.string().optional().parse(m.attachment);
+          if (selected && (pin || offer || prior || !this.r.corpus().media(selected)))
+            throw new ModelError("Choose one current attachment without another source.");
+          const source = selected ?? offer?.source ?? prior?.source ?? pin?.id;
           if (m.keep) {
             if (!offer?.draft || !source) throw Error();
             const j = this.jobs.propose(
@@ -220,22 +275,40 @@ export class Board {
           const refs = [...(source ? [source] : []), ...(offer?.refs ?? []), ...(prior?.lessons ?? [])];
           if (prior?.source) refs.push(prior.source);
           if (prior?.offerId) refs.push(...(this.r.corpus().attention.get(prior.offerId)?.refs ?? []));
-          if (!m.direct || plan.parse(m.direct).steps.some((s) => s.kind === "report"))
-            checkScope(
-              model,
-              !!pin?.localOnly ||
-                (!!prior && privateReceipts(prior, this.r.policy)) ||
-                applied.some((d) => d.localOnly) ||
-                refs.some((id) => this.r.corpus().evidence(id)?.localOnly !== false),
-            );
+          const restricted =
+            !!pin?.localOnly ||
+            (!!prior && privateReceipts(prior, this.r.policy)) ||
+            applied.some((d) => d.localOnly) ||
+            refs.some((id) => this.r.corpus().evidence(id)?.localOnly !== false);
+          if (m.direct && plan.parse(m.direct).steps.some((s) => s.kind === "report"))
+            checkScope(model, restricted);
+          const projects =
+            applied.length || restricted
+              ? []
+              : (
+                  await Promise.all(
+                    [...this.projects].map(async ([path, id]) => {
+                      const p = await this.discover(path).catch(() => undefined);
+                      return p?.project === id ? [p] : [];
+                    }),
+                  )
+                ).flat();
+          controller.signal.throwIfAborted();
+          const originals = [...new Set(refs)].flatMap((id) => this.r.corpus().media(id) ?? []);
           const context = {
             standingPreferences: applied.length
               ? { scope: m.lessonScope, preferences: applied.map((d) => d.text) }
               : undefined,
-            project: applied.length ? undefined : this.project,
-            connected: applied.length
-              ? undefined
-              : [...this.available].map(([server, v]) => ({ server, tools: v.tools })),
+            projects: projects.length
+              ? projects.map((p) => ({ ...p, tests: p.tests.map((t) => t.name) }))
+              : undefined,
+            originals: originals.length
+              ? originals.map(({ extension, title, ts }, i) => ({ number: i + 1, extension, title, ts }))
+              : undefined,
+            connected:
+              applied.length || !this.available.size
+                ? undefined
+                : [...this.available].map(([server, v]) => ({ server, tools: v.tools })),
             source: source ? this.r.corpus().evidence(source)?.text.slice(0, 3000) : undefined,
             prior: prior?.receipts.map(({ verified, evidence }) => ({ verified, evidence })),
             evidence: offer?.refs.slice(1, 6).map((id) => this.r.corpus().evidence(id)?.text.slice(0, 600)),
@@ -247,8 +320,21 @@ export class Board {
               (!applied.length || k === "file" || k === "report") &&
               (!k.startsWith("host-") || m.host === true) &&
               (k !== "mcp" || this.available.size > 0) &&
-              (k !== "t3" || !!this.project),
+              (k !== "t3" || !!projects.length),
           );
+          let delegation;
+          if (!m.direct) {
+            const choice = await selectPlanner(
+              models,
+              m.model,
+              restricted,
+              request,
+              available,
+              controller.signal,
+            );
+            model = choice.chosen;
+            delegation = choice.delegation;
+          }
           const proposal = m.direct
             ? plan.parse(m.direct)
             : await makePlan(model, redact(request), context, controller.signal, available);
@@ -256,13 +342,31 @@ export class Board {
           if (this.closed) return;
           for (const s of proposal.steps) {
             if (!available.includes(s.kind)) throw Error("Tool outside scope");
-            if (
-              s.kind === "t3" &&
-              (!this.project ||
-                s.target !== this.project.path ||
-                JSON.parse(s.value).project !== this.project.project)
-            )
-              throw Error("Project mismatch");
+            if (s.kind === "t3") {
+              const spec = JSON.parse(s.value);
+              const p = projects.find((x) => x.path === s.target && x.project === spec.project);
+              if (
+                !p ||
+                this.projects.get(p.path) !== p.project ||
+                (spec.thread && !p.threads.some((t) => t.id === spec.thread))
+              )
+                throw Error("Project mismatch");
+              const test = p.tests.find((t) => t.name === spec.test);
+              if (spec.test && !test) throw Error("Unknown project check");
+              if (spec.media) throw Error("Unknown input");
+              const { original, ...rest } = spec;
+              const media =
+                original === undefined
+                  ? undefined
+                  : originals[z.number().int().positive().parse(original) - 1];
+              if ((original !== undefined && !media) || (selected && !media))
+                throw new ModelError("Review which original to send to T3.");
+              if ((test || media) && (!spec.output || !s.check.trim() || !test))
+                throw new ModelError(
+                  "Choose a project test, output file and expected new text to verify the handoff.",
+                );
+              s.value = JSON.stringify(handoff.parse({ ...rest, media: media?.id, test }));
+            }
             if (s.kind === "mcp") {
               const info = this.available.get(s.target);
               if (!info) throw Error("Choose a connection first");
@@ -288,6 +392,9 @@ export class Board {
             source,
             offer?.id ?? prior?.offerId,
             applied.map((d) => d.id),
+            undefined,
+            undefined,
+            delegation,
           );
           if (offer)
             this.r
@@ -326,14 +433,27 @@ export class Board {
         case "undo":
           await this.jobs.undo(id);
           break;
+        case "recentMedia": {
+          const reader = new WhatsApp(this.r, join(this.root, "whatsapp"), "linked");
+          await reader.recent(AbortSignal.timeout(30000));
+          this.publish();
+          this.send({ workStatus: "Recent WhatsApp attachments checked." });
+          break;
+        }
+        case "removeProject": {
+          this.projects.delete(z.string().parse(m.path));
+          this.saveProjects();
+          break;
+        }
         case "projects": {
-          const path = z.string().parse(m.path);
-          const t = await this.effects.t3.find(path);
-          this.project = { path: t.cwd, project: t.project };
+          const p = await this.discover(z.string().parse(m.path));
+          this.projects.set(p.path, p.project);
+          this.saveProjects();
           this.send({
-            repo: t.cwd,
-            project: t.project,
-            threads: t.threads.map((d) => ({ id: d.threadId, title: redact(d.title) })),
+            repo: p.path,
+            project: p.project,
+            threads: p.threads,
+            checks: p.tests.map((t) => t.name),
           });
           break;
         }

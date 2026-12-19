@@ -1,10 +1,16 @@
 import { mkdtempSync, writeFileSync, rmSync, readFileSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { stringify } from "smol-toml";
 if (!process.argv.includes("--fixture")) {
+  const subscription = process.argv.includes("--subscription");
+  const model = subscription
+    ? (await import("./settings.js")).configuration().models.orchestrator
+    : "qwen3:4b";
+  if (subscription)
+    assert.ok(model.startsWith("codex::"), "Select a signed-in Codex orchestrator for this live check");
   const root = mkdtempSync(join(tmpdir(), "alongra-runtime-"));
   try {
     const path = join(root, ".alongra");
@@ -12,7 +18,7 @@ if (!process.argv.includes("--fixture")) {
     writeFileSync(
       join(path, "settings.toml"),
       stringify({
-        models: { orchestrator: "qwen3:4b" },
+        models: { orchestrator: model },
         servers: {
           observations: {
             kind: "stdio",
@@ -24,7 +30,13 @@ if (!process.argv.includes("--fixture")) {
     );
     const c = spawnSync(process.execPath, ["dist/worker/check-job.js", "--fixture"], {
       windowsHide: true,
-      env: { ...process.env, HOME: root, USERPROFILE: root, ALONGRA_RUNTIME_FIXTURE: root },
+      env: {
+        ...process.env,
+        ...(subscription ? { CODEX_HOME: process.env.CODEX_HOME ?? join(homedir(), ".codex") } : {}),
+        HOME: root,
+        USERPROFILE: root,
+        ALONGRA_RUNTIME_FIXTURE: root,
+      },
       stdio: "inherit",
     });
     assert.equal(c.status, 0);
@@ -107,7 +119,7 @@ if (!process.argv.includes("--fixture")) {
     assert.equal(done.state, "done", done.note ?? done.receipts.at(-1)?.evidence);
     assert.match(readFileSync(done.receipts[1].ref, "utf8"), /teal/);
     assert.equal(done.receipts.length, 2);
-    console.log("Verified MCP discovery, approved read, local composition and saved document");
+    console.log("Verified MCP discovery, approved read, composition and saved document");
     const { Crew } = await import("./crew.js");
     const { Jobs } = await import("./jobs.js");
     const { Effects } = await import("./effects.js");
@@ -148,7 +160,10 @@ if (!process.argv.includes("--fixture")) {
       jobs.approve(j.id, j.version);
       await jobs.tick();
       assert.equal(jobs.get(j.id).state, "done");
-      writeFileSync(join(home, "settings.toml"), stringify({ models: { orchestrator: "qwen3:4b" } }));
+      writeFileSync(
+        join(home, "settings.toml"),
+        stringify({ models: (await import("./settings.js")).configuration().models }),
+      );
       const fallback = await b.crew.engine.direct(m, m.instruction);
       assert.ok(fallback);
       assert.deepEqual(fallback.grants, ["workspace"]);

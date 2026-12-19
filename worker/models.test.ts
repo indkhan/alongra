@@ -198,3 +198,28 @@ test("quota messages identify the provider without echoing prompt data", () => {
   assert.equal(quotaError("claude", JSON.stringify({ is_error: false, result })), undefined);
   assert.throws(() => parseOpenCode('{"type":"error","status":429}'), /OpenCode quota/);
 });
+
+test("delegation stays in the approved pool and honors manual choices and local context", async () => {
+  const { selectPlanner } = await import("./delegation.js");
+  const m = models.parse({
+    orchestrator: "codex::a",
+    planning: "claude::sonnet",
+    implementers: ["codex::b", "claude::haiku"],
+  });
+  const signal = new AbortController().signal;
+  let calls = 0;
+  const invoke = async (override: unknown, restricted = false, index = 1) =>
+    selectPlanner(m, override, restricted, "Prepare the schedule", ["file"], signal, async (_, schema) => {
+      calls++;
+      return schema.parse({ index, reason: "Fits this task" }) as never;
+    });
+  assert.equal((await invoke("claude::sonnet")).chosen, "claude::sonnet");
+  await assert.rejects(invoke(undefined, true), /local-only/);
+  assert.equal(calls, 0);
+  assert.deepEqual(await invoke(undefined), {
+    chosen: "claude::haiku",
+    delegation: { by: "codex::a", reason: "Fits this task" },
+  });
+  await assert.rejects(invoke(undefined, false, 2));
+  assert.equal(calls, 2);
+});

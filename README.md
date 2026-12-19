@@ -29,6 +29,8 @@ An always-on AI layer on my laptop. It sees what I'm doing, knows me, offers to 
 
 ## Run on Windows
 
+For the packaged app, open **Alongra.exe** inside the extracted folder. See the [Windows app guide](docs/windows-app.md) for daily use, WhatsApp handoffs and building a portable ZIP.
+
 Use Node.js 22.18+ with SQLite FTS5, npm, stable Rust (MSVC), and Visual Studio C++ Build Tools with a Windows SDK. Run `npm ci` once and `npm start` from the repository. The first launch may download Electron and build Windows bindings.
 
 1. Alongra opens paused. Choose **Settings → Models** for defaults or use the picker beside Ask for one question. [Connect a subscription and choose models](docs/models.md). Check [capture settings](docs/m1.md) before choosing **Start watching**.

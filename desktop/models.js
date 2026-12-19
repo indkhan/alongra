@@ -80,14 +80,21 @@
     const ids = new Set(
       ["orchestrator", "answers", "planning", "quick", "deep", "crew"].map((r) => saved[r]),
     );
+    for (const id of saved.implementers || []) ids.add(id);
     for (const [p, models] of Object.entries(choices)) {
       if (p === "whisper" || p === "ollama" || !results.has(p)) continue;
       for (const id of models) ids.add(encode(p, id));
     }
     for (const [picker, role, title] of pickers) {
       const current = reset ? "" : picker.value;
-      const fallback = saved[role] || saved.orchestrator;
-      picker.replaceChildren(new Option(fallback ? label(fallback) + " (default)" : "Choose model", ""));
+      const auto = role === "planning" && saved.implementers?.length;
+      const fallback = auto ? "" : saved[role] || saved.orchestrator;
+      picker.replaceChildren(
+        new Option(
+          auto ? "Automatic · approved models" : fallback ? label(fallback) + " (default)" : "Choose model",
+          "",
+        ),
+      );
       const once = document.createElement("optgroup");
       once.label = title;
       for (const id of ids) if (id && id !== fallback) once.append(new Option(label(id), id));
@@ -214,11 +221,54 @@
       root.append(row);
     }
     const options = new Set([
-      ...Object.values(saved),
+      ...Object.values(saved).flat(),
       ...interactive.flatMap((p) => (choices[p] || []).map((id) => encode(p, id))),
     ]);
     options.delete(saved.listening);
+    options.delete(saved.search);
     options.delete("");
+    const pool = new Set(draft.implementers || []);
+    root.append(
+      element("h3", "Automatic task delegation"),
+      element(
+        "p",
+        "Add approved planners below. The orchestrator can send your task to one of them. Leave the list empty to use Tasks. A one-time choice always wins.",
+      ),
+    );
+    const poolRow = element("div", "");
+    poolRow.className = "line";
+    const candidate = element("select", "");
+    candidate.id = "implementer";
+    candidate.setAttribute("aria-label", "Approved planner");
+    for (const id of options) if (!pool.has(id)) candidate.add(new Option(id.replace("::", " · "), id));
+    const add = element("button", "Add planner");
+    add.id = "addPlanner";
+    add.disabled = !candidate.options.length;
+    const setPool = () => {
+      if (pool.size) draft.implementers = [...pool];
+      else delete draft.implementers;
+      dirty();
+      render();
+    };
+    add.onclick = () => {
+      if (candidate.value) {
+        pool.add(candidate.value);
+        setPool();
+      }
+    };
+    poolRow.append(candidate, add);
+    root.append(poolRow);
+    for (const id of pool) {
+      const row = element("div", "");
+      row.className = "line";
+      const remove = element("button", "Remove");
+      remove.onclick = () => {
+        pool.delete(id);
+        setPool();
+      };
+      row.append(element("span", id.replace("::", " · ")), remove);
+      root.append(row);
+    }
     get("crewChoices").replaceChildren(...Array.from(options, (id) => new Option(id, id)));
   }
   for (const key of interactive) provider.add(new Option(names[key], key));
@@ -239,7 +289,9 @@
   save.onclick = () => {
     if (
       !draft.orchestrator ||
-      Object.values(draft).some((v) => v.endsWith("::")) ||
+      Object.values(draft)
+        .flat()
+        .some((v) => v.endsWith("::")) ||
       [...selecting].some((r) => !draft[r])
     )
       return message("Choose a model for each enabled provider.", true);

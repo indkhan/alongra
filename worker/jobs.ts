@@ -63,10 +63,18 @@ type State =
   | "cancelled"
   | "undone"
   | "undoing";
-export type Proof = { evidence: string; verified: boolean; undo?: string; ref?: string; localOnly?: boolean };
+export type Proof = {
+  pending?: boolean;
+  evidence: string;
+  verified: boolean;
+  undo?: string;
+  ref?: string;
+  localOnly?: boolean;
+};
 export type Job = Plan & {
   id: string;
   model: string;
+  delegation?: { by: string; reason: string };
   request: string;
   version: number;
   state: State;
@@ -118,6 +126,7 @@ export const scope = (j: Job) =>
     j.id,
     j.request,
     j.model,
+    ...(j.delegation ? [j.delegation] : []),
     j.source,
     j.summary,
     j.steps,
@@ -129,6 +138,8 @@ export const scope = (j: Job) =>
   );
 export const keyFor = (j: Job) => hash(scope(j), j.receipts.length);
 export class Jobs {
+  private checking = new Set<string>();
+  private nextCheck = 0;
   private active = new Map<string, AbortController>();
   private closed = false;
   constructor(
@@ -154,6 +165,14 @@ export class Jobs {
     return j;
   }
   private valid(j: Job) {
+    for (const step of j.steps) {
+      if (step.kind !== "t3") continue;
+      const { media } = JSON.parse(step.value);
+      if (!media) continue;
+      const db = this.record.corpus();
+      const refs = j.offerId ? db.attention.get(j.offerId)?.refs : [];
+      if ((media !== j.source && !refs?.includes(media)) || !db.media(media)) return false;
+    }
     if (remote(j.model) && j.steps.some((step) => step.kind === "report")) {
       if (privateReceipts(j, this.record.policy)) return false;
       const db = this.record.corpus();
@@ -235,6 +254,7 @@ export class Jobs {
     lessons?: string[],
     crew?: Ownership,
     revision?: Job,
+    delegation?: Job["delegation"],
   ) {
     if (revision) {
       const current = this.get(revision.id);
@@ -257,6 +277,7 @@ export class Jobs {
       ...p,
       id: revision?.id ?? randomUUID(),
       request: redact(request),
+      delegation,
       model,
       source,
       offerId,
@@ -349,6 +370,11 @@ export class Jobs {
   }
   async tick() {
     if (this.closed) return;
+    if (this.clock() >= this.nextCheck) {
+      this.nextCheck = this.clock() + 15000;
+      for (const id of this.record.corpus().pendingHandoffs())
+        await this.reconcile(id).catch(() => undefined);
+    }
     await Promise.all(
       this.record
         .corpus()
@@ -405,15 +431,26 @@ export class Jobs {
     }
   }
   async reconcile(id: string) {
+    if (this.checking.has(id) || this.closed) return;
+    this.checking.add(id);
+    try {
+      await this.inspect(id);
+    } finally {
+      this.checking.delete(id);
+    }
+  }
+  private async inspect(id: string) {
     const j = this.get(id),
       action = j.steps[j.receipts.length];
     const previous = j.steps[j.receipts.length - 1];
     if (j.state === "unconfirmed" && !j.intent && previous?.kind === "t3" && j.receipts.at(-1)?.ref) {
       if (!this.valid(j) || scope(j) !== j.approval) throw Error("Scope changed");
       const proof = await this.env.reconcile(j, previous);
-      if (proof) {
+      if (proof && !this.closed && this.get(id).version === j.version && this.valid(j)) {
         const last = j.receipts.at(-1)!;
-        last.evidence = redact(proof.evidence);
+        if (proof.pending && last.pending && last.evidence === redact(proof.evidence)) return;
+        last.pending = proof.pending;
+        last.evidence = redact(proof.evidence).slice(0, 8000);
         last.ref = proof.ref;
         last.verified = proof.verified;
         this.update(
@@ -427,7 +464,11 @@ export class Jobs {
                 : action
                   ? "scheduled"
                   : "done",
-          proof.verified ? undefined : "Inspect the checks before accepting the result.",
+          proof.verified
+            ? undefined
+            : proof.pending
+              ? "Waiting for T3"
+              : "Inspect the checks before accepting the result.",
         );
       }
       return;

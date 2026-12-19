@@ -1,3 +1,4 @@
+import type { Staged } from "./project-checks.js";
 import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import { CrewStore } from "./crew-store.js";
@@ -51,6 +52,14 @@ export class History {
       CREATE INDEX IF NOT EXISTS items ON records(item,ts);
       CREATE INDEX IF NOT EXISTS pages ON records(json_extract(meta,'$.page'))
         WHERE json_extract(meta,'$.page') IS NOT NULL;
+      CREATE TABLE IF NOT EXISTS staged_inputs(job TEXT, source TEXT, attempt TEXT PRIMARY KEY, data TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS test_claims(attempt TEXT PRIMARY KEY);
+      CREATE TABLE IF NOT EXISTS media_refs(
+        source TEXT PRIMARY KEY REFERENCES records(id) ON DELETE CASCADE, message INTEGER NOT NULL,
+        digest TEXT NOT NULL, extension TEXT NOT NULL);
+      CREATE TRIGGER IF NOT EXISTS clear_media AFTER DELETE ON records BEGIN
+        DELETE FROM media_refs WHERE source=old.id;
+      END;
       CREATE TABLE IF NOT EXISTS suppressed(item TEXT PRIMARY KEY);
       CREATE TEMP TABLE excluded(id TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, version INTEGER NOT NULL, data TEXT NOT NULL);
@@ -170,6 +179,65 @@ export class History {
   }
   cleaned(id: string) {
     this.db.prepare("DELETE FROM forgotten_jobs WHERE id=?").run(id);
+  }
+  trackInput(job: string, source: string, staged: Staged) {
+    this.db
+      .prepare("INSERT INTO staged_inputs VALUES(?,?,?,?)")
+      .run(job, source, staged.attempt, JSON.stringify(staged));
+  }
+  stagedInputs() {
+    return this.db
+      .prepare("SELECT job,source,data FROM staged_inputs")
+      .all()
+      .map((row) => ({
+        job: String(row.job),
+        source: String(row.source),
+        input: JSON.parse(String(row.data)) as Staged,
+      }));
+  }
+  releasedInput(attempt: string) {
+    this.db.prepare("DELETE FROM staged_inputs WHERE attempt=?").run(attempt);
+  }
+  claimTest(attempt: string) {
+    return !!this.db.prepare("INSERT OR IGNORE INTO test_claims VALUES(?)").run(attempt).changes;
+  }
+  pendingHandoffs() {
+    return this.db
+      .prepare(
+        "SELECT id FROM jobs WHERE data->>'state'='unconfirmed' AND json_extract(data,'$.receipts[#-1].pending')=1 AND data->>'stopped' IS NOT 1",
+      )
+      .all()
+      .map((row) => String(row.id));
+  }
+  linkMedia(source: string, message: number, digest: string, extension: string) {
+    this.db
+      .prepare(
+        "INSERT OR REPLACE INTO media_refs SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM records WHERE id=? AND body IS NOT NULL)",
+      )
+      .run(source, message, digest, extension, source);
+  }
+  media(id: string) {
+    const d = this.evidence(id);
+    if (!d || d.source !== "WhatsApp" || d.localOnly || d.expires || !this.attention.current(id)) return;
+    const row = this.db.prepare("SELECT message,digest,extension FROM media_refs WHERE source=?").get(id);
+    if (row)
+      return {
+        id,
+        account: d.account!,
+        title: d.title,
+        ts: d.ts,
+        message: Number(row.message),
+        digest: String(row.digest),
+        extension: String(row.extension),
+      };
+  }
+  recentMedia() {
+    return this.db
+      .prepare(
+        "SELECT id FROM records JOIN media_refs ON records.id=media_refs.source WHERE records.id NOT IN excluded ORDER BY records.ts DESC LIMIT 100",
+      )
+      .all()
+      .flatMap(({ id }) => this.media(String(id)) ?? []);
   }
   dueJobs(now: number) {
     return this.db

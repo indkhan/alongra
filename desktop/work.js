@@ -38,10 +38,13 @@
     if (!get("goal").value) get("goal").value = get("query").value;
     show();
   };
+  get("addProject").onclick = () => call("projects", { path: get("projectPath").value.trim() });
+  get("recentMedia").onclick = () => call("recentMedia");
   get("prepare").onclick = () => {
     if (!get("goal").value.trim()) return;
     call("plan", {
       model: get("taskModel").value || undefined,
+      attachment: get("original").value || undefined,
       request: get("goal").value,
       lessonScope: get("lessonScope").value.trim(),
       pin: get("attachPin").checked,
@@ -49,6 +52,7 @@
       prior,
     });
     get("taskModel").value = "";
+    get("original").value = "";
     get("lessonScope").value = "";
     get("hostGrant").checked = false;
     prior = undefined;
@@ -79,12 +83,12 @@
     get("expect").hidden = ["file", "takeover", "login"].includes(k);
     get("repoFiles").hidden = get("repoOutput").hidden = k !== "t3";
     get("findProject").hidden = k !== "t3";
-    get("thread").hidden = true;
+    get("projectCheck").hidden = get("thread").hidden = true;
   };
   get("toolKind").onchange();
   get("destination").oninput = () => {
     project = undefined;
-    get("thread").hidden = true;
+    get("projectCheck").hidden = get("thread").hidden = true;
   };
   get("findProject").onclick = () => call("projects", { path: get("destination").value });
   get("draft").onclick = () => {
@@ -107,6 +111,8 @@
       steps[0].value = JSON.stringify({
         project,
         thread: get("thread").value || undefined,
+        test: get("projectCheck").value || undefined,
+        original: get("original").value ? 1 : undefined,
         brief: value,
         files: get("repoFiles")
           .value.split("\n")
@@ -116,7 +122,12 @@
       });
     }
     const summary = names[k] + " " + target;
-    call("plan", { request: summary, host: k.startsWith("host-"), direct: { summary, steps } });
+    call("plan", {
+      request: summary,
+      attachment: k === "t3" ? get("original").value || undefined : undefined,
+      host: k.startsWith("host-"),
+      direct: { summary, steps },
+    });
   };
   const tile = (id) => {
     current = id;
@@ -215,6 +226,8 @@
             send("follow", { op: "viewed", id, version: j.version });
         };
       }
+      if (j.delegation)
+        article.append(element("small", j.delegation.by + " chose " + j.model + " · " + j.delegation.reason));
       details.append(element("summary", j.receipts.length ? "Steps and receipts" : "Exact steps"));
       j.steps.forEach((s, i) => {
         const text = names[s.kind] + " · " + s.target;
@@ -223,6 +236,18 @@
           element("b", text),
           element("pre", [s.value, s.check ? "Check · " + s.check : ""].filter(Boolean).join("\n")),
         );
+        if (s.kind === "t3" && j.state === "pending") {
+          const h = JSON.parse(s.value);
+          if (h.media)
+            article.append(
+              element(
+                "p",
+                "Send WhatsApp original · " +
+                  (Array.from(get("original").options).find((o) => o.value === h.media)?.text || h.media),
+              ),
+            );
+          if (h.test) article.append(element("p", "Run on this laptop · " + h.test.name));
+        }
         const proof = j.receipts[i];
         if (proof)
           details.append(
@@ -353,6 +378,46 @@
       select.hidden = !m.lessonScopes.length;
       if (m.lessonScopes.includes(selected)) select.value = selected;
     }
+    if (m.media) {
+      const field = get("original"),
+        previous = field.value;
+      field.replaceChildren(
+        new Option("No attachment", ""),
+        ...m.media.map(
+          (d) =>
+            new Option(
+              d.title +
+                " · " +
+                new Date(d.ts).toLocaleString() +
+                " · " +
+                d.extension +
+                " · " +
+                d.id.slice(0, 8),
+              d.id,
+            ),
+        ),
+      );
+      if (m.media.some((d) => d.id === previous)) field.value = previous;
+    }
+    if (m.projectRoots) {
+      get("projectRoots").replaceChildren(
+        ...m.projectRoots.map((path) => {
+          const row = element("div", "");
+          row.className = "line";
+          row.append(
+            element("span", path),
+            btn("Use", () => {
+              get("toolKind").value = "t3";
+              get("toolKind").onchange();
+              get("manual").open = true;
+              call("projects", { path });
+            }),
+            btn("Remove", () => call("removeProject", { path })),
+          );
+          return row;
+        }),
+      );
+    }
     if (m.jobs) {
       jobs = m.jobs;
       if (current && !jobs.some((j) => j.id === current && ["executing", "paused"].includes(j.state))) tile();
@@ -379,7 +444,13 @@
     if (m.threads) {
       repo = m.repo;
       project = m.project;
+      if (get("toolKind").value !== "t3") return;
       get("destination").value = repo;
+      get("projectCheck").hidden = false;
+      get("projectCheck").replaceChildren(
+        new Option("File check only", ""),
+        ...m.checks.map((name) => new Option(name, name)),
+      );
       get("thread").hidden = false;
       get("thread").replaceChildren(
         new Option("New thread", ""),

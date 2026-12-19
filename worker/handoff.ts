@@ -3,6 +3,8 @@ import { promisify } from "node:util";
 import { readFileSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
 import { z } from "zod";
+import { verifyProject, type Verification } from "./project-checks.js";
+import { hash } from "./store.js";
 import type { Proof } from "./jobs.js";
 const git = promisify(execFile);
 const id = z.string().regex(/^[a-zA-Z0-9_-]+$/);
@@ -28,6 +30,8 @@ type Thread = {
   link: string;
   status: string;
   title: string;
+  waitingForInput?: boolean;
+  pendingBackgroundTasks?: number;
 };
 type Invoke = (args: string[], cwd: string, input?: string, signal?: AbortSignal) => Promise<any>;
 const cli: Invoke = async (args, cwd, input, signal) => {
@@ -79,6 +83,7 @@ export class Handoff {
     signal: AbortSignal,
     output?: string,
     expected?: string,
+    prepare?: () => string,
   ) {
     const target = await this.find(path);
     if (target.project !== project) throw Error("Project changed");
@@ -87,11 +92,12 @@ export class Handoff {
     const canVerify = !!output && !!expected && !contains(target.cwd, output, expected);
     signal.throwIfAborted();
     const title = "alongra-" + id.parse(attempt);
+    const inputs = prepare ? [...files, prepare()] : files;
     const prompt =
       brief +
       "\nAuthorized inputs: " +
-      JSON.stringify(files) +
-      "\nStay within the requested work. Keep inputs private. Report changed files and test results. No push or external publication.";
+      JSON.stringify(inputs) +
+      "\nStay within the requested work. Keep original inputs private, unchanged and out of Git. Report changed files and test results. No push or external publication.";
     const r = await this.invoke(
       thread ? ["send", id.parse(thread), "-"] : ["start", project, "-", "--title", title],
       target.cwd,
@@ -108,28 +114,73 @@ export class Handoff {
     run?: string,
     output?: string,
     expected?: string,
+    test?: Verification,
+    claim?: () => boolean,
+    signal?: AbortSignal,
   ): Promise<Proof> {
     const t = await this.find(path);
     const row = t.threads.find((x) => x.threadId === thread);
     if (t.project !== project || !row || (run && row.latestRunId !== run))
       throw Error("Cannot identify the run");
     const ref = JSON.stringify({ thread, project, run, canVerify: !!output && !!expected });
+    if (row.waitingForInput || row.status === "running" || (row.pendingBackgroundTasks ?? 0) > 0) {
+      return {
+        verified: false,
+        pending: !!run && !row.waitingForInput,
+        ref,
+        evidence: (row.waitingForInput ? "T3 needs your input" : "T3 is working") + "\n" + row.link,
+      };
+    }
     const report = await this.invoke(["show", id.parse(thread), "--messages", "3"], t.cwd);
-    const status = await git("git", ["status", "--short"], { cwd: t.cwd, windowsHide: true });
-    const diff = await git("git", ["diff", "--check"], { cwd: t.cwd, windowsHide: true }).then(
-      () => "passed",
-      () => "failed",
-    );
-    const matched = !!run && ["completed", "idle"].includes(row.status) && contains(t.cwd, output, expected);
+    const readGit = async (...args: string[]) =>
+      (await git("git", args, { cwd: t.cwd, windowsHide: true, signal })).stdout.trim();
+    const snapshot = async () => {
+      const head = await readGit("rev-parse", "HEAD");
+      const status = await readGit("status", "--short");
+      const digest =
+        output && contains(t.cwd, output, expected)
+          ? hash(readFileSync(projectFile(t.cwd, output), "utf8"))
+          : undefined;
+      const diff = await readGit("diff", "--check", "HEAD").then(
+        () => true,
+        () => false,
+      );
+      return { head, status, digest, diff };
+    };
+    const before = await snapshot();
+    const matched = !!run && ["completed", "idle"].includes(row.status) && !!before.digest;
+    let verified = matched && before.diff;
+    const checks: string[] = [];
+    if (verified && test) {
+      if (!claim?.()) {
+        verified = false;
+        checks.push("Check already attempted. Inspect the prior outcome.");
+      } else {
+        const result = await verifyProject(t.cwd, test, signal);
+        checks.push(test.name + " " + (result.passed ? "passed" : "failed"), result.detail);
+        const after = await snapshot();
+        const latest = await this.find(path);
+        const current = latest.threads.find((x) => x.threadId === thread);
+        const stable =
+          hash(before) === hash(after) &&
+          latest.project === project &&
+          current?.latestRunId === run &&
+          current?.status === row.status;
+        verified = result.passed && stable;
+        if (!stable) checks.push("Run or repository changed during checks");
+      }
+    }
     return {
-      verified: matched && diff === "passed",
+      verified,
       ref,
       evidence: [
         row.status,
         row.link,
-        "git diff --check " + diff,
-        matched ? "Expected file text confirmed" : "Outcome not independently confirmed",
-        status.stdout,
+        "HEAD " + before.head,
+        "git diff --check HEAD " + (before.diff ? "passed" : "failed"),
+        matched ? "Expected file text confirmed · " + before.digest : "Outcome not independently confirmed",
+        ...checks,
+        before.status,
         JSON.stringify(report.messages ?? report.summary ?? "").slice(-1800),
       ].join("\n"),
     };

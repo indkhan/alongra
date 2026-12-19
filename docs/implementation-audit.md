@@ -24,10 +24,14 @@ The local model used by the repeatable integration fixtures is isolated from the
 - Background readers follow pagination across bursts and show partial failures. Their progress is session-local. A restart takes a fresh recent snapshot.
 - Pause suspends follow-up readers, triage and idle review until resumed, preserving reader preferences. Scheduled tasks, Crew routines, explicit site checks and reminders have separate controls.
 
-## Next acceptance work
+## Follow-up implementation
 
-1. Preserve a retrievable reference to the original attachment, its source, revision, permissions and expiry. The current WhatsApp importer records derived information. The T3 handoff expects inputs already present in the repository. Exercise the path with a consented test recording, including a withdrawn or changed input.
-2. Let the orchestrator identify the right project and relevant tests. Collect test results and link them to the resulting revision. The current output text check and Git whitespace check establish only a narrow result. Keep an ambiguous or failed run open for review.
+The [Windows app](windows-app.md) now supports registered T3 projects, original WhatsApp media, approved project checks and automatic reconciliation. A disposable Git project verified byte-for-byte staging, changed and revoked sources, real passing and failing tests, and duplicate prevention with simulated T3 dispatch. The live T3 CLI returned project and thread metadata. The [approved planner pool](models.md#automatic-task-delegation) was also exercised with live Codex and Claude connections.
+
+## Original acceptance backlog
+
+1. Preserve a retrievable reference to the original attachment, its source, revision, permissions and expiry. The first audit found only derived information and required inputs already inside the repository. Exercise the path with a consented test recording, including a withdrawn or changed input.
+2. Let the orchestrator identify the right project and relevant tests. Collect test results and link them to the resulting revision. The original output text and Git whitespace checks established only a narrow result. Keep an ambiguous or failed run open for review.
 3. Exercise a full week with one low-risk routine. Measure missed items, duplicate effects, model calls, throttling and time to recovery after sleep or lost connectivity. Extend polling with durable per-account checkpoints where connectors offer stable cursors.
 4. Add an owner-approved pool of implementers for delegated work. Let the orchestrator choose among eligible models and record the choice. Keep direct user overrides authoritative.
 5. Make it easier to inspect the exact evidence each cloud request used. Keep local-only notes private. Verify that changing models, editing a record and forgetting it update eligibility before the next request.

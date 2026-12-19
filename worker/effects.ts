@@ -4,6 +4,9 @@ import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
 import { Browser, type Input } from "./browser.js";
 import { Computer, host } from "./windows.js";
+import type { FocusRecord } from "./record.js";
+import { originalMedia } from "./incoming.js";
+import { projectChecks, releaseInput, stageInput, verification } from "./project-checks.js";
 import { Handoff } from "./handoff.js";
 import {
   grant,
@@ -24,7 +27,12 @@ import { configuration } from "./settings.js";
 import { blocked, localOnly } from "./privacy.js";
 import { checkScope } from "./model-routes.js";
 
-const handoff = z.strictObject({
+export const handoff = z.strictObject({
+  media: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/)
+    .optional(),
+  test: verification.optional(),
   project: z.string(),
   thread: z.string().optional(),
   brief: z.string().min(1),
@@ -60,6 +68,8 @@ export class Effects implements Executor {
     private root: string,
     private policy: Policy,
     private emit: (m: object) => void = () => {},
+    private record?: FocusRecord,
+    private projectAllowed: (path: string, project: string) => boolean = () => true,
   ) {
     this.browser = new Browser(root, policy);
   }
@@ -186,6 +196,12 @@ export class Effects implements Executor {
       }
       case "t3": {
         const h = handoff.parse(JSON.parse(s.value));
+        if (!this.projectAllowed(s.target, h.project)) throw Error("Project removed");
+        if (
+          h.test &&
+          !projectChecks(s.target).some((t) => t.name === h.test!.name && t.binding === h.test!.binding)
+        )
+          throw Error("Check changed");
         const ref = await this.t3.dispatch(
           s.target,
           h.project,
@@ -196,9 +212,30 @@ export class Effects implements Executor {
           signal,
           h.output,
           s.check,
+          h.media
+            ? () => {
+                if (!this.projectAllowed(s.target, h.project)) throw Error("Project removed");
+                const db = this.record!.corpus();
+                const { bytes, extension, digest } = originalMedia(
+                  this.record!,
+                  join(this.root, "whatsapp"),
+                  h.media!,
+                );
+                const staged = { cwd: s.target, attempt: j.intent!, extension, digest };
+                const file = stageInput(staged, bytes);
+                try {
+                  db.trackInput(j.id, h.media!, staged);
+                } catch (error) {
+                  releaseInput(staged);
+                  throw error;
+                }
+                return file;
+              }
+            : undefined,
         );
         return {
           verified: false,
+          pending: !!ref.run,
           evidence: "T3 accepted the brief. Inspect the run and its checks.",
           ref: JSON.stringify(ref),
         };
@@ -251,12 +288,35 @@ export class Effects implements Executor {
     if (s.kind === "file") return this.file(j, s, false);
     if (s.kind === "t3") {
       const h = handoff.parse(JSON.parse(s.value));
+      if (!this.projectAllowed(s.target, h.project))
+        return { verified: false, evidence: "T3 project removed. Verification stopped." };
+      if (h.media) {
+        try {
+          originalMedia(this.record!, join(this.root, "whatsapp"), h.media);
+        } catch {
+          return { verified: false, evidence: "Original changed or unavailable. Verification stopped." };
+        }
+      }
       const t = await this.t3.find(s.target);
       const ref = j.intent ? undefined : j.receipts.at(-1)?.ref;
       const matches = t.threads.filter((r) => r.title === "alongra-" + j.intent);
       if (!ref && matches.length !== 1) return;
       const { thread, run, canVerify } = ref ? JSON.parse(ref) : { thread: matches[0]!.threadId };
-      return this.t3.inspect(s.target, h.project, thread, run, canVerify ? h.output : undefined, s.check);
+      return this.t3.inspect(
+        s.target,
+        h.project,
+        thread,
+        run,
+        canVerify ? h.output : undefined,
+        s.check,
+        h.test,
+        () => {
+          const db = this.record!.corpus();
+          if (!this.projectAllowed(s.target, h.project) || db.job(j.id)?.version !== j.version) return false;
+          if (h.media) originalMedia(this.record!, join(this.root, "whatsapp"), h.media);
+          return db.claimTest(j.receipts.at(-1)!.key);
+        },
+      );
     }
   }
   async undo(j: Job) {

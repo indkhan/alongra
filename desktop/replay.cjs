@@ -88,6 +88,8 @@ module.exports = async function replay(win) {
       if ($("models").hidden || !$("route-quick").querySelector('[value="codex"]') || $("route-quick").value)
         throw Error("Model roles");
       // Exercise persistence without provider logins or sending a prompt.
+      choose("implementer", "qwen3:4b");
+      $("addPlanner").click();
       choose("route-listening", "whisper");
       choose("model-listening", "small");
       $("saveModels").click();
@@ -178,7 +180,7 @@ module.exports = async function replay(win) {
       $("taskModel").value = "qwen3:4b";
       if (!$("taskModel").value) throw Error("Task model missing");
       $("prepare").click();
-      if ($("taskModel").value || !$("taskModel").options[0].text.includes("fixture"))
+      if ($("taskModel").value || !$("taskModel").options[0].text.includes("Automatic"))
         throw Error("Task model override did not reset");
       await wait(
         () => document.querySelector(".job.pending") || $("workStatus").textContent.includes("Could not"),

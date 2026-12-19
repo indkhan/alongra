@@ -34,6 +34,10 @@ export const models = z.strictObject({
   orchestrator: model.or(z.literal("")).default(""),
   answers: model.optional(),
   planning: model.optional(),
+  implementers: z
+    .array(model)
+    .refine((ids) => new Set(ids).size === ids.length)
+    .optional(),
   crew: model.optional(),
   quick: model.optional(),
   deep: model.optional(),

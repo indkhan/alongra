@@ -16,6 +16,12 @@ Use the picker beside **Ask** for one question or **Model for this task** above 
 | Optional APIs | OpenAI, Anthropic or [OpenCode Console](https://opencode.ai/docs/console/models) | Separate API keys in Windows Credential Manager. OpenCode API lists text models with Responses support. |
 | Optional offline tools | Ollama and cached faster-whisper models | Existing Ollama names still work. Listening uses the offline setup in [M4](m4.md). |
 
+## Automatic task delegation
+
+In **Settings → Models**, refresh the providers you want to use, then use **Automatic task delegation → Add planner**. Save the list. When it contains multiple eligible planners, the orchestrator gets the redacted task, tool names and approved model IDs. It chooses one planner and the task shows the reason. A single eligible planner is used directly. A one-time Tasks selection bypasses automatic delegation. Remove all planners to use the Tasks default again.
+
+A selected planner can receive eligible source excerpts and registered project metadata. The pool applies to task plans and reports. Ask, background review, Crew and the provider used inside a T3 thread keep their own settings. Changing the pool leaves existing approved jobs bound to their original model.
+
 ## What uses quota
 
 - **Orchestrator** handles routing and Crew setup. **Ask** sends a redacted question and eligible evidence. It may make more calls to check support or refine a search.
