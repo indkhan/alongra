@@ -4,6 +4,13 @@ import { hash } from "./store.js";
 import { webURL } from "./browser.js";
 import { redact, blocked } from "./privacy.js";
 import { randomUUID } from "node:crypto";
+import type { Job } from "./jobs.js";
+
+function resultId(job: Job) {
+  const last = job.receipts.at(-1);
+  if (last?.pending) return last.needsInput ? hash("input", job.id, last.key) : undefined;
+  return hash("result", job.id, job.state);
+}
 
 export class Delivery {
   constructor(
@@ -107,7 +114,7 @@ export class Delivery {
     const db = this.r.corpus();
     return (
       c.state === "open" &&
-      (!c.job || this.reports(c.job)) &&
+      (!c.job || (this.reports(c.job) && c.id === resultId(db.job(c.job)))) &&
       !c.shadow &&
       (!c.source || db.attention.current(c.source)) &&
       c.refs.every((id) => !!db.evidence(id)) &&
@@ -119,8 +126,8 @@ export class Delivery {
     if (!j || j.version !== version || !["done", "failed", "unconfirmed", "pending"].includes(j.state))
       return;
     this.s.setting("viewed:" + id, String(version));
-    const result = hash("result", id, j.state);
-    if (this.s.get(result)) this.close(result);
+    const result = resultId(j);
+    if (result && this.s.get(result)) this.close(result);
   }
   heartbeat() {
     const now = this.clock(),
@@ -155,8 +162,9 @@ export class Delivery {
         !this.reports(j.id)
       )
         continue;
-      const id = hash("result", j.id, j.state);
+      const id = resultId(j);
       if (
+        !id ||
         s.get(id) ||
         s.setting("viewed:" + j.id) === String(j.version) ||
         j.created < Number(s.setting("since") || now)
@@ -167,8 +175,13 @@ export class Delivery {
         type: "result",
         scope: j.id,
         title:
-          (review ? "Ready for approval · " : j.state === "done" ? "Verified · " : "Needs review · ") +
-          j.summary,
+          (review
+            ? "Ready for approval · "
+            : j.state === "done"
+              ? "Verified · "
+              : j.receipts.at(-1)?.needsInput
+                ? "T3 needs your input · "
+                : "Needs review · ") + j.summary,
         source: j.source || "",
         refs: j.source ? [j.source] : [],
         kind: "completion",

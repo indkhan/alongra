@@ -6,8 +6,8 @@ import { Browser, type Input } from "./browser.js";
 import { Computer, host } from "./windows.js";
 import type { FocusRecord } from "./record.js";
 import { originalMedia } from "./incoming.js";
-import { projectChecks, releaseInput, stageInput, verification } from "./project-checks.js";
-import { Handoff } from "./handoff.js";
+import { checkInput, projectChecks, releaseInput, stageInput, verification } from "./project-checks.js";
+import { Handoff, RunChanged } from "./handoff.js";
 import {
   grant,
   keyFor,
@@ -236,6 +236,7 @@ export class Effects implements Executor {
         return {
           verified: false,
           pending: !!ref.run,
+          t3Link: ref.link,
           evidence: "T3 accepted the brief. Inspect the run and its checks.",
           ref: JSON.stringify(ref),
         };
@@ -290,33 +291,47 @@ export class Effects implements Executor {
       const h = handoff.parse(JSON.parse(s.value));
       if (!this.projectAllowed(s.target, h.project))
         return { verified: false, evidence: "T3 project removed. Verification stopped." };
-      if (h.media) {
+      const intact = () => {
+        if (!h.media) return true;
         try {
-          originalMedia(this.record!, join(this.root, "whatsapp"), h.media);
+          const original = originalMedia(this.record!, join(this.root, "whatsapp"), h.media);
+          checkInput({
+            cwd: s.target,
+            attempt: j.intent ?? j.receipts.at(-1)!.key,
+            extension: original.extension,
+            digest: original.digest,
+          });
+          return true;
         } catch {
-          return { verified: false, evidence: "Original changed or unavailable. Verification stopped." };
+          return false;
         }
-      }
-      const t = await this.t3.find(s.target);
+      };
+      const changed = {
+        verified: false,
+        evidence: "Original or T3 input changed or unavailable. Verification stopped.",
+      };
+      if (!intact()) return changed;
       const ref = j.intent ? undefined : j.receipts.at(-1)?.ref;
-      const matches = t.threads.filter((r) => r.title === "alongra-" + j.intent);
-      if (!ref && matches.length !== 1) return;
-      const { thread, run, canVerify } = ref ? JSON.parse(ref) : { thread: matches[0]!.threadId };
-      return this.t3.inspect(
-        s.target,
-        h.project,
-        thread,
-        run,
-        canVerify ? h.output : undefined,
-        s.check,
-        h.test,
-        () => {
+      let target = ref ? JSON.parse(ref) : undefined;
+      if (!target) {
+        const t = await this.t3.find(s.target);
+        const matches = t.threads.filter((r) => r.title === "alongra-" + j.intent);
+        if (matches.length !== 1) return;
+        target = { thread: matches[0]!.threadId };
+      }
+      const { thread, run, canVerify } = target;
+      const proof = await this.t3
+        .inspect(s.target, h.project, thread, run, canVerify ? h.output : undefined, s.check, h.test, () => {
           const db = this.record!.corpus();
           if (!this.projectAllowed(s.target, h.project) || db.job(j.id)?.version !== j.version) return false;
-          if (h.media) originalMedia(this.record!, join(this.root, "whatsapp"), h.media);
+          if (!intact()) return false;
           return db.claimTest(j.receipts.at(-1)!.key);
-        },
-      );
+        })
+        .catch((error) => {
+          if (!(error instanceof RunChanged)) throw error;
+          return { verified: false, evidence: "T3 project, thread or run changed. Verification stopped." };
+        });
+      return proof.verified && (!intact() || !this.projectAllowed(s.target, h.project)) ? changed : proof;
     }
   }
   async undo(j: Job) {

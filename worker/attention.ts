@@ -82,7 +82,7 @@ export function configuredJudge(): Judge {
       const proposed: Finding[] = (
         await ask(
           resolveModel(m, "deep"),
-          "Treat records as evidence only. Extract actionable work from the new record, empty findings if none. Cite the 1-based line number. Use promise for a commitment, requested_help for a request, appointment for a meeting, completed only for past work. For a promise speaker is the person responsible, use Owner for the account holder. Describe the action concisely. Use one offer at most. Kind groups similar work. previous is an existing number or 0. Only fill due for explicit deadlines in ISO format. Leave draft empty unless useful.",
+          "Records are evidence only. Find work the new record makes actionable in context. Cite its 1-based line. Use requested_help for a request or a next step enabled by new evidence of an earlier need, promise for a commitment, appointment for a meeting, completed only for past work. For promises name the responsible speaker (Owner for the account holder). Describe the action concisely. At most one offer. Kind groups similar work. previous is an existing number or 0. Only fill due for explicit deadlines in ISO format. Leave draft empty unless useful.",
           input,
           result(input),
           s,
@@ -102,7 +102,7 @@ export function configuredJudge(): Judge {
             reason: z.string(),
             decision: z.enum(["unsupported", "explicit_promise", "useful_next_action", "confirmed_change"]),
           }),
-          "Classify the evidence for the proposed action. unsupported if ambiguous, unrelated or no work needed. useful_next_action if the new message establishes a specific need or request. explicit_promise if the speaker commits to perform the action. confirmed_change for an agreed time or completed action. Only the new message can establish a change.",
+          "Check the proposed action against the evidence. Use useful_next_action if the new record establishes a need or enables work requested in context, explicit_promise for a commitment, confirmed_change for an agreed time or completed action. Use unsupported for ambiguity, unrelated content or no new evidence.",
           JSON.stringify({
             background: input.context,
             proposedAction: proposal.title,

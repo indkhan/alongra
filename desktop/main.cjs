@@ -178,6 +178,15 @@ app.whenReady().then(async () => {
   ws.on("message", (raw) => {
     if (win.isDestroyed()) return;
     const data = JSON.parse(raw.toString());
+    if (data.openT3) {
+      if (/^https:\/\/app\.t3\.codes\/threads\/[\w-]+\/(?:[\w:-]|%3A)+$/.test(data.openT3))
+        require("electron")
+          .shell.openExternal(data.openT3)
+          .catch(() => {
+            post({ workStatus: "Could not open the T3 thread." });
+          });
+      return;
+    }
     if (data.reveal) {
       require("electron").shell.showItemInFolder(data.reveal);
       return;

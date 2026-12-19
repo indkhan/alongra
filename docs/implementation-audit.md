@@ -26,7 +26,9 @@ The local model used by the repeatable integration fixtures is isolated from the
 
 ## Follow-up implementation
 
-The [Windows app](windows-app.md) now supports registered T3 projects, original WhatsApp media, approved project checks and automatic reconciliation. A disposable Git project verified byte-for-byte staging, changed and revoked sources, real passing and failing tests, and duplicate prevention with simulated T3 dispatch. The live T3 CLI returned project and thread metadata. The [approved planner pool](models.md#automatic-task-delegation) was also exercised with live Codex and Claude connections.
+The [Windows app](windows-app.md) now supports registered T3 projects, original WhatsApp media, approved project checks and automatic reconciliation. A disposable Git project verified byte-for-byte staging, changed and revoked sources, real passing and failing tests, and duplicate prevention with simulated T3 dispatch. A subsequent live test used one new T3 thread in an empty disposable project. Claude planned the task from a synthetic WhatsApp cache entry. T3 wrote a buffer inspector and a receipt for the WAV. After a worker restart Alongra matched the run, verified the output and Git state, ran the independent Node test and removed the staged audio. The packaged app then continued the same conversation with a second approved task. It verified a distinct run, two passing tests, the matching digest and a duration of 5,719 ms. Both copies were cleaned up.
+
+A separate quiet sync refreshed the owner's linked WhatsApp cache. Local checks verified 97 eligible attachments including 39 audio files. No personal media entered the test project. A separate simulated arrival exercised transcription, Quick and Deep review, and planning up to approval. Two controls produced silence for an unrelated recording and a clarification for an ambiguous destination. This does not measure continuous delivery or suggestion accuracy across chats. The [approved planner pool](models.md#automatic-task-delegation) was also exercised with live Codex and Claude connections.
 
 ## Original acceptance backlog
 

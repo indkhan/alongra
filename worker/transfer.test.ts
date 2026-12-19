@@ -18,10 +18,19 @@ import { FocusRecord } from "./record.js";
 import { originalMedia, WhatsApp } from "./incoming.js";
 import { Jobs } from "./jobs.js";
 import { Effects } from "./effects.js";
+import { Delivery } from "./delivery.js";
 import { projectChecks, releaseInput, verifyProject } from "./project-checks.js";
 import { hash } from "./store.js";
 
-for (const outcome of ["passed", "failed", "withdrawn", "changed"] as const)
+for (const outcome of [
+  "passed",
+  "failed",
+  "withdrawn",
+  "changed",
+  "copy changed",
+  "superseded",
+  "stop",
+] as const)
   test("WhatsApp original to a T3 project with a real test · " + outcome, async (t) => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), "alongra-transfer-")));
     const folder = join(root, "whatsapp");
@@ -38,6 +47,8 @@ for (const outcome of ["passed", "failed", "withdrawn", "changed"] as const)
       () => {},
       () => clock,
     );
+    const delivery = new Delivery(r, () => clock);
+    delivery.s.setting("since", String(clock));
     t.after(async () => {
       await jobs.close();
       await effects.close();
@@ -83,11 +94,19 @@ for (const outcome of ["passed", "failed", "withdrawn", "changed"] as const)
     assert.equal(r.corpus().attention.setting("wa:" + hash("linked")), undefined);
     let sent = 0,
       status = "running",
-      file = "";
+      file = "",
+      run = "run";
     effects.t3 = new Handoff(async ([op], _cwd, prompt) => {
       if (op === "list")
         return [
-          { projectId: "abc", threadId: "xyz", latestRunId: "run", status, title: "Example", link: "local" },
+          {
+            projectId: "abc",
+            threadId: "xyz",
+            latestRunId: run,
+            status,
+            title: "Example",
+            link: "https://app.t3.codes/threads/local/xyz",
+          },
         ];
       if (op === "show") return { messages: ["done"] };
       assert.equal(op, "start");
@@ -97,6 +116,7 @@ for (const outcome of ["passed", "failed", "withdrawn", "changed"] as const)
       assert.deepEqual(readFileSync(file), sample);
       assert.ok(!git("status", "--short").includes("original"));
       assert.ok(!prompt!.includes(source));
+      assert.ok(prompt!.includes(JSON.stringify({ file: "result.txt", contains: "ready" })));
       return { threadId: "xyz", runId: "run" };
     });
     const check = projectChecks(cwd)[0]!;
@@ -139,11 +159,36 @@ for (const outcome of ["passed", "failed", "withdrawn", "changed"] as const)
     clock += 16000;
     await jobs.tick();
     assert.equal(jobs.get(j.id).receipts[0]?.pending, true);
+    delivery.heartbeat();
+    assert.equal(delivery.s.cards().length, 0);
+    status = "waiting";
+    clock += 16000;
+    await jobs.tick();
+    delivery.heartbeat();
+    assert.equal(jobs.get(j.id).receipts[0]?.needsInput, true);
+    assert.equal(jobs.get(j.id).receipts[0]?.pending, true);
+    assert.equal(jobs.get(j.id).receipts[0]?.t3Link, "https://app.t3.codes/threads/local/xyz");
+    assert.equal(delivery.s.cards().filter((c) => delivery.valid(c)).length, 1);
+    if (outcome === "stop" || outcome === "copy changed" || outcome === "superseded") {
+      if (outcome === "stop") jobs.cancel(j.id);
+      if (outcome === "copy changed") writeFileSync(file, "changed");
+      if (outcome === "superseded") run = "other";
+      clock += 16000;
+      await jobs.tick();
+      const current = jobs.get(j.id);
+      assert.equal(current.state, outcome === "stop" ? "cancelled" : "unconfirmed");
+      assert.equal(current.receipts[0]?.verified, false);
+      assert.equal(r.corpus().pendingHandoffs().length, 0);
+      assert.equal(sent, 1);
+      return;
+    }
     writeFileSync(join(cwd, "result.txt"), outcome === "passed" ? "ready and valid" : "ready but invalid");
     status = "completed";
     clock += 16000;
     await jobs.tick();
     const result = jobs.get(j.id);
+    delivery.heartbeat();
+    assert.equal(delivery.s.cards().filter((c) => delivery.valid(c)).length, 1);
     assert.equal(result.state, outcome === "passed" ? "done" : "unconfirmed", result.receipts[0]?.evidence);
     assert.match(result.receipts[0]!.evidence, new RegExp("node --test " + outcome));
     clock += 16000;

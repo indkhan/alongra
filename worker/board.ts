@@ -10,6 +10,7 @@ import { clashes } from "./dates.js";
 import { Jobs, kinds, plan, privateReceipts } from "./jobs.js";
 import { projectChecks, releaseInput } from "./project-checks.js";
 import { WhatsApp } from "./incoming.js";
+import { availableThread, threadLink } from "./handoff.js";
 import { Effects, artifact, handoff } from "./effects.js";
 import { reap } from "./windows.js";
 import { makePlan } from "./brain.js";
@@ -50,7 +51,7 @@ export class Board {
       project: t.project,
       tests: projectChecks(t.cwd),
       threads: t.threads
-        .filter((d) => allowed(d.title) && d.status !== "running")
+        .filter((d) => allowed(d.title) && availableThread(d))
         .slice(0, 30)
         .map((d) => ({ id: d.threadId, title: redact(d.title) })),
     };
@@ -172,6 +173,16 @@ export class Board {
     try {
       const id = String(m.id);
       switch (m.op) {
+        case "openT3": {
+          const j = this.jobs.get(id),
+            index = z.number().int().nonnegative().parse(m.index);
+          const receipt = j.receipts[index];
+          if (j.steps[index]?.kind !== "t3" || !receipt?.ref) throw Error();
+          const link = threadLink(receipt.t3Link, JSON.parse(receipt.ref).thread);
+          if (!link) throw Error();
+          this.send({ openT3: link });
+          break;
+        }
         case "reveal": {
           const j = this.jobs.get(id),
             i = z.number().int().nonnegative().parse(m.index);
@@ -446,7 +457,11 @@ export class Board {
           break;
         }
         case "projects": {
-          const p = await this.discover(z.string().parse(m.path));
+          const p = await this.discover(z.string().parse(m.path)).catch(() => {
+            throw new ModelError(
+              "Choose the exact Git root of an active T3 project and check that T3 Code is running.",
+            );
+          });
           this.projects.set(p.path, p.project);
           this.saveProjects();
           this.send({

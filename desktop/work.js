@@ -194,9 +194,19 @@
       article.id = "job-" + j.id;
       article.className = "job " + j.state;
       line.className = actions.className = "line";
+      const last = j.receipts.at(-1);
+      const tracking = j.state === "unconfirmed" && last?.pending;
       const status = element(
         "small",
-        j.state === "pending" ? "I can get this done" : j.state === "done" ? "Verified" : j.state,
+        tracking
+          ? last.needsInput
+            ? "T3 needs your input"
+            : "T3 is working"
+          : j.state === "pending"
+            ? "I can get this done"
+            : j.state === "done"
+              ? "Verified"
+              : j.state,
       );
       status.className = "label";
       line.append(
@@ -249,6 +259,8 @@
           if (h.test) article.append(element("p", "Run on this laptop · " + h.test.name));
         }
         const proof = j.receipts[i];
+        if (s.kind === "t3" && proof?.t3Link)
+          actions.append(btn("Open in T3 Code", () => call("openT3", { id, index: i })));
         if (proof)
           details.append(
             element(
@@ -340,8 +352,9 @@
       if (j.state === "done" && j.receipts.every((p) => p.undo))
         actions.append(btn("Undo", () => call("undo", { id })));
       if (j.state === "unconfirmed") actions.append(btn("Check again", () => call("review", { id })));
+      if (tracking) actions.append(btn("Stop tracking", () => call("stop", { id }), "stop"));
       if (j.state === "done") actions.append(btn("Handle this next time", () => window.crewExample(id)));
-      if (j.receipts.length && !j.intent && !j.crew)
+      if (j.receipts.length && !j.intent && !j.crew && !tracking)
         actions.append(
           btn("Continue", () => {
             prior = id;

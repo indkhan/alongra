@@ -13,6 +13,27 @@ module.exports = async function replay(win) {
       $(id).value = value;
       $(id).dispatchEvent(new Event("input", { bubbles: true }));
     };
+    if (second === 6) {
+      await wait(() => $("job-waiting"), "T3 cards");
+      for (const [id, label] of [
+        ["working", "T3 is working"],
+        ["waiting", "T3 needs your input"],
+        ["verified", "Verified"],
+      ]) {
+        const card = $("job-" + id);
+        const buttons = [...card.querySelectorAll("button")].map((b) => b.textContent);
+        if (card.querySelector(".label").textContent !== label || !buttons.includes("Open in T3 Code"))
+          throw Error("T3 status or navigation missing");
+        if (buttons.includes("Stop tracking") !== (id !== "verified"))
+          throw Error("Tracking controls on the wrong task");
+      }
+      if (
+        !$("job-review").textContent.includes("Sample audio") ||
+        !$("job-review").textContent.includes("node --test")
+      )
+        throw Error("Missing original or project check in approval");
+      return;
+    }
     if (second === 4) {
       $("crewOpen").click();
       $("newMember").click();
@@ -239,7 +260,42 @@ module.exports = async function replay(win) {
   await new Promise((resolve) => setTimeout(resolve, 550));
   require("node:fs").writeFileSync("dist/crew.png", (await win.webContents.capturePage()).toPNG());
   await run(5);
+  // Renderer-only receipts. Never dispatch a live T3 task in desktop replay.
+  win.webContents.send("view", {
+    media: [{ id: "fixture", title: "Sample audio", ts: Date.now(), extension: ".wav" }],
+    jobs: ["review", "working", "waiting", "verified"].map((id) => ({
+      id,
+      version: 1,
+      created: Date.now(),
+      model: "fixture",
+      summary: "Check the recording",
+      state: id === "review" ? "pending" : id === "verified" ? "done" : "unconfirmed",
+      grants: ["t3"],
+      steps: [
+        {
+          kind: "t3",
+          target: "project",
+          value: JSON.stringify({ media: "fixture", test: { name: "node --test" } }),
+          check: "checked",
+        },
+      ],
+      receipts:
+        id === "review"
+          ? []
+          : [
+              {
+                at: Date.now(),
+                pending: id !== "verified",
+                needsInput: id === "waiting",
+                verified: id === "verified",
+                evidence: "fixture",
+                t3Link: "https://app.t3.codes/threads/local/fixture",
+              },
+            ],
+    })),
+  });
+  await run(6);
   console.log(
-    "Desktop passed: paused, calls off, accounts, dates, lessons, notebook, search, answer, citation, correction, Forget, plan, file, undo, schedule, cancel, reminder, suggestions, accepted draft, Crew schedule preview, @routing, shared plan, correction, pause, retire",
+    "Desktop passed: paused, calls off, accounts, dates, lessons, notebook, search, answer, citation, correction, Forget, plan, file, undo, schedule, cancel, reminder, suggestions, accepted draft, Crew schedule preview, @routing, shared plan, correction, pause, retire, WhatsApp approval and T3 tracking controls",
   );
 };

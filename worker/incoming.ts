@@ -118,7 +118,7 @@ export class WhatsApp {
     const rows = mediaOnly
       ? read(
           db,
-          `SELECT ${fields} FROM messages WHERE local_path IS NOT NULL AND local_path!='' ORDER BY rowid DESC LIMIT ?`,
+          `SELECT ${fields} FROM messages WHERE local_path IS NOT NULL AND local_path!='' ORDER BY ts DESC, rowid DESC LIMIT ?`,
           limit,
         ).reverse()
       : older || !cursor

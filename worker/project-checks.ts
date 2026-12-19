@@ -99,6 +99,19 @@ export function stageInput(s: Staged, bytes: Buffer) {
   writeFileSync(file, bytes, { flag: "wx", flush: true });
   return relative(s.cwd, file);
 }
+export function checkInput(s: Staged) {
+  const { dir, file, ignore } = inputPaths(s);
+  if (
+    realpathSync(dir) !== dir ||
+    realpathSync(file) !== file ||
+    realpathSync(ignore) !== ignore ||
+    !lstatSync(file).isFile() ||
+    lstatSync(file).size > 128 * 1024 * 1024 ||
+    readFileSync(ignore, "utf8") !== "*\n" ||
+    createHash("sha256").update(readFileSync(file)).digest("hex") !== s.digest
+  )
+    throw Error("T3 input changed");
+}
 export function releaseInput(s: Staged) {
   const { dir, file, ignore } = inputPaths(s);
   if (!existsSync(dir)) return;

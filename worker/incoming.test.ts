@@ -60,6 +60,11 @@ test("voice notes keep distinct identity, edits supersede and deletion withdraws
   await interrupted.scan(sig);
   assert.equal(r.search("withdrawn").length, 0);
   assert.equal(r.corpus().latest().length, 2);
+  add.run("newest", now + 1, "newest audio", path);
+  add.run("backfill", now - 60, "older import", path);
+  await live.scan(sig, 1, false, true);
+  assert.equal(r.search("newest audio").length, 1);
+  assert.equal(r.search("older import").length, 0);
 });
 test("Wispr keeps legacy channels separate from refined speaker assignments", () => {
   const entries = ["Local 1", "Remote 1", "Speaker 1", "Speaker 2"]

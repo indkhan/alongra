@@ -65,6 +65,8 @@ type State =
   | "undoing";
 export type Proof = {
   pending?: boolean;
+  needsInput?: boolean;
+  t3Link?: string;
   evidence: string;
   verified: boolean;
   undo?: string;
@@ -316,6 +318,12 @@ export class Jobs {
   }
   cancel(id: string) {
     const j = this.get(id);
+    if (j.state === "unconfirmed" && j.receipts.at(-1)?.pending) {
+      j.stopped = true;
+      j.receipts.at(-1)!.pending = false;
+      this.update(j, "cancelled", "Stopped tracking. Work already sent to T3 may continue there.");
+      return;
+    }
     if (!["pending", "scheduled", "executing", "paused"].includes(j.state)) return;
     this.active.get(id)?.abort();
     j.stopped = true;
@@ -448,8 +456,16 @@ export class Jobs {
       const proof = await this.env.reconcile(j, previous);
       if (proof && !this.closed && this.get(id).version === j.version && this.valid(j)) {
         const last = j.receipts.at(-1)!;
-        if (proof.pending && last.pending && last.evidence === redact(proof.evidence)) return;
+        if (
+          proof.pending &&
+          last.pending &&
+          last.evidence === redact(proof.evidence) &&
+          last.t3Link === proof.t3Link
+        )
+          return;
         last.pending = proof.pending;
+        last.needsInput = proof.needsInput;
+        last.t3Link = proof.t3Link ?? last.t3Link;
         last.evidence = redact(proof.evidence).slice(0, 8000);
         last.ref = proof.ref;
         last.verified = proof.verified;
@@ -466,9 +482,11 @@ export class Jobs {
                   : "done",
           proof.verified
             ? undefined
-            : proof.pending
-              ? "Waiting for T3"
-              : "Inspect the checks before accepting the result.",
+            : proof.needsInput
+              ? "T3 needs your input"
+              : proof.pending
+                ? "Waiting for T3"
+                : "Inspect the checks before accepting the result.",
         );
       }
       return;

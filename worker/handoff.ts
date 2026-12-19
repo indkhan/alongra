@@ -1,13 +1,33 @@
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
-import { readFileSync, realpathSync, statSync } from "node:fs";
-import { isAbsolute, relative, resolve } from "node:path";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { isAbsolute, join, relative, resolve } from "node:path";
+import { homedir } from "node:os";
+import { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 import { verifyProject, type Verification } from "./project-checks.js";
 import { hash } from "./store.js";
 import type { Proof } from "./jobs.js";
 const git = promisify(execFile);
-const id = z.string().regex(/^[a-zA-Z0-9_-]+$/);
+const id = z.string().regex(/^[a-zA-Z0-9_][a-zA-Z0-9_:-]*$/);
+// The CLI resolves ancestor folders and returns no project metadata for an empty list.
+// Only read the local project index. All thread operations still go through the CLI.
+export function projectAt(cwd: string, home = process.env.T3CODE_HOME || join(homedir(), ".t3")) {
+  const file = join(home, "userdata", "statev2.sqlite");
+  if (!existsSync(file)) return;
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    const matches = db
+      .prepare(
+        "SELECT project_id FROM projection_projects WHERE deleted_at IS NULL AND archived_at IS NULL AND workspace_root = ? COLLATE NOCASE",
+      )
+      .all(cwd);
+    if (matches.length !== 1) throw Error("No unique T3 project at this repository root");
+    return id.parse(matches[0]!.project_id);
+  } finally {
+    db.close();
+  }
+}
 function projectFile(cwd: string, file: string) {
   const path = realpathSync(resolve(cwd, file));
   const rel = relative(cwd, path);
@@ -31,11 +51,32 @@ type Thread = {
   status: string;
   title: string;
   waitingForInput?: boolean;
-  pendingBackgroundTasks?: number;
+  pendingBackgroundTasks?: number | unknown[] | null;
+  activeRunId?: string | null;
+  relationshipToParent?: string | null;
+  worktreePath?: string | null;
 };
+function busy(t: Thread) {
+  const tasks = t.pendingBackgroundTasks;
+  return (
+    !!t.activeRunId ||
+    !!t.waitingForInput ||
+    ["preparing", "queued", "starting", "running", "waiting"].includes(t.status) ||
+    (Array.isArray(tasks) ? tasks.length : (tasks ?? 0)) > 0
+  );
+}
+export function availableThread(t: Thread) {
+  return !busy(t) && t.relationshipToParent !== "subagent" && !t.worktreePath;
+}
+export function threadLink(link: unknown, thread: string) {
+  if (typeof link !== "string" || !id.safeParse(thread).success) return;
+  const match = /^https:\/\/app\.t3\.codes\/threads\/[\w-]+\/([\w%:-]+)$/.exec(link);
+  if (match && (match[1] === encodeURIComponent(thread) || match[1] === thread)) return link;
+}
+export class RunChanged extends Error {}
 type Invoke = (args: string[], cwd: string, input?: string, signal?: AbortSignal) => Promise<any>;
 const cli: Invoke = async (args, cwd, input, signal) => {
-  if (args.some((s) => !/^[-.\w]+$/.test(s))) throw Error("Invalid CLI argument");
+  if (args.some((s) => !/^[-.:\w]+$/.test(s))) throw Error("Invalid CLI argument");
   return new Promise((ok, fail) => {
     const child = spawn(
       process.env.ComSpec ?? "cmd.exe",
@@ -69,9 +110,11 @@ export class Handoff {
       await git("git", ["rev-parse", "--show-toplevel"], { cwd, windowsHide: true })
     ).stdout.trim();
     if (realpathSync(root) !== cwd) throw Error("Repository mismatch");
-    const threads: Thread[] = await this.invoke(["list", "--project", "."], cwd);
-    if (new Set(threads.map((r) => id.parse(r.projectId))).size !== 1) throw Error("No unique T3 project");
-    return { cwd, project: id.parse(threads[0]?.projectId), threads };
+    const indexed = this.invoke === cli ? projectAt(cwd) : undefined;
+    const threads: Thread[] = await this.invoke(["list", "--project", indexed ?? "."], cwd);
+    const project = id.parse(indexed ?? threads[0]?.projectId);
+    if (threads.some((r) => r.projectId !== project)) throw Error("No unique T3 project");
+    return { cwd, project, threads };
   }
   async dispatch(
     path: string,
@@ -87,7 +130,25 @@ export class Handoff {
   ) {
     const target = await this.find(path);
     if (target.project !== project) throw Error("Project changed");
-    if (thread && !target.threads.some((t) => t.threadId === thread)) throw Error("Thread mismatch");
+    if (thread) {
+      const selected = target.threads.find((t) => t.threadId === thread);
+      if (!selected || !availableThread(selected)) throw Error("Thread unavailable");
+      // List omits worktreePath. Never stage an original in a different checkout.
+      const { thread: current } = await this.invoke(
+        ["show", id.parse(thread), "--messages", "0"],
+        target.cwd,
+        undefined,
+        signal,
+      );
+      if (
+        !current ||
+        current.threadId !== thread ||
+        current.projectId !== project ||
+        current.latestRunId !== selected.latestRunId ||
+        !availableThread(current)
+      )
+        throw Error("Thread changed or uses a separate worktree");
+    }
     for (const file of files) projectFile(target.cwd, file);
     const canVerify = !!output && !!expected && !contains(target.cwd, output, expected);
     signal.throwIfAborted();
@@ -97,6 +158,9 @@ export class Handoff {
       brief +
       "\nAuthorized inputs: " +
       JSON.stringify(inputs) +
+      (output && expected
+        ? "\nApproved output check: " + JSON.stringify({ file: output, contains: expected })
+        : "") +
       "\nStay within the requested work. Keep original inputs private, unchanged and out of Git. Report changed files and test results. No push or external publication.";
     const r = await this.invoke(
       thread ? ["send", id.parse(thread), "-"] : ["start", project, "-", "--title", title],
@@ -105,7 +169,14 @@ export class Handoff {
       signal,
     );
     if (thread && r.threadId && r.threadId !== thread) throw Error("Thread changed");
-    return { thread: id.parse(r.threadId ?? thread), run: r.runId ?? r.latestRunId, project, canVerify };
+    const sent = id.parse(r.threadId ?? thread);
+    return {
+      thread: sent,
+      run: r.runId ?? r.latestRunId,
+      project,
+      canVerify,
+      link: threadLink(r.link, sent),
+    };
   }
   async inspect(
     path: string,
@@ -121,17 +192,29 @@ export class Handoff {
     const t = await this.find(path);
     const row = t.threads.find((x) => x.threadId === thread);
     if (t.project !== project || !row || (run && row.latestRunId !== run))
-      throw Error("Cannot identify the run");
+      throw new RunChanged("Cannot identify the run");
+    const t3Link = threadLink(row.link, thread);
     const ref = JSON.stringify({ thread, project, run, canVerify: !!output && !!expected });
-    if (row.waitingForInput || row.status === "running" || (row.pendingBackgroundTasks ?? 0) > 0) {
+    if (busy(row)) {
+      const needsInput = !!row.waitingForInput || row.status === "waiting";
       return {
         verified: false,
-        pending: !!run && !row.waitingForInput,
+        pending: !!run,
+        needsInput,
+        t3Link,
         ref,
-        evidence: (row.waitingForInput ? "T3 needs your input" : "T3 is working") + "\n" + row.link,
+        evidence: needsInput ? "T3 needs your input" : "T3 is working",
       };
     }
     const report = await this.invoke(["show", id.parse(thread), "--messages", "3"], t.cwd);
+    if (
+      report.thread &&
+      (report.thread.projectId !== project ||
+        report.thread.threadId !== thread ||
+        (run && report.thread.latestRunId !== run) ||
+        report.thread.worktreePath)
+    )
+      throw new RunChanged("T3 target changed");
     const readGit = async (...args: string[]) =>
       (await git("git", args, { cwd: t.cwd, windowsHide: true, signal })).stdout.trim();
     const snapshot = async () => {
@@ -165,7 +248,8 @@ export class Handoff {
           hash(before) === hash(after) &&
           latest.project === project &&
           current?.latestRunId === run &&
-          current?.status === row.status;
+          current?.status === row.status &&
+          !busy(current);
         verified = result.passed && stable;
         if (!stable) checks.push("Run or repository changed during checks");
       }
@@ -173,9 +257,9 @@ export class Handoff {
     return {
       verified,
       ref,
+      t3Link,
       evidence: [
         row.status,
-        row.link,
         "HEAD " + before.head,
         "git diff --check HEAD " + (before.diff ? "passed" : "failed"),
         matched ? "Expected file text confirmed · " + before.digest : "Outcome not independently confirmed",
