@@ -141,13 +141,18 @@ server.on("connection", (ws) => {
           await board?.handle(m);
           break;
         case "start":
-          if (!smoke) watching.start();
+          if (!smoke) {
+            watching.start();
+            followups?.pause(false);
+          }
           break;
         case "calls":
           watching.calls?.arm(m.enable === true && watching.running);
           break;
         case "pause":
           watching.calls?.arm(false);
+          followups?.pause(true);
+          session.stopReview();
           session.cancel(true);
           watching.pause();
           break;

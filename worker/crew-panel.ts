@@ -1,3 +1,4 @@
+import { ModelError, remote } from "./model-routes.js";
 import { z } from "zod";
 import type { FocusRecord } from "./record.js";
 import type { Jobs } from "./jobs.js";
@@ -66,7 +67,7 @@ export class CrewPanel {
     if (Date.now() < this.next) return;
     this.next = Date.now() + 10000;
     void this.engine
-      .tick()
+      .tick((m) => !!(m.model || configuration().models.crew))
       .then(() => this.publish())
       .catch(() => {});
   }
@@ -101,18 +102,21 @@ export class CrewPanel {
       .find((m) => request.toLowerCase().startsWith("@" + m.name.toLowerCase() + " "));
     let owner = direct;
     if (!owner) {
+      const model = configuration().models.orchestrator;
+      const candidates = active.filter((j) => !remote(model) || !j.crew?.refs.length);
       const choice = await decide(
         z.object({ member: z.number().int(), existing: z.number().int() }),
         "Choose a Crew member only for a clear match. Reuse an existing job only for the same outcome. Use 1-based indices, zero for none.",
         {
           request,
           people: members.map((m) => [m.name, m.instruction]),
-          existing: active.map((j) => j.request),
+          existing: candidates.map((j) => j.request),
         },
         signal,
+        model,
       );
       signal.throwIfAborted();
-      const found = active[choice.existing - 1];
+      const found = candidates[choice.existing - 1];
       if (found) {
         const current = this.jobs.get(found.id);
         if (current.version !== found.version) throw Error("Active job changed");
@@ -199,7 +203,7 @@ export class CrewPanel {
           "Rewrite this trigger with the owner's correction. Preserve exclusions.",
           { trigger: m.trigger, correction },
           this.abort.signal,
-          m.model,
+          m.model ?? configuration().models.crew,
         );
         this.send({ rewrite: { id: m.id, version: m.version, trigger: redact(result.trigger) } });
         return;
@@ -218,10 +222,13 @@ export class CrewPanel {
         this.send({ showCrew: m.id, crewStatus: "Plan ready in Tasks." });
       }
       this.publish(true);
-    } catch {
+    } catch (error) {
       if (!this.abort.signal.aborted)
         this.send({
-          crewStatus: "Could not finish. Check the current instructions, source, model and tools.",
+          crewStatus:
+            error instanceof ModelError
+              ? error.message
+              : "Could not finish. Check the current instructions, source, model and tools.",
         });
     }
   }

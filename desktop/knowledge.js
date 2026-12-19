@@ -82,13 +82,17 @@
     for (const node of document.querySelectorAll(".sheet")) node.hidden = node.id !== id;
     if (id) {
       disclose("info", "guide", false);
-      send("overview");
+      if (id !== "models") send("overview");
       get(id).scrollIntoView({ block: "nearest" });
     } else get("query").focus();
   }
   for (const b of document.querySelectorAll(".dismiss")) b.onclick = () => sheet();
   get("dream").onclick = () => send("dream");
   get("notes").onclick = () => sheet("notebook");
+  get("settings").onclick = () => {
+    sheet("models");
+    send("models", { op: "read" });
+  };
   get("accounts").onclick = () => sheet("connections");
   get("discard").onclick = discard;
   get("page").onchange = () => {

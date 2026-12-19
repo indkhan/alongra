@@ -1,3 +1,4 @@
+import { remote, checkScope } from "./model-routes.js";
 import { clashes, describe, commitments, disputed } from "./dates.js";
 import type { Brain } from "./brain.js";
 import type { FocusRecord } from "./record.js";
@@ -68,6 +69,8 @@ export async function answer(
   const pin = r.pinned();
   const db = r.corpus();
   const pinned = pin && db.evidence(pin.id);
+  const cloud = remote(brain.model);
+  checkScope(brain.model, !!pin?.localOnly || !!pinned?.localOnly);
   const recent = (prior?.sources ?? [])
     .map((s) => db.evidence(s.id))
     .filter((d): d is Evidence => !!d && stillCurrent(r, [d]));
@@ -77,6 +80,7 @@ export async function answer(
     .filter((d) => ["rules", "me", "now"].includes(d.pageName ?? ""))
     .slice(0, 4);
   const first = await recall(r, question, embedder, signal);
+  if (cloud) first.hits = first.hits.filter((d) => !d.localOnly);
   let docs: Evidence[] = [];
   const validate = () => {
     signal?.throwIfAborted();
@@ -84,12 +88,13 @@ export async function answer(
   };
   const include = (items: Evidence[]) => {
     for (const d of items) {
-      if (!applies(d, question)) continue;
+      if ((cloud && d.localOnly) || !applies(d, question)) continue;
       if (d.source === "learned") {
         for (const id of d.dependencies ?? []) {
           const source = db.evidence(id);
           if (
             source &&
+            (!cloud || !source.localOnly) &&
             applies(source, question) &&
             source.source !== "learned" &&
             !docs.some((x) => x.id === id)
@@ -117,7 +122,9 @@ export async function answer(
   include(recent.slice(0, 2));
   if (!docs.length)
     return {
-      text: "I couldn’t find supporting records. Try another phrase or sync a source.",
+      text: cloud
+        ? "I couldn’t find shareable evidence. Try another phrase or sync a source. Local-only records stay on this device."
+        : "I couldn’t find supporting records. Try another phrase or sync a source.",
       model: "Local search",
       sources: [],
       semantic: first.semantic,

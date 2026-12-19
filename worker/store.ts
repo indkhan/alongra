@@ -344,15 +344,16 @@ export class History {
     };
   }
 
-  dreamBatch() {
+  dreamBatch(external = false) {
     return this.db
       .prepare(
         `SELECT id FROM records r WHERE expires IS NULL AND body IS NOT NULL AND id NOT IN excluded
     AND meta->>'source' NOT IN ('screen','learned') AND (meta->>'source'<>'owner' OR meta->>'pageName'='journal')
+    AND (?=0 OR meta->>'localOnly' IS NOT 1)
     AND id NOT IN reviewed AND rowid=(SELECT rowid FROM records WHERE item=r.item ORDER BY ts DESC,rowid DESC LIMIT 1)
     ORDER BY ingested DESC,rowid DESC LIMIT 8`,
       )
-      .all()
+      .all(Number(external))
       .map((row) => this.evidence(String(row.id))!);
   }
   publishDream(batch: Evidence[], write: () => number) {

@@ -7,7 +7,16 @@ export async function listen(path: string, signal: AbortSignal, stereo = false) 
   const { stdout } = await promisify(execFile)(
     process.env.ALONGRA_PYTHON || configuration().listeningPython || "python",
     [resolve("worker/listen.py"), path, ...(stereo ? ["stereo"] : [])],
-    { windowsHide: true, timeout: 1800000, signal, maxBuffer: 16000000 },
+    {
+      env: {
+        ...process.env,
+        LOCAL_WHISPER_MODEL: configuration().models.listening ?? process.env.LOCAL_WHISPER_MODEL,
+      },
+      windowsHide: true,
+      timeout: 1800000,
+      signal,
+      maxBuffer: 16000000,
+    },
   );
   const segments = z
     .array(z.object({ start: z.number().nonnegative(), end: z.number().nonnegative(), text: z.string() }))

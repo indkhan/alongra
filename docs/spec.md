@@ -372,26 +372,17 @@ One MCP server for all brains and external agents. It shares context and gives t
 - `tools.run_code` — run in a local sandbox against the typed connector library. Outward changes follow §10 exactly as direct calls do.
 - `env.*` — use alongra environments (grants, ADR 0026)
 
-## 14. Models (ADR 0012, 0020)
-`settings.toml`:
-```toml
-[brains]                        # connected routes
-claude      = { kind = "sdk", via = "claude-agent-sdk" }     # your Claude plan; best official route
-codex       = { kind = "app-server", via = "codex app-server" } # Sign in with ChatGPT
-antigravity = { kind = "agent", via = "agy (official interface)" } # Google AI plan
-openrouter  = { kind = "api" }                               # key in Credential Manager
+## 14. Models (ADR 0033)
 
-[models]                        # one model per call category (ADR 0024); cost is not a constraint
-orchestrator = "claude:opus"                  # talking with me
-quick        = "anthropic:haiku"              # triage, every screen segment, recall, ask-check (API only)
-deep         = "anthropic:opus"               # consider, heartbeat, dream, procedures (API only)
-implementers = ["codex:gpt-mini", "openrouter:haiku", "claude:sonnet"]  # pool; orchestrator picks per task
-search       = "cloud:multilingual-embed+rerank"
-listening    = "cloud:<picked by bake-off>"   # or "local:whisper-large-v3-turbo" on the GPU (~10-28x real time, no diarization; ADR 0028)
-```
-- The orchestrator chooses whether to delegate and which available model fits the work. No difficulty classification is required.
-- A Crew member's definition can pin its own model.
-- Every receipt names the model used.
+See [model setup](models.md) for the current routes. An example in settings.toml is
+
+    [models]
+    orchestrator = "codex::gpt-6.3-astra"
+    planning = "claude::sonnet"
+
+Ask and Tasks inherit the orchestrator when no override is set. Quick, Deep, scheduled Crew, embeddings and call backup are opt-in. The orchestrator decides when to delegate. A Crew definition can pin its model. The owner can override the model for one question or one task. A planned job keeps its selected model through execution. Every receipt should name the model used.
+
+The intended delegation model still includes a pool of owner-approved implementers. The orchestrator should be able to choose among them for unfamiliar work. The current desktop provides role defaults, one-time choices and Crew member overrides. Automatic selection from an implementer pool remains open.
 
 ## 15. Privacy and safety
 - Never-capture lists: apps, URL patterns, window-title patterns (bank, password manager by default).

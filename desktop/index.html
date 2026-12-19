@@ -40,7 +40,7 @@
               <button id="unpin" title="Remove source" aria-label="Remove source">×</button>
             </div>
             <svg viewBox="0 0 20 20"><path d="M3 10h14m-5-5 5 5-5 5" /></svg>
-            <span id="kind"></span><span class="muted">· local only</span>
+            <span id="kind"></span><span class="muted" id="pinPolicy"></span>
           </div>
           <div id="previewBox" hidden>
             <div id="origin"></div>
@@ -72,6 +72,9 @@
             autocomplete="off"
           />
           <button type="button" id="all" hidden>All matches</button>
+          <select id="activeModel" aria-label="Model for this question" title="Model for this question">
+            <option value="">Default</option>
+          </select>
           <button id="widen" disabled>Ask <kbd>↵</kbd></button>
         </form>
         <footer>
@@ -79,18 +82,39 @@
             <svg viewBox="0 0 20 20">
               <rect x="4" y="8" width="12" height="9" rx="2" />
               <path d="M6.5 8V6a3.5 3.5 0 0 1 7 0v2" /></svg
-            >On this device
+            >Privacy
           </button>
           <button id="notes">Notebook</button>
           <button id="follow">Follow-ups</button>
           <button id="work">Tasks</button><button id="crewOpen">Crew</button>
-          <button id="accounts">Accounts</button>
+          <button id="accounts">Accounts</button><button id="settings">Settings</button>
           <span id="shortcut"></span><button id="escape" title="Return to pill"><kbd>Esc</kbd></button>
         </footer>
         <p id="guide">
           Watching reads the active window’s title, site and visible text. Pinning can use local OCR if text
           is missing. Images are discarded. Text expires after 14 days. Titles and sites stay until forgotten.
         </p>
+        <section class="sheet" id="models" hidden>
+          <div class="line"><strong>Settings · Models</strong><button class="dismiss">Done</button></div>
+          <p>Choose who receives your requests and supporting records. Local-only records stay on this device. Tests use sample data and may count toward your plan.</p>
+          <div class="line">
+            <select id="provider" aria-label="Connection"></select>
+            <button id="connectModel">Sign in</button>
+            <button id="refreshModels">Refresh models</button>
+          </div>
+          <div id="apiControls" hidden>
+            <div class="line">
+              <input id="apiKey" type="password" placeholder="Provider API key" autocomplete="off" maxlength="2048" />
+              <button id="storeKey">Save key</button><button id="removeKey">Remove key</button>
+            </div>
+          </div>
+          <p id="providerHint"></p>
+          <div id="modelRows"></div>
+          <div class="line" id="saveBar">
+            <span id="modelStatus" role="status"></span>
+            <button id="saveModels" class="primary" disabled>Save models</button>
+          </div>
+        </section>
         <section class="sheet" id="crew" hidden>
           <div class="line">
             <strong>Crew</strong><button id="newMember">+ New member</button
@@ -174,7 +198,7 @@
               <select class="full" id="crewConnector" aria-label="Optional read connector"></select>
               <select class="full" id="skill" aria-label="Optional procedure"></select>
               <textarea id="crewLessons" rows="2" placeholder="One standing lesson per line"></textarea>
-              <input class="full" id="crewModel" placeholder="Local model override (optional)" />
+              <input class="full" id="crewModel" aria-label="Crew model override" placeholder="Use Crew default or enter provider::model" list="crewChoices" />
               <input
                 class="full"
                 id="exception"
@@ -225,7 +249,7 @@
           <details id="followSettings">
             <summary>Sources and activity</summary>
             <p>
-              Look for follow-ups locally in new records and watched windows. Screen suggestions stay hidden
+              Use the Quick and Deep models to look for follow-ups in new records and watched windows. Screen suggestions stay hidden
               for a week per kind. Reminders and site checks run separately.
             </p>
             <div class="line">
@@ -245,6 +269,9 @@
         <section id="board" class="sheet" hidden>
           <div class="line"><strong>Tasks</strong><button class="dismiss">Done</button></div>
           <textarea id="goal" rows="2" maxlength="4096" placeholder="What should I get done?"></textarea>
+          <div class="line"><label for="taskModel">Model for this task</label>
+            <select id="taskModel"><option value="">Default</option></select>
+          </div>
           <select hidden id="lessonScope" aria-label="Use saved preferences for local work"></select>
           <div class="line">
             <button class="primary" id="prepare">Plan it</button><button id="stopPlan" hidden>Stop</button>
@@ -291,9 +318,10 @@
         </section>
         <section id="notebook" class="sheet" hidden>
           <div class="line">
-            <strong>Notebook</strong><button id="dream">Review locally</button
+            <strong>Notebook</strong><button id="dream">Review notes</button
             ><button class="dismiss">Done</button>
           </div>
+          <p>Notes you write and saved journal entries stay on this device. Cloud models skip them.</p>
           <input
             id="findNotes"
             type="search"
@@ -393,7 +421,9 @@
         </section>
       </section>
     </main>
+    <datalist id="crewChoices"></datalist>
     <script src="view.js"></script>
+    <script src="models.js"></script>
     <script src="knowledge.js"></script>
     <script src="crew.js"></script>
     <script src="work.js"></script>

@@ -266,3 +266,24 @@ test("an isolated task cannot submit a hand-crafted host step", async (t) => {
   });
   assert.deepEqual(record.corpus().jobs(), []);
 });
+
+test("a private result stops a cloud report before the executor receives the next step", async (t) => {
+  const { record, jobs, env } = fixture();
+  t.after(() => record.close());
+  const ran: string[] = [];
+  env.run = async (_job, step) => {
+    ran.push(step.kind);
+    return { verified: true, evidence: "local content", localOnly: true };
+  };
+  const j = jobs.propose("Summarize", "codex::example", {
+    summary: "Read a note",
+    steps: [
+      { kind: "mcp", target: "notes", value: '{"tool":"read"}', check: "content" },
+      { kind: "report", target: "summary.txt", value: "Summarize", check: "" },
+    ],
+  });
+  jobs.approve(j.id, j.version);
+  await jobs.tick();
+  assert.deepEqual(ran, ["mcp"]);
+  assert.equal(jobs.get(j.id).state, "failed");
+});

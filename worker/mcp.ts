@@ -54,9 +54,12 @@ export function guarded(
   };
 }
 
-// Use the existing authenticated app-server connection. No model turn, shell
-// tool, token export or persistent conversation is required for a connector read.
-export async function apps(signal: AbortSignal): Promise<Reader> {
+// Shared stdio transport. Connector reads and model turns each own a separate server.
+export async function codexServer(
+  signal: AbortSignal,
+  notify?: (method: string, params: any) => void,
+  onClose?: () => void,
+) {
   const child = spawn("codex", ["app-server"], { windowsHide: true, stdio: ["pipe", "pipe", "ignore"] });
   let id = 0,
     dead = false;
@@ -64,6 +67,7 @@ export async function apps(signal: AbortSignal): Promise<Reader> {
   const close = () => {
     if (dead) return;
     dead = true;
+    onClose?.();
     child.kill();
     for (const finish of pending.values()) finish();
     signal.removeEventListener("abort", close);
@@ -78,6 +82,7 @@ export async function apps(signal: AbortSignal): Promise<Reader> {
       const m = JSON.parse(line);
       if (m.method && m.id != null) send({ id: m.id, error: { code: -32601, message: "Read-only client" } });
       else if (m.id != null) pending.get(m.id)?.(m.result);
+      else if (m.method) notify?.(m.method, m.params);
     } catch {
       close();
     }
@@ -101,6 +106,16 @@ export async function apps(signal: AbortSignal): Promise<Reader> {
       capabilities: { experimentalApi: true },
     });
     send({ method: "initialized" });
+    return { rpc, close };
+  } catch (error) {
+    close();
+    throw error;
+  }
+}
+
+export async function apps(signal: AbortSignal): Promise<Reader> {
+  const { rpc, close } = await codexServer(signal);
+  try {
     const { thread } = z
       .object({ thread: z.object({ id: z.string() }) })
       .parse(await rpc("thread/start", { ephemeral: true, sandbox: "read-only", approvalPolicy: "never" }));

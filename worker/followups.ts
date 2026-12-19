@@ -1,12 +1,12 @@
 import { join } from "node:path";
 import { z } from "zod";
-import { Attention, localJudge } from "./attention.js";
+import { Attention, configuredJudge } from "./attention.js";
 import { Delivery } from "./delivery.js";
 import { WhatsApp, follow, wispr } from "./incoming.js";
 import { Browser } from "./browser.js";
 import { configuration, home } from "./settings.js";
 import { apps, connect } from "./mcp.js";
-import { sync } from "./accounts.js";
+import { syncRecent, type PollState } from "./accounts.js";
 import { Notebook } from "./notebook.js";
 import type { FocusRecord } from "./record.js";
 import type { Board } from "./board.js";
@@ -20,6 +20,7 @@ export class Followups {
   private browser: Browser;
   private timer?: NodeJS.Timeout;
   private abort = new AbortController();
+  private polls = new Map<Source, PollState>();
   private readers = new Map<Source, AbortController>();
   private running = new Set<string>();
   private next = new Map<string, number>();
@@ -31,6 +32,8 @@ export class Followups {
   private whatsapp?: WhatsApp;
   private startTime = Date.now();
   private enabled = false;
+  private paused = false;
+  private needsModels = false;
   constructor(
     private r: FocusRecord,
     private board: Board,
@@ -38,7 +41,7 @@ export class Followups {
     private root = home,
   ) {
     this.delivery = new Delivery(r);
-    this.engine = new Attention(r, localJudge());
+    this.engine = new Attention(r, configuredJudge);
     this.browser = new Browser(join(root, "watches"), r.policy);
   }
   private get s() {
@@ -49,10 +52,28 @@ export class Followups {
     if (!this.s.setting("since")) this.s.setting("since", String(this.startTime));
     for (const c of this.s.cards()) if (c.shown !== undefined) this.delivery.hidden(c.id);
     this.enabled = this.s.setting("on") === "1";
-    if (this.enabled)
+    this.paused = this.s.setting("paused") === "1";
+    if (this.enabled && !this.paused)
       for (const source of sources.options) if (this.s.setting(source) === "1") this.startReader(source);
     this.timer = setInterval(() => this.tick(), 1000);
     this.tick();
+  }
+  pause(paused: boolean) {
+    this.s.setting("paused", paused ? "1" : "0");
+    this.paused = paused;
+    if (paused) {
+      this.stopSuggestions();
+    } else if (this.enabled) {
+      this.startTime = Date.now();
+      for (const name of sources.options)
+        if (!this.readers.has(name) && this.s.setting(name) === "1") this.startReader(name);
+    }
+    this.publish();
+  }
+  private stopSuggestions() {
+    for (const name of sources.options) this.stopReader(name);
+    this.abort.abort();
+    this.abort = new AbortController();
   }
   private startReader(source: Source) {
     const c = new AbortController();
@@ -81,6 +102,7 @@ export class Followups {
   private stopReader(source: Source) {
     this.readers.get(source)?.abort();
     this.readers.delete(source);
+    this.polls.delete(source);
     this.status.delete(source);
   }
   private async poll(source: Source, signal: AbortSignal) {
@@ -116,11 +138,17 @@ export class Followups {
     } else {
       const reader = await apps(signal);
       try {
-        await sync(this.r, reader, source === "Sent" ? "Gmail" : source, signal, {
-          count: 10,
-          sent: source === "Sent",
-          since: this.startTime,
-        });
+        const state = this.polls.get(source) ?? {};
+        this.polls.set(source, state);
+        return await syncRecent(
+          this.r,
+          reader,
+          source === "Sent" ? "Gmail" : source,
+          signal,
+          this.startTime,
+          state,
+          source === "Sent",
+        );
       } finally {
         reader.close();
       }
@@ -140,13 +168,15 @@ export class Followups {
   private tick() {
     if (this.abort.signal.aborted) return;
     try {
-      if (this.enabled) {
+      if (this.enabled && !this.paused) {
         for (const [name, c] of this.readers)
           this.run(name, name === "WhatsApp" ? 4000 : name === "Wispr" ? 15000 : 300000, async () => {
             const status = await this.poll(name, c.signal);
             if (!c.signal.aborted) this.status.set(name, status);
           });
-        this.run("triage", 1000, () => this.engine.process(this.abort.signal));
+        const { quick, deep } = configuration().models;
+        this.needsModels = !quick || !deep;
+        if (!this.needsModels) this.run("triage", 1000, () => this.engine.process(this.abort.signal));
       }
       if (Date.now() - this.lastBeat >= 15000) {
         this.lastBeat = Date.now();
@@ -183,7 +213,7 @@ export class Followups {
   private publish() {
     if (this.abort.signal.aborted) return;
     if (this.lastCue && Date.now() - this.lastVisible > 2500) this.delivery.hidden(this.lastCue);
-    const cue = this.delivery.pick(this.enabled);
+    const cue = this.delivery.pick(this.enabled && !this.paused);
     if (this.lastCue && cue?.id !== this.lastCue) this.delivery.hidden(this.lastCue);
     this.lastCue = cue?.id;
     const cards = this.s
@@ -198,6 +228,8 @@ export class Followups {
       }));
     const view = {
       enabled: this.enabled,
+      paused: this.paused,
+      needsModels: this.enabled && this.needsModels,
       cue: cue?.id,
       cards,
       stats: this.s.stats(),
@@ -222,17 +254,13 @@ export class Followups {
         if (on === this.enabled) return;
         this.enabled = on;
         this.s.setting("on", on ? "1" : "0");
-        if (on) {
+        if (on && !this.paused) {
           this.startTime = Date.now();
           for (const name of sources.options) if (this.s.setting(name) === "1") this.startReader(name);
-        } else {
-          for (const name of sources.options) this.stopReader(name);
-          this.abort.abort();
-          this.abort = new AbortController();
-        }
+        } else this.stopSuggestions();
       } else if (m.op === "connect") {
         const name = sources.parse(m.name);
-        if (!this.enabled) throw Error();
+        if (!this.enabled || this.paused) throw Error();
         this.stopReader(name);
         this.s.setting(name, m.on === true ? "1" : "0");
         if (m.on === true) this.startReader(name);
@@ -244,7 +272,7 @@ export class Followups {
           m.expected ? z.string().max(200).parse(m.expected) : undefined,
         );
         this.lastBeat = 0;
-      } else if (m.op === "history" && this.enabled) this.s.history(20);
+      } else if (m.op === "history" && this.enabled && !this.paused) this.s.history(20);
       else if (m.op === "older" && this.readers.has("WhatsApp"))
         await this.whatsapp!.scan(this.readers.get("WhatsApp")!.signal, 250, true);
       else if (m.op === "visible") {

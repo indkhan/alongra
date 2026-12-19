@@ -1,4 +1,5 @@
-import { Attention, localJudge } from "./attention.js";
+import "./fixtures/local-models.js";
+import { Attention, configuredJudge } from "./attention.js";
 import { FocusRecord } from "./record.js";
 import assert from "node:assert/strict";
 const examples = [
@@ -19,7 +20,7 @@ const examples = [
 let failed = 0;
 for (const [title, text, want] of examples) {
   const r = new FocusRecord(":memory:");
-  const engine = new Attention(r, localJudge());
+  const engine = new Attention(r, configuredJudge());
   try {
     r.ingest({
       t: "revision",

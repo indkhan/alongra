@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { get } from "./vault.js";
 import { totp, secondsLeft } from "./totp.js";
-import { blocked, type Policy } from "./privacy.js";
+import { blocked, localOnly, type Policy } from "./privacy.js";
 import type { Step, Proof } from "./jobs.js";
 export function webURL(raw: string) {
   const u = new URL(raw);
@@ -140,6 +140,9 @@ export class Browser {
     const snapshot = await p.locator("body").ariaSnapshot();
     return {
       verified: !!snapshot,
+      localOnly:
+        localOnly({ app: "Chrome", url: p.url(), title }, this.policy) ||
+        localOnly({ app: "Chrome", url: url.href, title }, this.policy),
       evidence:
         title +
         "\n" +

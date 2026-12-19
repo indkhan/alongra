@@ -1,11 +1,13 @@
+import { resolveModel, remote, ModelError, model, providers, apis } from "./model-routes.js";
+import { catalog, connectProvider } from "./providers.js";
 import { z } from "zod";
 import { join } from "node:path";
 import { answer, cite, type Answer } from "./answer.js";
-import { assistant, embedding } from "./brain.js";
+import { assistant, embedding, structured } from "./brain.js";
 import { learnProcedure, projectCrew } from "./procedures.js";
 import { dream } from "./dream.js";
 import { Notebook } from "./notebook.js";
-import { changeServer, configuration, home, name } from "./settings.js";
+import { changeServer, changeModels, configuration, home, name } from "./settings.js";
 import { hash } from "./store.js";
 import type { FocusRecord } from "./record.js";
 import { apps, connect } from "./mcp.js";
@@ -22,6 +24,7 @@ export class Session {
     private send: (msg: object) => void,
     private root = home,
   ) {}
+  private probes = new AbortController();
   private nightly?: NodeJS.Timeout;
   private background?: AbortController;
   startLearning() {
@@ -36,7 +39,13 @@ export class Session {
           return;
         }
       }
-      if (!this.r.idleForReview || (db.attention.setting("review-day") === today && !db.dreamBatch().length))
+      const deep = configuration().models.deep;
+      if (
+        db.attention.setting("paused") === "1" ||
+        !deep ||
+        !this.r.idleForReview ||
+        (db.attention.setting("review-day") === today && !db.dreamBatch(remote(deep)).length)
+      )
         return;
       const controller = (this.background = new AbortController());
       try {
@@ -47,7 +56,7 @@ export class Session {
         this.overview();
       } catch {
         if (!controller.signal.aborted)
-          this.send({ statusLine: "Local review paused. Retry from Notebook." });
+          this.send({ statusLine: "Notebook review paused. Retry from Notebook." });
       } finally {
         this.background = undefined;
       }
@@ -66,7 +75,11 @@ export class Session {
       this.send({ answer: null, statusLine: "" });
     }
   }
+  stopReview() {
+    this.background?.abort();
+  }
   close() {
+    this.probes.abort();
     clearInterval(this.nightly);
     this.background?.abort();
     this.cancel(true);
@@ -96,8 +109,66 @@ export class Session {
     if (this.r.corpus().purgePending()) this.notes().refresh();
     this.overview();
   }
+  private async modelSettings(m: Record<string, unknown>) {
+    const send = (payload: object) =>
+      this.send({ modelSettings: { op: m.op, provider: m.provider, ...payload } });
+    try {
+      if (m.op === "read" || m.op === "save") {
+        const models = m.op === "read" ? configuration().models : changeModels(m.models);
+        send({ models, whisper: process.env.LOCAL_WHISPER_MODEL || "large-v3-turbo" });
+      } else if (m.op === "key") {
+        const { changeApiKey } = await import("./vault.js");
+        changeApiKey(apis.parse(m.provider), z.string().trim().min(1).max(2048).nullable().parse(m.key));
+        send({ message: m.key ? "Key saved in Windows Credential Manager." : "Key removed." });
+      } else if (m.op === "test") {
+        const value = model.parse(m.value);
+        if (m.embedding)
+          await embedding(
+            z
+              .string()
+              .refine((v) => !remote(v))
+              .parse(value),
+          ).embed(["Connection test"], this.probes.signal);
+        else {
+          const result = await structured(
+            value,
+            z.object({ sum: z.number() }),
+            "Add the two numbers.",
+            "17 and 25",
+            this.probes.signal,
+          );
+          if (result.sum !== 42) throw new ModelError("The test response was incorrect.");
+        }
+        send({ message: value + " passed the connection test." });
+      } else {
+        const provider = providers.parse(m.provider);
+        if (m.op === "connect") {
+          await connectProvider(provider);
+          send({ message: "Finish sign-in in the provider window, then refresh." });
+        } else if (m.op === "catalog") {
+          const ids = await catalog(
+            provider,
+            AbortSignal.any([this.probes.signal, AbortSignal.timeout(25000)]),
+          );
+          send({ ids });
+        }
+      }
+    } catch (e) {
+      send({
+        error:
+          e instanceof ModelError
+            ? e.message
+            : m.op === "save"
+              ? "Check model names and provider choices. Nothing saved."
+              : m.op === "key"
+                ? "Could not update Windows Credential Manager."
+                : "Check installation, sign-in and the selected model.",
+      });
+    }
+  }
   async handle(raw: unknown) {
     const m = z.record(z.string(), z.unknown()).parse(raw);
+    if (m.action === "models") return this.modelSettings(m);
     if (m.action === "cancel") {
       this.cancel();
       this.send({ statusLine: "Stopped." });
@@ -146,18 +217,21 @@ export class Session {
     try {
       const cfg = configuration();
       if (m.action === "dream") {
+        if (!cfg.models.deep) throw new ModelError("Choose a Deep model in Settings to review notes.");
         const count = await dream(this.r, this.notes(), signal);
         await learnProcedure(this.r, signal);
         projectCrew(this.r, this.root);
         this.overview();
-        this.send({ statusLine: "Local review complete · " + count + " new notes" });
+        this.send({ statusLine: "Notebook review complete · " + count + " new notes" });
       } else if (m.action === "ask") {
         const query = z.string().trim().min(1).max(2048).parse(m.query);
+        const selected = m.model === undefined ? resolveModel(cfg.models, "answers") : model.parse(m.model);
+        if (!selected) throw new ModelError("Open Settings and select your Ask model.");
         const result = await answer(
           this.r,
           query,
-          assistant(cfg.models.orchestrator),
-          embedding(cfg.models.search),
+          assistant(selected),
+          cfg.models.search ? embedding(cfg.models.search) : undefined,
           signal,
           this.previous,
         );
@@ -243,13 +317,15 @@ export class Session {
           reader.close();
         }
       }
-    } catch {
+    } catch (error) {
       if (!signal.aborted)
         this.send({
           statusLine:
-            m.action === "ask"
-              ? "Answer unavailable. Check Ollama and your local models."
-              : "Read failed. Check sign-in, permissions and the request. Partial results may be searchable.",
+            error instanceof ModelError
+              ? error.message
+              : m.action === "ask"
+                ? "Answer unavailable. Test the selected model in Settings."
+                : "Read failed. Check sign-in, permissions and the request. Partial results may be searchable.",
         });
     } finally {
       if (this.task === controller) {

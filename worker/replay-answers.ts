@@ -51,7 +51,7 @@ for (const c of cases) {
         ts: i + 1,
         text,
       });
-    const result = await answer(r, c.question, assistant(), embedding());
+    const result = await answer(r, c.question, assistant("qwen3:4b"), embedding());
     const ok =
       (c.abstain ? !result.sources.length : !!result.sources.length || c.id === "before-clarification") &&
       c.match.test(result.text) &&

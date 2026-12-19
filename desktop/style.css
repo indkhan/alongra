@@ -735,3 +735,65 @@ footer {
 #glance:focus-visible {
   outline: 1px solid var(--peach);
 }
+
+#activeModel {
+  display: block;
+  max-width: 142px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--peach);
+  background: #343238;
+  border-radius: 7px;
+  padding: 5px 8px;
+}
+#models {
+  font-size: 12px;
+}
+#models p {
+  margin: 6px 0 10px;
+}
+#models .modelRow {
+  display: grid;
+  grid-template-columns: 1.2fr 1.15fr 1.65fr 44px;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+.modelRow small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+#models .modelRow :is(select, input) {
+  width: 100%;
+  padding: 6px;
+}
+#models button:not(.primary),
+#settings {
+  color: var(--peach);
+}
+#models #saveBar {
+  position: sticky;
+  bottom: 0;
+  padding: 9px 0;
+  background: #1b1b1e;
+  border-top: 1px solid var(--edge);
+}
+#modelStatus {
+  flex: 1;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#modelStatus.error {
+  color: #fca5a5;
+}
+#providerHint {
+  color: var(--muted);
+}
+#modelRows h3 {
+  font-size: 12px;
+  margin: 12px 0 4px;
+  color: var(--peach);
+}

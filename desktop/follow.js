@@ -191,10 +191,10 @@
     if (nodes.length !== list.children.length || nodes.some((n, i) => n !== list.children[i]))
       list.replaceChildren(...nodes);
     get("enableFollow").textContent = view.enabled ? "Pause suggestions" : "Enable suggestions";
-    get("recentHistory").hidden = !view.enabled;
+    get("recentHistory").hidden = !view.enabled || view.paused;
     const readers = get("readers");
     readers.replaceChildren();
-    if (view.enabled)
+    if (view.enabled && !view.paused)
       for (const source of view.sources) {
         const row = element("div", "");
         row.className = "line";
@@ -207,15 +207,19 @@
         );
         readers.append(row);
       }
-    get("followStats").textContent = view.stats
-      .map(
-        (s) =>
-          s.count +
-          " " +
-          s.stage +
-          (s.stage === "offer" && s.ms ? " · " + (s.ms / 1000).toFixed(1) + "s average" : ""),
-      )
-      .join("   ·   ");
+    get("followStats").textContent = view.paused
+      ? "Background reads paused. Start watching to resume."
+      : view.needsModels
+        ? "Suggestions paused. Choose Quick and Deep models in Settings."
+        : view.stats
+            .map(
+              (s) =>
+                s.count +
+                " " +
+                s.stage +
+                (s.stage === "offer" && s.ms ? " · " + (s.ms / 1000).toFixed(1) + "s average" : ""),
+            )
+            .join("   ·   ");
     layout();
   }
   window.alongra.listen((m) => {

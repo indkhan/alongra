@@ -18,19 +18,20 @@ An always-on AI layer on my laptop. It sees what I'm doing, knows me, offers to 
 ## Docs
 - [Product memo](docs/product-memo.md) — start here for the experience we're building toward
 - [Spec](docs/spec.md) — how it works, components, interfaces, build plan
+- [Implementation audit](docs/implementation-audit.md) — tested behavior and gaps against the memo
 - [Decisions (ADRs)](docs/adr/README.md) — why it's built this way
 - [UX](docs/ux.md) — how it looks and feels (in progress)
 
 ## Status
 **M6 — Takes over** adds Crew, recurring jobs, event rehearsal, learned procedures, quiet reports and follow-up checks. See [M6 setup, controls and validation](docs/m6.md).
 
-**M5 — Learns** adds local notebook review, scoped lessons, fixed dates, conflict checks, screen suggestions after a trial week and optional Windows call backup. See [M5 setup, replay and field checks](docs/m5.md), [M4 follow-ups](docs/m4.md), [M3 task controls](docs/m3.md) and [M2 setup](docs/m2.md).
+**M5 — Learns** adds notebook review, scoped lessons, fixed dates, conflict checks, screen suggestions after a trial week and optional Windows call backup. See [M5 setup, replay and field checks](docs/m5.md), [M4 follow-ups](docs/m4.md), [M3 task controls](docs/m3.md) and [M2 setup](docs/m2.md).
 
 ## Run on Windows
 
 Use Node.js 22.18+ with SQLite FTS5, npm, stable Rust (MSVC), and Visual Studio C++ Build Tools with a Windows SDK. Run `npm ci` once and `npm start` from the repository. The first launch may download Electron and build Windows bindings.
 
-1. Alongra opens paused. Check [capture settings](docs/m1.md) before choosing **Start watching**.
+1. Alongra opens paused. Choose **Settings → Models** for defaults or use the picker beside Ask for one question. [Connect a subscription and choose models](docs/models.md). Check [capture settings](docs/m1.md) before choosing **Start watching**.
 2. Use **Alt+Space** over another window to pin its source. If that shortcut is taken, Alongra automatically uses **Ctrl+Shift+Space**. The panel shows the active shortcut. You can switch away and inspect the pin or search local history. Pinning does not authorize actions.
 3. Use **Notebook** to record a fact or **Accounts** to read a batch. Type to search, then press **Enter** to ask a question.
 4. Open **Tasks**, enter a goal and choose **Plan it**. Review the proposed steps, then choose **Go ahead** or **Schedule**.

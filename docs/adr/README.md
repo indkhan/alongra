@@ -36,3 +36,4 @@ One file per decision. Format: Context → Decision → Consequences. To change 
 | [0030](0030-alongra-browser-and-passwords.md) | alongra's own always-signed-in browser and a Passwords page (Credential Manager, TOTP, Chrome import) | Accepted |
 | [0031](0031-handoffs-and-memory.md) | Handoffs, scoped authority, sourced memory, recovery and delivery | Accepted |
 | [0032](0032-general-capabilities.md) | General capabilities, minimal prompts and evaluation on unfamiliar work | Accepted |
+| [0033](0033-subscription-models.md) | Subscription connections and model choices | Accepted |

@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { join, isAbsolute } from "node:path";
 import { parse, stringify } from "smol-toml";
 import { z } from "zod";
+import { models } from "./model-routes.js";
 import { settings } from "./privacy.js";
 import { server } from "./mcp.js";
 
@@ -12,21 +13,10 @@ export const name = z
   .string()
   .regex(/^[a-zA-Z0-9][a-zA-Z0-9 _.-]{0,62}$/)
   .refine((n) => !["constructor", "prototype"].includes(n));
-const model = z
-  .string()
-  .regex(/^[a-zA-Z0-9_.\/-]+(:[\w.-]+)?$/)
-  .refine((m) => !m.endsWith("-cloud") && !m.endsWith(":cloud"));
 export const config = settings
   .extend({
     listeningPython: z.string().refine(isAbsolute).optional(),
-    models: z
-      .strictObject({
-        orchestrator: model.default("qwen3:4b"),
-        quick: model.optional(),
-        deep: model.optional(),
-        search: model.default("qwen3-embedding:0.6b"),
-      })
-      .prefault({}),
+    models: models.prefault({}),
     servers: z.record(name, server).default({}),
   })
   .strict();
@@ -36,6 +26,14 @@ export function configuration() {
 export function loadSettings() {
   const { models, servers, listeningPython, ...policy } = configuration();
   return policy;
+}
+
+export function changeModels(value: unknown) {
+  const c = configuration();
+  c.models = models.extend({ orchestrator: models.shape.orchestrator.refine(Boolean) }).parse(value);
+  writeFileSync(path + ".tmp", stringify(c));
+  renameSync(path + ".tmp", path);
+  return c.models;
 }
 
 export function changeServer(key: unknown, value: unknown) {

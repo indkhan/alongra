@@ -80,7 +80,14 @@ export async function sync(
   reader: Reader,
   source: Source,
   signal: AbortSignal,
-  options: { count: number; query?: string; cursor?: string; sent?: boolean; since?: number },
+  options: {
+    count: number;
+    query?: string;
+    cursor?: string;
+    sent?: boolean;
+    since?: number;
+    observed?: (id: string) => void;
+  },
 ) {
   const { count, query, cursor, sent } = options;
   let added = 0,
@@ -97,6 +104,7 @@ export async function sync(
     signal.throwIfAborted();
     if (!e.item || !e.account) throw Error("Missing native identity");
     scanned++;
+    options.observed?.(hash(e.account, e.item, e.revision || hash(e.title, e.text)));
     if (save(r, { ...e, source }, options.since)) added++;
   };
   if (blocked({ app: source, title: "" }, r.policy)) throw Error("Source excluded");
@@ -119,7 +127,7 @@ export async function sync(
         emit({
           account,
           item: str(m.id),
-          thread: str(m.thread_id),
+          thread: str(m.thread_id) || undefined,
           title,
           url,
           ts: stamp(mail.internal_date) || stamp(m.email_ts),
@@ -178,6 +186,7 @@ export async function sync(
           account,
           item: str(p.id) || hash(n.url),
           title: str(p.title) || str(n.title),
+          ts: stamp(p.last_edited_time) || stamp(n.last_edited_time) || stamp(n.lastEditedTime),
           url: str(p.url) || undefined,
           text: str(p.text),
         });
@@ -208,6 +217,48 @@ export async function sync(
   }
   signal.throwIfAborted();
   return { source, scanned, added, failed, next };
+}
+
+// Start with a recent snapshot. After that, follow bursts until a page overlaps
+// the previous snapshot, keeping a continuation if the per-poll budget runs out.
+export type PollState = { head?: string[]; pending?: string[]; cursor?: string };
+export async function syncRecent(
+  r: FocusRecord,
+  reader: Reader,
+  source: Source,
+  signal: AbortSignal,
+  since: number,
+  state: PollState,
+  sent = false,
+) {
+  const seen = new Set<string>();
+  for (let page = 0; page < 5; page++) {
+    if (state.cursor) seen.add(state.cursor);
+    const items: string[] = [];
+    const result = await sync(r, reader, source, signal, {
+      count: 10,
+      since,
+      sent,
+      cursor: state.cursor,
+      observed: (id) => items.push(id),
+    });
+    if (result.failed) return result.failed + " failed · retrying";
+    if (!state.cursor) state.pending = items;
+    if (
+      !result.next ||
+      !state.head?.length ||
+      items.some((id) => state.head!.includes(id)) ||
+      !items.length ||
+      seen.has(result.next)
+    ) {
+      state.head = state.pending;
+      state.pending = state.cursor = undefined;
+      if (!result.next) return "Connected";
+      return seen.has(result.next) ? "Repeated page · check source" : "Recent items checked";
+    }
+    state.cursor = result.next;
+  }
+  return "Catching up · more pages";
 }
 
 // The app connector's issue and PR searches do not expose the notification inbox.

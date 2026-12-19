@@ -1,9 +1,10 @@
+import { remote } from "./model-routes.js";
 import type { Ownership } from "./crew-store.js";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { FocusRecord } from "./record.js";
 import { hash } from "./store.js";
-import { redact } from "./privacy.js";
+import { blocked, localOnly, redact, type Policy } from "./privacy.js";
 
 export const kinds = [
   "file",
@@ -62,7 +63,7 @@ type State =
   | "cancelled"
   | "undone"
   | "undoing";
-export type Proof = { evidence: string; verified: boolean; undo?: string; ref?: string };
+export type Proof = { evidence: string; verified: boolean; undo?: string; ref?: string; localOnly?: boolean };
 export type Job = Plan & {
   id: string;
   model: string;
@@ -84,6 +85,28 @@ export type Job = Plan & {
   note?: string;
   created: number;
 };
+// Preserve the restriction at capture, then also apply today's policy to older jobs.
+export function privateReceipts(j: Pick<Job, "steps" | "receipts">, policy: Policy) {
+  return j.receipts.some((receipt, i) => {
+    const s = j.steps[i];
+    if (receipt.localOnly || !s) return true;
+    if (s.kind === "mcp") {
+      try {
+        const title = z.string().min(1).parse(JSON.parse(s.value).tool);
+        const surface = { app: "MCP/" + s.target, title };
+        return blocked(surface, policy) || localOnly(surface, policy);
+      } catch {
+        return true;
+      }
+    }
+    if (grant(s) === "browser") {
+      const title = s.kind === "site" || s.kind === "click" ? receipt.evidence.split("\n", 1)[0]! : "";
+      const surface = { app: "Chrome", title, url: s.target };
+      return blocked(surface, policy) || localOnly(surface, policy);
+    }
+    return false;
+  });
+}
 export interface Executor {
   run(job: Job, action: Step, signal: AbortSignal): Promise<Proof>;
   reconcile(job: Job, action: Step): Promise<Proof | undefined>;
@@ -131,6 +154,17 @@ export class Jobs {
     return j;
   }
   private valid(j: Job) {
+    if (remote(j.model) && j.steps.some((step) => step.kind === "report")) {
+      if (privateReceipts(j, this.record.policy)) return false;
+      const db = this.record.corpus();
+      const refs = [
+        ...(j.source ? [j.source] : []),
+        ...(j.crew?.refs ?? []),
+        ...(j.lessons ?? []),
+        ...(j.offerId ? (db.attention.get(j.offerId)?.refs ?? []) : []),
+      ];
+      if (refs.some((id) => db.evidence(id)?.localOnly !== false)) return false;
+    }
     if (j.crew) {
       const db = this.record.corpus(),
         o = j.crew,

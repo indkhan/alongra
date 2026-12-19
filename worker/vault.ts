@@ -1,3 +1,4 @@
+import type { Api } from "./model-routes.js";
 // Windows Credential Manager vault (generic credentials) via advapi32, no native build step.
 // Target: alongra:browser:<origin>. UserName = login name. Blob = JSON {password, totp?} in UTF-8.
 // Nothing here ever logs a secret; callers get a Secret object whose toString/JSON is redacted.
@@ -73,14 +74,20 @@ export function put(e: {
   totp?: string;
   note?: string;
 }): void {
-  const origin = originOf(e.origin);
+  writeCredential(PREFIX + originOf(e.origin), e);
+}
+
+function writeCredential(
+  target: string,
+  e: { username: string; password: string; totp?: string; note?: string },
+) {
   const blob = Buffer.from(JSON.stringify({ password: e.password, totp: e.totp }), "utf8");
   if (blob.length > 5 * 512) throw new Error("credential blob too large");
   const ok = CredWriteW(
     {
       Flags: 0,
       Type: CRED_TYPE_GENERIC,
-      TargetName: PREFIX + origin,
+      TargetName: target,
       Comment: e.note ?? null,
       LastWritten: { lo: 0, hi: 0 },
       CredentialBlobSize: blob.length,
@@ -112,8 +119,11 @@ function decodeCred(p: any): Entry {
 }
 
 export function get(originOrUrl: string): Entry | null {
+  return readCredential(PREFIX + originOf(originOrUrl));
+}
+function readCredential(target: string) {
   const out = [null];
-  if (!CredReadW(PREFIX + originOf(originOrUrl), CRED_TYPE_GENERIC, 0, out)) return null;
+  if (!CredReadW(target, CRED_TYPE_GENERIC, 0, out)) return null;
   try {
     return decodeCred(out[0]);
   } finally {
@@ -123,4 +133,15 @@ export function get(originOrUrl: string): Entry | null {
 
 export function remove(originOrUrl: string): boolean {
   return CredDeleteW(PREFIX + originOf(originOrUrl), CRED_TYPE_GENERIC, 0);
+}
+
+export function apiKey(provider: Api) {
+  return readCredential("alongra:models:" + provider)?.password;
+}
+export function changeApiKey(provider: Api, key: string | null) {
+  const apiTarget = "alongra:models:" + provider;
+  if (key === null) {
+    if (!CredDeleteW(apiTarget, CRED_TYPE_GENERIC, 0) && apiKey(provider))
+      throw Error("Could not remove key");
+  } else writeCredential(apiTarget, { username: provider, password: key });
 }

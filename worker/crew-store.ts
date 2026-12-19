@@ -1,3 +1,4 @@
+import { model } from "./model-routes.js";
 import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 import { schedule, type Slot } from "./schedule.js";
@@ -25,10 +26,7 @@ export const definition = z
       .array(z.enum(["file", "report", "terminal", "computer", "site", "click", "fill", "mcp"]))
       .min(1)
       .default(["file", "report"]),
-    model: z
-      .string()
-      .regex(/^[\w.\/-]+(:[\w.-]+)?$/)
-      .optional(),
+    model: model.optional(),
     procedure: z.string().length(64).optional(),
   })
   .refine((d) => !d.trigger || !!d.source, "Choose an event source");

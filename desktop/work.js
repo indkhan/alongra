@@ -39,14 +39,16 @@
     show();
   };
   get("prepare").onclick = () => {
-    if (get("goal").value.trim())
-      call("plan", {
-        request: get("goal").value,
-        lessonScope: get("lessonScope").value.trim(),
-        pin: get("attachPin").checked,
-        host: get("hostGrant").checked,
-        prior,
-      });
+    if (!get("goal").value.trim()) return;
+    call("plan", {
+      model: get("taskModel").value || undefined,
+      request: get("goal").value,
+      lessonScope: get("lessonScope").value.trim(),
+      pin: get("attachPin").checked,
+      host: get("hostGrant").checked,
+      prior,
+    });
+    get("taskModel").value = "";
     get("lessonScope").value = "";
     get("hostGrant").checked = false;
     prior = undefined;

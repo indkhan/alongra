@@ -5,14 +5,24 @@ import { z } from "zod";
 import { Browser, type Input } from "./browser.js";
 import { Computer, host } from "./windows.js";
 import { Handoff } from "./handoff.js";
-import { grant, keyFor, scope, type Executor, type Job, type Proof, type Step } from "./jobs.js";
+import {
+  grant,
+  keyFor,
+  privateReceipts,
+  scope,
+  type Executor,
+  type Job,
+  type Proof,
+  type Step,
+} from "./jobs.js";
 import { hash } from "./store.js";
 import type { Policy } from "./privacy.js";
 import { borrow } from "./screen.js";
 import { compose } from "./brain.js";
 import { connect } from "./mcp.js";
 import { configuration } from "./settings.js";
-import { blocked } from "./privacy.js";
+import { blocked, localOnly } from "./privacy.js";
+import { checkScope } from "./model-routes.js";
 
 const handoff = z.strictObject({
   project: z.string(),
@@ -99,22 +109,24 @@ export class Effects implements Executor {
         const spec = z
           .object({ tool: z.string(), args: z.record(z.string(), z.unknown()), binding: z.string() })
           .parse(JSON.parse(s.value));
-        if (
-          !cfg ||
-          hash(cfg) !== spec.binding ||
-          blocked({ app: "MCP/" + s.target, title: spec.tool }, this.policy)
-        )
+        const surface = { app: "MCP/" + s.target, title: spec.tool };
+        if (!cfg || hash(cfg) !== spec.binding || blocked(surface, this.policy))
           throw Error("Connection changed");
         const reader = await connect(cfg, signal);
         try {
           const value = await reader.read(spec.tool, spec.args);
           const evidence = typeof value === "string" ? value : JSON.stringify(value);
-          return { verified: !!evidence && evidence.includes(s.check), evidence };
+          return {
+            verified: !!evidence && evidence.includes(s.check),
+            evidence,
+            localOnly: localOnly(surface, this.policy),
+          };
         } finally {
           reader.close();
         }
       }
       case "report": {
+        checkScope(j.model, privateReceipts(j, this.policy));
         const value = await compose(
           j.model,
           s.value,

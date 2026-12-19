@@ -1,3 +1,4 @@
+import { checkScope, model as modelChoice, resolveModel, ModelError } from "./model-routes.js";
 import { CrewPanel } from "./crew-panel.js";
 import { join } from "node:path";
 import { existsSync, readFileSync, unlinkSync } from "node:fs";
@@ -5,7 +6,7 @@ import { z } from "zod";
 import { configuration, home } from "./settings.js";
 import { lessons } from "./recall.js";
 import { clashes } from "./dates.js";
-import { Jobs, kinds, plan } from "./jobs.js";
+import { Jobs, kinds, plan, privateReceipts } from "./jobs.js";
 import { Effects, artifact } from "./effects.js";
 import { reap } from "./windows.js";
 import { makePlan } from "./brain.js";
@@ -151,8 +152,12 @@ export class Board {
           this.planning?.abort();
           const request = z.string().trim().min(1).max(4096).parse(m.request);
           const controller = (this.planning = new AbortController());
-          const model = configuration().models.orchestrator;
+          const model =
+            m.model === undefined
+              ? resolveModel(configuration().models, "planning")
+              : modelChoice.parse(m.model);
           if (
+            m.model === undefined &&
             !m.direct &&
             !m.host &&
             !m.offer &&
@@ -212,14 +217,27 @@ export class Board {
           )
             throw Error("Reattach the original lesson scope");
           if (m.lessonScope && !applied.length) throw Error("Unknown lesson scope");
+          const refs = [...(source ? [source] : []), ...(offer?.refs ?? []), ...(prior?.lessons ?? [])];
+          if (prior?.source) refs.push(prior.source);
+          if (prior?.offerId) refs.push(...(this.r.corpus().attention.get(prior.offerId)?.refs ?? []));
+          if (!m.direct || plan.parse(m.direct).steps.some((s) => s.kind === "report"))
+            checkScope(
+              model,
+              !!pin?.localOnly ||
+                (!!prior && privateReceipts(prior, this.r.policy)) ||
+                applied.some((d) => d.localOnly) ||
+                refs.some((id) => this.r.corpus().evidence(id)?.localOnly !== false),
+            );
           const context = {
             standingPreferences: applied.length
-              ? applied.map((d) => ({ scope: d.scope, text: d.text }))
+              ? { scope: m.lessonScope, preferences: applied.map((d) => d.text) }
               : undefined,
-            project: this.project,
-            connected: [...this.available].map(([server, v]) => ({ server, tools: v.tools })),
+            project: applied.length ? undefined : this.project,
+            connected: applied.length
+              ? undefined
+              : [...this.available].map(([server, v]) => ({ server, tools: v.tools })),
             source: source ? this.r.corpus().evidence(source)?.text.slice(0, 3000) : undefined,
-            prior: prior?.receipts,
+            prior: prior?.receipts.map(({ verified, evidence }) => ({ verified, evidence })),
             evidence: offer?.refs.slice(1, 6).map((id) => this.r.corpus().evidence(id)?.text.slice(0, 600)),
             selection: pin?.selection,
           };
@@ -355,11 +373,14 @@ export class Board {
         default:
           this.publish();
       }
-    } catch {
+    } catch (error) {
       if (!this.closed)
         this.send({
           planning: false,
-          workStatus: "Could not complete this step. Check the target, permissions and plan.",
+          workStatus:
+            error instanceof ModelError
+              ? error.message
+              : "Could not complete this step. Check the target, permissions and plan.",
         });
     }
   }

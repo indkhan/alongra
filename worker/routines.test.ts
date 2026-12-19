@@ -28,7 +28,10 @@ test("private procedure limits survive reuse and forgetting removes all descenda
     assert.deepEqual(args[4], ["file"]);
     return planner(...args);
   });
-  const first = c.save({ name: "First", instruction: "Prepare", tools: ["file", "site"], procedure: id });
+  const definition = { name: "First", instruction: "Prepare", tools: ["file", "site"], procedure: id };
+  const cloud = c.save({ ...definition, name: "Remote", model: "claude::sonnet" });
+  await assert.rejects(c.direct(cloud, "Draft"), /local-only/);
+  const first = c.save({ ...definition, model: "fixture" });
   const j = await c.direct(first, "Draft");
   assert.ok(j);
   jobs.approve(j.id, 1);
@@ -42,6 +45,7 @@ test("private procedure limits survive reuse and forgetting removes all descenda
   assert.ok(derived?.workspaceOnly);
   const next = c.save({
     name: "Second",
+    model: "fixture",
     instruction: "Prepare",
     tools: ["file", "site"],
     procedure: derived.id,

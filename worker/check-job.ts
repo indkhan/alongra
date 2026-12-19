@@ -12,6 +12,7 @@ if (!process.argv.includes("--fixture")) {
     writeFileSync(
       join(path, "settings.toml"),
       stringify({
+        models: { orchestrator: "qwen3:4b" },
         servers: {
           observations: {
             kind: "stdio",
@@ -147,7 +148,7 @@ if (!process.argv.includes("--fixture")) {
       jobs.approve(j.id, j.version);
       await jobs.tick();
       assert.equal(jobs.get(j.id).state, "done");
-      writeFileSync(join(home, "settings.toml"), "");
+      writeFileSync(join(home, "settings.toml"), stringify({ models: { orchestrator: "qwen3:4b" } }));
       const fallback = await b.crew.engine.direct(m, m.instruction);
       assert.ok(fallback);
       assert.deepEqual(fallback.grants, ["workspace"]);

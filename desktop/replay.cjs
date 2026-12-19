@@ -78,6 +78,28 @@ module.exports = async function replay(win) {
       return;
     }
     if (!second) {
+      const choose = (id, value) => {
+        $(id).value = value;
+        $(id).dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      await wait(() => $("activeModel").querySelector('[value="!"]'), "Ask picker");
+      choose("activeModel", "!");
+      await wait(() => $("route-answers"), "model settings");
+      if ($("models").hidden || !$("route-quick").querySelector('[value="codex"]') || $("route-quick").value)
+        throw Error("Model roles");
+      // Exercise persistence without provider logins or sending a prompt.
+      choose("route-listening", "whisper");
+      choose("model-listening", "small");
+      $("saveModels").click();
+      await wait(() => $("modelStatus").textContent.startsWith("Saved"), "save models");
+      document.querySelector("#models .dismiss").click();
+      $("settings").click();
+      await wait(
+        () => $("modelStatus").textContent === "" && $("model-listening").value === "small",
+        "model reload",
+      );
+      if ($("models").scrollWidth > $("models").clientWidth + 1) throw Error("Settings too wide");
+      document.querySelector("#models .dismiss").click();
       $("accounts").click();
       if ($("connections").hidden || $("service").options.length !== 6) throw Error("Connections");
       $("notes").click();
@@ -89,8 +111,11 @@ module.exports = async function replay(win) {
       fill("query", "Rehearsal");
       await wait(() => document.querySelector("#results article"), "search");
       fill("query", "Which room is rehearsal in?");
+      choose("activeModel", "qwen3:4b");
       $("widen").click();
       await wait(() => !$("answer").hidden, "ask");
+      if ($("activeModel").value || !$("activeModel").options[0].text.includes("fixture"))
+        throw Error("Ask override did not reset");
       if (!/silver/i.test($("answer").textContent) || !document.querySelector("#answer summary"))
         throw Error("Grounding");
       document.querySelector("#answer summary").click();
@@ -150,7 +175,11 @@ module.exports = async function replay(win) {
       $("work").click();
       await wait(() => $("lessonScope").hidden, "clear forgotten scope");
       fill("goal", "Create a file called north.txt containing exactly cobalt");
+      $("taskModel").value = "qwen3:4b";
+      if (!$("taskModel").value) throw Error("Task model missing");
       $("prepare").click();
+      if ($("taskModel").value || !$("taskModel").options[0].text.includes("fixture"))
+        throw Error("Task model override did not reset");
       await wait(
         () => document.querySelector(".job.pending") || $("workStatus").textContent.includes("Could not"),
         "plan",
@@ -160,6 +189,7 @@ module.exports = async function replay(win) {
     const pending = document.querySelector(".job.pending");
     if (
       !pending ||
+      !pending.textContent.includes("qwen3:4b") ||
       !pending.textContent.includes("north.txt") ||
       !pending.textContent.includes("cobalt") ||
       !pending.textContent.includes("Create ·")

@@ -34,7 +34,9 @@ get("search").onsubmit = (e) => {
   e.preventDefault();
   get("answer").hidden = true;
   get("results").hidden = true;
-  send("ask", { query: get("query").value });
+  const picker = get("activeModel");
+  send("ask", { query: get("query").value, model: picker.value || undefined });
+  picker.value = "";
 };
 get("all").onclick = () => {
   wide = true;
@@ -169,6 +171,7 @@ window.alongra.listen(({ state, results, notice, small, shortcut }) => {
       disclose("inspect", "previewBox", !!pinned?.selection);
     }
     get("source").textContent = pinned?.focus.title || pinned?.focus.app || "";
+    get("pinPolicy").textContent = pinned?.localOnly ? "· local only" : "";
     get("kind").textContent = pinned?.selection ? "Selection pinned" : "Source pinned";
     get("origin").textContent = pinned ? describe(pinned.focus) + " · " + mode[pinned.via] : "";
     const preview =
