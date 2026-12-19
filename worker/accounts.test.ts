@@ -63,6 +63,23 @@ test("mail reads skip excluded items and merge repeated Sent imports", async (t)
   r.forget(r.search("Lighthouse")[0].id);
   assert.equal((await run()).added, 0);
 });
+test("an unfiltered mail read never sends the empty query the connector ignores", async (t) => {
+  const r = new FocusRecord(":memory:");
+  t.after(() => r.close());
+  const seen: string[] = [];
+  const reader = {
+    tools: [],
+    close() {},
+    async read(name: string, args: Record<string, unknown>) {
+      if (name === "gmail.get_profile") return { id: "a" };
+      seen.push(String(args.query));
+      return { emails: [] };
+    },
+  };
+  for (const query of [undefined, "", "from:lena"])
+    await sync(r, reader, "Gmail", new AbortController().signal, { count: 1, query });
+  assert.deepEqual(seen, ["-in:spam -in:trash", "-in:spam -in:trash", "from:lena"]);
+});
 test("pausing mid read prevents publication", async (t) => {
   const r = new FocusRecord(":memory:");
   t.after(() => r.close());

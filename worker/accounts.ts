@@ -104,7 +104,8 @@ export async function sync(
     const profile = await read("gmail.get_profile");
     const account = str(profile.id) || str(profile.email);
     const page = await read("gmail.search_emails", {
-      query: sent ? "in:sent " + (query || "") : query || "",
+      // The connector silently returns no mail for an empty query.
+      query: sent ? "in:sent " + (query || "") : query || "-in:spam -in:trash",
       max_results: count,
       next_page_token: cursor,
     });
